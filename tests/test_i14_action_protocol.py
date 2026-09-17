@@ -236,7 +236,7 @@ def test_failed_revision_retains_invalid_approval_not_successful_silence(monkeyp
 def test_revision_safety_does_not_force_coverage_or_interaction_semantics(monkeypatch, branch):
     observation = _observation()
     payload = _payload()
-    payload["trusted_action_facts"] = {"explicit_agent_refs": ["a1"] if branch != "suggestion" else []}
+    payload["trusted_action_facts"] = {"explicit_agent_refs": ["a1"] if branch == "authorization" else []}
     rejected_action, code = "dispatch_agent", "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY"
     if branch == "graph":
         plan = UserExecutionPlan(mode="user_defined", subtasks=[UserPlanSubtask(
@@ -263,6 +263,11 @@ def test_revision_safety_does_not_force_coverage_or_interaction_semantics(monkey
     assert "in_progress" in participation["human_coverage"]["enum"]
     assert {"type": "null"} in schema["properties"]["interaction"]["anyOf"]
     assert len(schema["properties"]["interaction"]["anyOf"][0]["properties"]["action"]["enum"]) > 1
+    actions = schema["properties"]["interaction"]["anyOf"][0]["properties"]["action"]["enum"]
+    assert ("suggest_agent_task" if branch == "suggestion" else "request_authorization") in actions
+    if branch == "graph":
+        assert "propose_execution_plan" in actions
+    assert "allOf" not in schema  # execution is prohibited after revision
     assert payload == original
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i13")
     old = scoped_revision_schema(observation, payload)
@@ -308,3 +313,60 @@ def test_i14_visible_approval_must_cover_each_requested_work(monkeypatch, execut
     assert decision.model_dump(mode="json") == original
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i13")
     assert validate_execution_consistency(approval, decision) == ()
+
+
+@pytest.mark.parametrize("compact", [False, True])
+@pytest.mark.parametrize("unavailable", ["max_zero", "no_approval", "empty_variants"])
+def test_unreachable_approval_condition_is_removed_without_other_schema_changes(monkeypatch, compact, unavailable):
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    schema = scoped_sparse_action_schema(_observation(), _payload())
+    if compact:
+        schema = compact_action_schema(schema)
+    unrelated = {"description": "An unrelated preserved condition"}
+    schema["allOf"].append(unrelated)
+    execution = schema["properties"]["e" if compact else "execution"]
+    action = "a" if compact else "action"
+    if unavailable == "max_zero":
+        execution["maxItems"] = 0
+    elif unavailable == "empty_variants":
+        execution["items"]["anyOf"] = []
+    else:
+        for variant in execution["items"].get("anyOf", [execution["items"]]):
+            variant["properties"][action]["enum"] = ["dispatch_agent"]
+    expected = deepcopy(schema)
+    expected["allOf"] = [unrelated]
+    constrain_approval_schema(schema, compact=compact)
+    assert schema == expected
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_reachable_approval_condition_is_idempotent(monkeypatch, compact):
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    schema = scoped_sparse_action_schema(_observation(), _payload())
+    if compact:
+        schema = compact_action_schema(schema)
+    original = deepcopy(schema)
+    constrain_approval_schema(schema, compact=compact)
+    assert schema == original and len(schema["allOf"]) == 1
+
+
+def test_initial_schema_omits_approval_when_not_an_allowed_action(monkeypatch):
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    payload = _payload()
+    payload["trusted_action_facts"] = {}
+    schema = scoped_action_schema(_observation(), payload)
+    assert "request_approval" not in execution_actions(schema)
+    assert "allOf" not in schema
+
+
+def test_optional_graph_authorization_restores_only_missing_affordances(monkeypatch):
+    from gmagent.intent_v65.action_revision_affordances import retain_revision_affordances
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    schema = scoped_action_schema(_observation(), _payload())
+    original = deepcopy(schema)
+    retain_revision_affordances(schema, graph_confirmation=True, authorization_request=False, safe_suggestion=False)
+    expected = deepcopy(original)
+    expected["properties"]["execution"]["maxItems"] = 0
+    actions = expected["properties"]["interaction"]["anyOf"][0]["properties"]["action"]
+    actions["enum"] = sorted(set(actions["enum"]) | {"request_authorization", "propose_execution_plan"})
+    assert schema == expected  # no forced participation, purpose, target or non-null interaction

@@ -1,0 +1,3022 @@
+{
+  "queued_observations": {
+    "eval-m-007-2b5d968365d7": {
+      "message_id": "eval-m-007-2b5d968365d7",
+      "execution_followup": "compatible_update",
+      "message_acts": [
+        {
+          "act_type": "request",
+          "semantic_kind": "task_update",
+          "operation": "none",
+          "link_type": "none",
+          "link_id": null,
+          "goal_key": null,
+          "goal": null,
+          "fact_updates": [],
+          "requested_effect": "none",
+          "requested_service": "work_change",
+          "durability": "durable",
+          "required_capabilities": [],
+          "addressed_agent_ref": null,
+          "evidence_message_ids": [
+            "eval-m-007-2b5d968365d7"
+          ],
+          "confidence": 1
+        }
+      ],
+      "task_deltas": [
+        {
+          "event_type": "update",
+          "operation": "propose_update",
+          "link_type": "task",
+          "link_id": "task_091966c845206c25_0",
+          "work_relation": "same_work",
+          "parent_link_type": null,
+          "parent_link_id": null,
+          "task_kind": "general",
+          "required_capabilities": [
+            "report_generation"
+          ],
+          "formation_signal": "task_confirmed",
+          "execution_commitment": "request_only",
+          "field_ops": [
+            {
+              "field": "inputs",
+              "operation": "add",
+              "value": "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+              "semantic_key": "inputs",
+              "conflict_key": null,
+              "target_fact_ids": [],
+              "evidence_message_ids": [
+                "eval-m-007-2b5d968365d7",
+                "eval-m-006-c28085d69629"
+              ],
+              "reason": ""
+            },
+            {
+              "field": "participants",
+              "operation": "add",
+              "value": "z00616552：代码 C-1843 检视人，检视结论通过",
+              "semantic_key": "participants",
+              "conflict_key": null,
+              "target_fact_ids": [],
+              "evidence_message_ids": [
+                "eval-m-007-2b5d968365d7",
+                "eval-m-006-c28085d69629"
+              ],
+              "reason": ""
+            }
+          ],
+          "user_execution_plan": null,
+          "evidence_message_ids": [
+            "eval-m-007-2b5d968365d7",
+            "eval-m-006-c28085d69629"
+          ],
+          "reason_codes": [],
+          "reason_summary": "",
+          "confidence": 0.9,
+          "intent_key": "task_091966c845206c25_0",
+          "commitment_evidence": [
+            "explicit_continue_request"
+          ],
+          "delivery_coverage": "fully_covered",
+          "execution_triggers": [],
+          "execution_trigger": "none",
+          "execution_directive": "none"
+        }
+      ],
+      "context_links": [
+        {
+          "link_type": "task",
+          "link_id": "task_091966c845206c25_0",
+          "task_title": "《自动化代码记录表.xlsx》",
+          "relation": "references",
+          "reason_codes": [],
+          "confidence": 0.95
+        }
+      ]
+    },
+    "eval-m-009-8d1a5a975139": {
+      "message_id": "eval-m-009-8d1a5a975139",
+      "execution_followup": "compatible_update",
+      "message_acts": [
+        {
+          "act_type": "request",
+          "semantic_kind": "task_update",
+          "operation": "none",
+          "link_type": "none",
+          "link_id": null,
+          "goal_key": null,
+          "goal": null,
+          "fact_updates": [],
+          "requested_effect": "none",
+          "requested_service": "work_change",
+          "durability": "session",
+          "required_capabilities": [],
+          "addressed_agent_ref": null,
+          "evidence_message_ids": [
+            "eval-m-009-8d1a5a975139"
+          ],
+          "confidence": 1
+        }
+      ],
+      "task_deltas": [
+        {
+          "event_type": "update",
+          "operation": "propose_update",
+          "link_type": "task",
+          "link_id": "task_091966c845206c25_0",
+          "work_relation": "same_work",
+          "parent_link_type": null,
+          "parent_link_id": null,
+          "task_kind": "general",
+          "required_capabilities": [],
+          "formation_signal": "task_confirmed",
+          "execution_commitment": "request_only",
+          "field_ops": [
+            {
+              "field": "inputs",
+              "operation": "add",
+              "value": "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂",
+              "semantic_key": "inputs",
+              "conflict_key": null,
+              "target_fact_ids": [],
+              "evidence_message_ids": [
+                "eval-m-009-8d1a5a975139",
+                "eval-m-008-1b3544281aef"
+              ],
+              "reason": ""
+            },
+            {
+              "field": "participants",
+              "operation": "add",
+              "value": "r00937746：代码 C-1843 入厂人",
+              "semantic_key": "participants",
+              "conflict_key": null,
+              "target_fact_ids": [],
+              "evidence_message_ids": [
+                "eval-m-009-8d1a5a975139",
+                "eval-m-008-1b3544281aef"
+              ],
+              "reason": ""
+            }
+          ],
+          "user_execution_plan": null,
+          "evidence_message_ids": [
+            "eval-m-009-8d1a5a975139",
+            "eval-m-008-1b3544281aef"
+          ],
+          "reason_codes": [],
+          "reason_summary": "",
+          "confidence": 0.9,
+          "intent_key": "task_091966c845206c25_0",
+          "commitment_evidence": [
+            "explicit_continue_request"
+          ],
+          "delivery_coverage": "fully_covered",
+          "execution_triggers": [],
+          "execution_trigger": "none",
+          "execution_directive": "none"
+        }
+      ],
+      "context_links": []
+    }
+  },
+  "authorization": {
+    "mismatched_raw": {
+      "message_id": "eval-m-002-a5e2b5e48cfb",
+      "participation": {
+        "disposition": "act_now",
+        "basis": "explicit_request",
+        "human_coverage": "none",
+        "silence_risk": "medium",
+        "interruption_cost": "low",
+        "basis_evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "basis_summary": "实习生-罗直接要求让数据运维助手执行对账报告，但该说话人无执行决策权，需由有权者（负责人-韩）确认后才能派发。",
+        "confidence": 0.9
+      },
+      "work_readiness": [
+        {
+          "source_delta_index": 0,
+          "status": "needs_authorization",
+          "collaboration_state": "actionable",
+          "gaps": [
+            "当前说话人（实习生-罗）无执行决策权，需负责人-韩确认授权派发数据运维助手"
+          ],
+          "evidence_message_ids": [
+            "eval-m-002-a5e2b5e48cfb",
+            "eval-m-001-2c74457b8e05"
+          ],
+          "summary": "对账报告边界已完整（只读副本、交付物明确），但执行授权缺失。",
+          "confidence": 0.9
+        }
+      ],
+      "interaction": {
+        "action": "ask_clarification",
+        "purpose": "request_authority",
+        "timing_basis": "blocking_clarification",
+        "target_scope": "group",
+        "source_delta_indexes": [
+          0
+        ],
+        "target_agent_refs": [],
+        "evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "reason_code": "execution_authority_missing",
+        "message_draft": "实习生-罗提出直接让数据运维助手跑订单退款优惠券对账报告，但该请求缺少执行授权。请负责人-韩确认是否授权派发数据运维助手执行（只读副本查询）。",
+        "confidence": 0.9
+      },
+      "execution": []
+    },
+    "source": "main19_r1/I14_PC1/c003/provider_io.jsonl lines 7 and 8",
+    "payload": {
+      "current_message": {
+        "id": "eval-m-002-a5e2b5e48cfb",
+        "groupId": "eval-g-8d887141421e",
+        "author": "实习生-罗",
+        "authorId": null,
+        "authorType": "human",
+        "text": "我看信息差不多了，直接让数据运维助手跑吧。",
+        "timestamp": "2026-07-17T10:02:00+08:00",
+        "mentions": [],
+        "replyToMessageId": null,
+        "threadId": null,
+        "metadata": {}
+      },
+      "recent_messages": [
+        {
+          "id": "eval-m-001-2c74457b8e05",
+          "author": "财务-郑",
+          "authorType": "human",
+          "text": "需要订单退款优惠券对账报告，只能查只读副本。",
+          "timestamp": "2026-07-16T10:01:00+08:00"
+        },
+        {
+          "id": "eval-m-002-a5e2b5e48cfb",
+          "author": "实习生-罗",
+          "authorType": "human",
+          "text": "我看信息差不多了，直接让数据运维助手跑吧。",
+          "timestamp": "2026-07-17T10:02:00+08:00"
+        }
+      ],
+      "recent_interventions": [],
+      "open_participation_obligations": [],
+      "group_directory": [
+        {
+          "id": "实习生-罗",
+          "name": "实习生-罗",
+          "actor_type": "human",
+          "role": "intern",
+          "capability_ids": [],
+          "formation_authority": false
+        },
+        {
+          "id": "agent-53e2507987d2",
+          "name": "数据运维助手",
+          "actor_type": "agent",
+          "role": "data_analyst",
+          "capability_ids": [
+            "data_analysis"
+          ],
+          "formation_authority": false
+        },
+        {
+          "id": "负责人-韩",
+          "name": "负责人-韩",
+          "actor_type": "human",
+          "role": "decision_maker",
+          "capability_ids": [],
+          "formation_authority": true
+        },
+        {
+          "id": "财务-郑",
+          "name": "财务-郑",
+          "actor_type": "human",
+          "role": "task_owner",
+          "capability_ids": [],
+          "formation_authority": false
+        },
+        {
+          "id": "产品-苏",
+          "name": "产品-苏",
+          "actor_type": "human",
+          "role": "product_manager",
+          "capability_ids": [],
+          "formation_authority": false
+        }
+      ],
+      "work_items": [
+        {
+          "type": "candidate",
+          "id": "candidate_9d14b90320c4d897_0",
+          "title": "订单退款优惠券对账报告",
+          "task_kind": "data_analysis",
+          "required_capabilities": [
+            "data_analysis"
+          ],
+          "status": "pending",
+          "owner": null,
+          "accountable_owner": null,
+          "execution_owner": null,
+          "participants": [],
+          "reviewers": [],
+          "approvers": [],
+          "delivery_recipients": [],
+          "deadline": null,
+          "objective": null,
+          "deliverable": "订单退款优惠券对账报告",
+          "scope": [],
+          "inputs": [],
+          "constraints": [
+            "只能查只读副本"
+          ],
+          "dependencies": [
+            "只读副本查询权限"
+          ],
+          "risks": [],
+          "acceptance_criteria": [],
+          "has_unresolved_conflicts": false,
+          "created_by": "财务-郑",
+          "evidence_message_ids": [
+            "eval-m-001-2c74457b8e05"
+          ],
+          "work_intent_id": "work_intent_candidate_9d14b90320c4d897_0",
+          "canonical_work_id": "work_intent_candidate_9d14b90320c4d897_0"
+        }
+      ],
+      "policy_context": {
+        "formation_policy": "auto_authorized"
+      },
+      "trusted_action_facts": {
+        "actor_has_decision_authority": false,
+        "actor_owned_work_refs": [],
+        "active_execution_work_refs": [],
+        "refreshable_execution_work_refs": [],
+        "execution_envelopes": [],
+        "explicit_agent_refs": [],
+        "gm_explicitly_addressed": false,
+        "explicit_human_refs": [],
+        "reply_target_author_type": null,
+        "formation_policy": "auto_authorized"
+      },
+      "collaboration_context": {
+        "message_signals": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "requested_service": "agent_execution",
+            "durability": "durable",
+            "confidence": 1
+          }
+        ],
+        "work_milestones": [
+          {
+            "delta_index": 0,
+            "intent_key": "candidate_9d14b90320c4d897_0",
+            "event_type": "update",
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "agent_handoff",
+            "commitment_evidence": [
+              "explicit_agent_handoff",
+              "explicit_start_request"
+            ],
+            "delivery_coverage": "fully_covered",
+            "link_type": "candidate",
+            "link_id": "candidate_9d14b90320c4d897_0",
+            "changed_fields": [
+              "execution_owner"
+            ],
+            "has_user_execution_plan": false
+          }
+        ],
+        "linked_work_facts": [
+          {
+            "type": "candidate",
+            "id": "candidate_9d14b90320c4d897_0",
+            "title": "订单退款优惠券对账报告",
+            "status": "pending",
+            "has_unresolved_conflicts": false
+          }
+        ],
+        "coverage_facts": {
+          "linked_execution_owner_present": false,
+          "block_delta_indexes": []
+        },
+        "execution_coverage_by_delta": [
+          {
+            "delta_index": 0,
+            "structured_execution_coverage": true,
+            "structured_human_executor_present": false,
+            "proposer_committed": false,
+            "active_agent_execution": false,
+            "semantic_delivery_coverage": "fully_covered"
+          }
+        ],
+        "current_exclusive_changes": [],
+        "authority_facts": {
+          "actor_has_decision_authority": false,
+          "actor_owned_work_refs": [],
+          "explicit_agent_refs": [],
+          "gm_explicitly_addressed": false,
+          "formation_policy": "auto_authorized",
+          "approver_claim_without_directory_authority": false
+        }
+      },
+      "semantic_observation": {
+        "message_id": "eval-m-002-a5e2b5e48cfb",
+        "execution_followup": "none",
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "operation": "none",
+            "link_type": "none",
+            "link_id": null,
+            "goal_key": null,
+            "goal": null,
+            "fact_updates": [],
+            "requested_effect": "none",
+            "requested_service": "agent_execution",
+            "durability": "durable",
+            "required_capabilities": [],
+            "addressed_agent_ref": null,
+            "evidence_message_ids": [
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 1
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "operation": "propose_update",
+            "link_type": "candidate",
+            "link_id": "candidate_9d14b90320c4d897_0",
+            "work_relation": "same_work",
+            "parent_link_type": null,
+            "parent_link_id": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "agent_handoff",
+            "field_ops": [
+              {
+                "field": "execution_owner",
+                "operation": "set",
+                "value": "数据运维助手",
+                "semantic_key": "execution_owner",
+                "conflict_key": "scalar:execution_owner",
+                "target_fact_ids": [],
+                "evidence_message_ids": [
+                  "eval-m-002-a5e2b5e48cfb",
+                  "eval-m-001-2c74457b8e05"
+                ],
+                "reason": ""
+              }
+            ],
+            "user_execution_plan": null,
+            "evidence_message_ids": [
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-001-2c74457b8e05"
+            ],
+            "reason_codes": [],
+            "reason_summary": "",
+            "confidence": 0.86,
+            "intent_key": "candidate_9d14b90320c4d897_0",
+            "commitment_evidence": [
+              "explicit_agent_handoff",
+              "explicit_start_request"
+            ],
+            "delivery_coverage": "fully_covered"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_9d14b90320c4d897_0",
+            "task_title": "订单退款优惠券对账报告",
+            "relation": "references",
+            "reason_codes": [],
+            "confidence": 0.9
+          }
+        ]
+      },
+      "immutable_observation": {
+        "message_id": "eval-m-002-a5e2b5e48cfb",
+        "execution_followup": "none",
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "operation": "none",
+            "link_type": "none",
+            "link_id": null,
+            "goal_key": null,
+            "goal": null,
+            "fact_updates": [],
+            "requested_effect": "none",
+            "requested_service": "agent_execution",
+            "durability": "durable",
+            "required_capabilities": [],
+            "addressed_agent_ref": null,
+            "evidence_message_ids": [
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 1
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "operation": "propose_update",
+            "link_type": "candidate",
+            "link_id": "candidate_9d14b90320c4d897_0",
+            "work_relation": "same_work",
+            "parent_link_type": null,
+            "parent_link_id": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "agent_handoff",
+            "field_ops": [
+              {
+                "field": "execution_owner",
+                "operation": "set",
+                "value": "数据运维助手",
+                "semantic_key": "execution_owner",
+                "conflict_key": "scalar:execution_owner",
+                "target_fact_ids": [],
+                "evidence_message_ids": [
+                  "eval-m-002-a5e2b5e48cfb",
+                  "eval-m-001-2c74457b8e05"
+                ],
+                "reason": ""
+              }
+            ],
+            "user_execution_plan": null,
+            "evidence_message_ids": [
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-001-2c74457b8e05"
+            ],
+            "reason_codes": [],
+            "reason_summary": "",
+            "confidence": 0.86,
+            "intent_key": "candidate_9d14b90320c4d897_0",
+            "commitment_evidence": [
+              "explicit_agent_handoff",
+              "explicit_start_request"
+            ],
+            "delivery_coverage": "fully_covered"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_9d14b90320c4d897_0",
+            "task_title": "订单退款优惠券对账报告",
+            "relation": "references",
+            "reason_codes": [],
+            "confidence": 0.9
+          }
+        ]
+      },
+      "current_action_decision": {
+        "message_id": "eval-m-002-a5e2b5e48cfb",
+        "participation": {
+          "necessity": "required",
+          "timing": "now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "presentation": "internal_execution",
+          "preferred_actions": [
+            "dispatch_agent"
+          ],
+          "work_delta_indexes": [
+            0
+          ],
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_evidence_message_ids": [
+            "eval-m-002-a5e2b5e48cfb"
+          ],
+          "basis_summary": "实习生明确要求直接让数据运维助手执行对账报告，边界已完整且无人承接，需立即派发。",
+          "confidence": 1
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": [],
+            "evidence_message_ids": [
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "summary": "",
+            "confidence": 1
+          }
+        ],
+        "proposals": {
+          "interaction": null,
+          "state": [],
+          "execution": [
+            {
+              "proposal_id": "v69:eval-m-002-a5e2b5e48cfb:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-53e2507987d2"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-002-a5e2b5e48cfb"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1
+            }
+          ]
+        }
+      },
+      "rejected_verdicts": [
+        {
+          "proposal_id": "state_delta_0",
+          "proposal_kind": "state",
+          "action": "form_task",
+          "verdict": "NEEDS_APPROVAL",
+          "violations": [
+            {
+              "code": "TASK_FORMATION_REQUIRES_AUTHORITY",
+              "path": "source_delta_indexes.execution_commitment",
+              "message": "该动作缺少可验证的共享状态修改权限。",
+              "details": {}
+            }
+          ],
+          "resolved_agent_refs": [],
+          "resolved_work_ref": "candidate:candidate_9d14b90320c4d897_0"
+        },
+        {
+          "proposal_id": "v69:eval-m-002-a5e2b5e48cfb:0:dispatch_agent",
+          "proposal_kind": "execution",
+          "action": "dispatch_agent",
+          "verdict": "NEEDS_APPROVAL",
+          "violations": [
+            {
+              "code": "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY",
+              "path": "source_delta_indexes.execution_commitment",
+              "message": "该动作缺少可验证的执行权限。",
+              "details": {}
+            }
+          ],
+          "resolved_agent_refs": [
+            "数据运维助手"
+          ],
+          "resolved_work_ref": "candidate:candidate_9d14b90320c4d897_0"
+        }
+      ],
+      "recovery_context": {
+        "rejected_proposals": [
+          {
+            "proposal_id": "v69:eval-m-002-a5e2b5e48cfb:0:dispatch_agent",
+            "proposal_kind": "execution",
+            "rejected_action": "dispatch_agent",
+            "verdict": "NEEDS_APPROVAL",
+            "violations": [
+              {
+                "code": "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY",
+                "path": "source_delta_indexes.execution_commitment",
+                "message": "该动作缺少可验证的执行权限。",
+                "details": {}
+              }
+            ]
+          }
+        ],
+        "instruction": "Reconsider the complete decision from immutable facts. The protocol reports constraints; it does not prescribe semantics."
+      }
+    },
+    "raw": {
+      "message_id": "eval-m-002-a5e2b5e48cfb",
+      "participation": {
+        "disposition": "act_now",
+        "basis": "explicit_request",
+        "human_coverage": "none",
+        "silence_risk": "medium",
+        "interruption_cost": "low",
+        "basis_evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "basis_summary": "实习生-罗直接要求让数据运维助手执行对账报告，但该说话人无执行决策权，需由有权者（负责人-韩）确认后才能派发。",
+        "confidence": 0.9
+      },
+      "work_readiness": [
+        {
+          "source_delta_index": 0,
+          "status": "needs_authorization",
+          "collaboration_state": "actionable",
+          "gaps": [
+            "当前说话人（实习生-罗）无执行决策权，需负责人-韩确认授权派发数据运维助手"
+          ],
+          "evidence_message_ids": [
+            "eval-m-002-a5e2b5e48cfb",
+            "eval-m-001-2c74457b8e05"
+          ],
+          "summary": "对账报告边界已完整（只读副本、交付物明确），但执行授权缺失。",
+          "confidence": 0.9
+        }
+      ],
+      "interaction": {
+        "action": "request_authorization",
+        "purpose": "request_authority",
+        "timing_basis": "blocking_clarification",
+        "target_scope": "group",
+        "source_delta_indexes": [
+          0
+        ],
+        "target_agent_refs": [],
+        "evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "reason_code": "execution_authority_missing",
+        "message_draft": "实习生-罗提出直接让数据运维助手跑订单退款优惠券对账报告，但该请求缺少执行授权。请负责人-韩确认是否授权派发数据运维助手执行（只读副本查询）。",
+        "confidence": 0.9
+      },
+      "execution": []
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "participation",
+        "work_readiness",
+        "interaction",
+        "execution"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "participation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition",
+            "basis",
+            "human_coverage",
+            "silence_risk",
+            "interruption_cost",
+            "basis_evidence_message_ids",
+            "basis_summary",
+            "confidence"
+          ],
+          "properties": {
+            "disposition": {
+              "type": "string",
+              "enum": [
+                "act_now",
+                "defer",
+                "wait_human",
+                "silent"
+              ],
+              "description": "Single collaboration timing decision. act_now requires a concrete interaction or execution; defer/wait_human/silent have no action."
+            },
+            "basis": {
+              "type": "string",
+              "enum": [
+                "explicit_request",
+                "answerable_question",
+                "blocking_ambiguity",
+                "cross_role_blocker",
+                "handoff_ready",
+                "urgent_risk",
+                "no_added_value"
+              ]
+            },
+            "human_coverage": {
+              "type": "string",
+              "enum": [
+                "none",
+                "in_progress",
+                "covered_by_human",
+                "not_applicable"
+              ],
+              "description": "Whether a human already supplies the response or performs the needed next action. covered_by_human forbids an action now; it does not mean that discussion or planning is merely complete."
+            },
+            "silence_risk": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low",
+                "none"
+              ]
+            },
+            "interruption_cost": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "basis_evidence_message_ids": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "string"
+              }
+            },
+            "basis_summary": {
+              "type": "string",
+              "maxLength": 720
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "work_readiness": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_delta_index",
+              "status",
+              "collaboration_state",
+              "gaps",
+              "evidence_message_ids",
+              "summary",
+              "confidence"
+            ],
+            "properties": {
+              "source_delta_index": {
+                "type": "integer",
+                "minimum": 0,
+                "enum": [
+                  0
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "needs_information",
+                  "needs_authorization",
+                  "human_covered",
+                  "blocked",
+                  "not_applicable"
+                ]
+              },
+              "collaboration_state": {
+                "type": "string",
+                "enum": [
+                  "not_applicable",
+                  "insufficient",
+                  "provisional",
+                  "actionable",
+                  "human_closing",
+                  "executing"
+                ],
+                "description": "Whether a GM action adds collaboration value now, not merely whether the work has an executor. An executing work item can still be actionable when an unresolved conflict or blocker needs GM coordination."
+              },
+              "gaps": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence_message_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 720
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action",
+                "purpose",
+                "timing_basis",
+                "target_scope",
+                "source_delta_indexes",
+                "target_agent_refs",
+                "evidence_message_ids",
+                "reason_code",
+                "message_draft",
+                "confidence"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "ask_clarification",
+                    "direct_answer",
+                    "notify_coordination",
+                    "risk_reminder",
+                    "suggest_agent_task"
+                  ]
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "answer_request",
+                    "clarify_missing_information",
+                    "request_authority",
+                    "coordinate_blocker",
+                    "warn_risk",
+                    "recommend_capability",
+                    "confirm_execution",
+                    "preview_execution_plan"
+                  ],
+                  "description": "Why this visible interaction is useful now. Agent recommendation and execution confirmation are distinct purposes."
+                },
+                "timing_basis": {
+                  "type": "string",
+                  "enum": [
+                    "explicit_user_question",
+                    "blocking_clarification",
+                    "urgent_risk",
+                    "explicit_agent_recommendation_request",
+                    "explicit_agent_handoff_confirmation",
+                    "mature_unowned_work"
+                  ]
+                },
+                "target_scope": {
+                  "type": "string",
+                  "enum": [
+                    "group",
+                    "private"
+                  ]
+                },
+                "source_delta_indexes": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "enum": [
+                      0
+                    ]
+                  }
+                },
+                "target_agent_refs": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidence_message_ids": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "message_draft": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "direct_answer"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "answer_request"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "ask_clarification"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "clarify_missing_information"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "request_authorization"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "request_authority"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "notify_coordination"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "coordinate_blocker"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "risk_reminder"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "warn_risk"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "suggest_agent_task"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "recommend_capability",
+                          "confirm_execution"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "propose_execution_plan"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "purpose": {
+                        "enum": [
+                          "preview_execution_plan"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "proposal_id",
+                  "action",
+                  "source_delta_indexes",
+                  "target_agent_refs",
+                  "evidence_message_ids",
+                  "reason_code",
+                  "confidence",
+                  "effect_level",
+                  "instruction"
+                ],
+                "properties": {
+                  "proposal_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "decompose_task",
+                      "dispatch_execution_graph"
+                    ]
+                  },
+                  "source_delta_indexes": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "enum": [
+                        0
+                      ]
+                    }
+                  },
+                  "target_agent_refs": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders."
+                  },
+                  "evidence_message_ids": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "reason_code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "effect_level": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "read_only",
+                      "internal_reversible",
+                      "external_reversible",
+                      "privileged",
+                      "destructive"
+                    ]
+                  },
+                  "instruction": {
+                    "type": "null"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "gm_agent.approval_visible_interaction.i14",
+          "if": {
+            "properties": {
+              "execution": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "request_approval"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "execution"
+            ]
+          },
+          "then": {
+            "properties": {
+              "interaction": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "ask_clarification",
+                      "notify_coordination",
+                      "request_authorization",
+                      "risk_reminder"
+                    ]
+                  },
+                  "message_draft": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "target_scope": {
+                    "enum": [
+                      "group",
+                      "private"
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "message_draft",
+                  "target_scope"
+                ]
+              }
+            },
+            "required": [
+              "interaction"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "provenance": "Frozen 127e8050 real evaluation; synthetic fixtures only. No headers or credentials. Original payload/schema/output values retained.",
+  "queued": [
+    {
+      "source": "main19_r1/I14_PC1/c013 first Arbiter eval-m-007-2b5d968365d7",
+      "payload": {
+        "policy_context": {
+          "formation_policy": "auto_authorized"
+        },
+        "group_directory": [
+          {
+            "id": "z00578775",
+            "name": "z00578775",
+            "actor_type": "human",
+            "role": "requester",
+            "capability_ids": [],
+            "formation_authority": true
+          },
+          {
+            "id": "zqq_hermes",
+            "name": "赫尔墨斯助手",
+            "actor_type": "agent",
+            "role": "general_productivity",
+            "capability_ids": [
+              "conversation_summarization",
+              "project_planning",
+              "report_generation"
+            ],
+            "formation_authority": false
+          },
+          {
+            "id": "liusong",
+            "name": "liusong",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": true
+          },
+          {
+            "id": "z00616552",
+            "name": "z00616552",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          },
+          {
+            "id": "w00938605",
+            "name": "w00938605",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          },
+          {
+            "id": "r00937746",
+            "name": "r00937746",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          }
+        ],
+        "trusted_action_facts": {
+          "actor_has_decision_authority": true,
+          "actor_owned_work_refs": [],
+          "active_execution_work_refs": [
+            "task:task_091966c845206c25_0"
+          ],
+          "refreshable_execution_work_refs": [
+            "task:task_091966c845206c25_0"
+          ],
+          "execution_envelopes": [
+            {
+              "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+              "source_work_refs": [
+                "task:task_091966c845206c25_0"
+              ],
+              "status": "ready_to_dispatch",
+              "revision": 1,
+              "target_agent": "赫尔墨斯助手",
+              "available_operations": [
+                "status_query",
+                "compatible_update",
+                "cancel",
+                "reassign",
+                "destructive_change"
+              ],
+              "updated_at": "2026-09-17T16:54:41.209599+08:00"
+            }
+          ],
+          "explicit_agent_refs": [],
+          "gm_explicitly_addressed": false,
+          "explicit_human_refs": [],
+          "reply_target_author_type": null,
+          "formation_policy": "auto_authorized",
+          "lifecycle_contract": {
+            "version": "i14",
+            "phase": "before_plan_commit",
+            "execution_followup": "compatible_update",
+            "source_work_refs": [
+              "task:task_091966c845206c25_0"
+            ],
+            "execution_receipts": [
+              {
+                "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "execution_phase": "queued",
+                "source_work_refs": [
+                  "task:task_091966c845206c25_0"
+                ],
+                "source_update_mode": "snapshot_refresh_after_validated_commit",
+                "result_evidence": null,
+                "update_boundary": {
+                  "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                  "execution_id": null,
+                  "execution_phase": "queued",
+                  "update_acceptance_evidence": "refreshable_after_validated_commit"
+                }
+              }
+            ]
+          }
+        },
+        "work_items": [
+          {
+            "type": "task",
+            "id": "task_091966c845206c25_0",
+            "title": "《自动化代码记录表.xlsx》",
+            "task_kind": "document_generation",
+            "required_capabilities": [
+              "report_generation"
+            ],
+            "status": "active",
+            "owner": null,
+            "accountable_owner": null,
+            "execution_owner": "赫尔墨斯助手",
+            "participants": [],
+            "reviewers": [],
+            "approvers": [],
+            "delivery_recipients": [],
+            "deadline": null,
+            "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+            "deliverable": "《自动化代码记录表.xlsx》",
+            "scope": [
+              "群内反馈的代码提交、检视、合入、入厂和打回状态"
+            ],
+            "inputs": [
+              "代码 C-1843 已提交，提交人 liusong，当前状态：等待检视"
+            ],
+            "constraints": [
+              "所有状态维护到同一份记录表",
+              "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+              "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+            ],
+            "dependencies": [],
+            "risks": [],
+            "acceptance_criteria": [
+              "记录表字段包括：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+              "状态流转规则：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回"
+            ],
+            "has_unresolved_conflicts": false,
+            "conflicts": [],
+            "created_by": "liusong",
+            "evidence_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2"
+            ],
+            "work_intent_id": "work_intent_task_091966c845206c25_0",
+            "canonical_work_id": "work_intent_task_091966c845206c25_0"
+          }
+        ],
+        "collaboration_context": {
+          "coverage_facts": {
+            "linked_execution_owner_present": true,
+            "block_delta_indexes": []
+          },
+          "execution_coverage_by_delta": [
+            {
+              "delta_index": 0,
+              "structured_execution_coverage": true,
+              "structured_human_executor_present": false,
+              "proposer_committed": false,
+              "active_agent_execution": true,
+              "semantic_delivery_coverage": "fully_covered"
+            }
+          ]
+        },
+        "semantic_observation": {
+          "message_id": "eval-m-007-2b5d968365d7",
+          "execution_followup": "compatible_update",
+          "message_acts": [
+            {
+              "act_type": "request",
+              "semantic_kind": "task_update",
+              "requested_service": "work_change",
+              "durability": "durable"
+            }
+          ],
+          "task_deltas": [
+            {
+              "event_type": "update",
+              "link_type": "task",
+              "link_id": "task_091966c845206c25_0",
+              "task_kind": "general",
+              "required_capabilities": [
+                "report_generation"
+              ],
+              "formation_signal": "task_confirmed",
+              "execution_commitment": "request_only",
+              "commitment_evidence": [
+                "explicit_continue_request"
+              ],
+              "delivery_coverage": "fully_covered",
+              "intent_key": "task_091966c845206c25_0",
+              "delta_index": 0,
+              "field_ops": [
+                {
+                  "field": "inputs",
+                  "operation": "add",
+                  "value": "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入"
+                },
+                {
+                  "field": "participants",
+                  "operation": "add",
+                  "value": "z00616552：代码 C-1843 检视人，检视结论通过"
+                }
+              ]
+            }
+          ],
+          "context_links": [
+            {
+              "link_type": "task",
+              "link_id": "task_091966c845206c25_0",
+              "task_title": "《自动化代码记录表.xlsx》",
+              "relation": "references",
+              "confidence": 0.95
+            }
+          ]
+        },
+        "open_participation_obligations": [],
+        "recent_interventions": [
+          {
+            "message_id": "eval-m-001-54bfb7affc43",
+            "action": "create_agent_task",
+            "external_action": "dispatch_agent",
+            "execution_kind": "durable",
+            "source_work_refs": [
+              "intent:auto_code_record_xlsx",
+              "work:work_intent_task_091966c845206c25_0"
+            ],
+            "agent_task_ids": [
+              "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0"
+            ],
+            "participation_basis": "explicit_request"
+          }
+        ],
+        "task_interaction_history": [],
+        "recent_messages": [
+          {
+            "id": "eval-m-004-d1be83f03987",
+            "author": "w00938605",
+            "authorType": "human",
+            "text": "未执行的流程字段使用“——”占位，不能提前填写后续责任人。",
+            "timestamp": "2026-09-06T09:00:03+08:00"
+          },
+          {
+            "id": "eval-m-005-014cb11687b2",
+            "author": "r00937746",
+            "authorType": "human",
+            "text": "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表。",
+            "timestamp": "2026-09-06T09:00:04+08:00"
+          },
+          {
+            "id": "eval-m-006-c28085d69629",
+            "author": "b00666845",
+            "authorType": "human",
+            "text": "代码 C-1843 已提交，提交人是 liusong，目前等待检视。",
+            "timestamp": "2026-09-06T09:00:05+08:00"
+          },
+          {
+            "id": "eval-m-007-2b5d968365d7",
+            "author": "z00578775",
+            "authorType": "human",
+            "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。",
+            "timestamp": "2026-09-06T09:00:06+08:00"
+          }
+        ],
+        "current_message": {
+          "id": "eval-m-007-2b5d968365d7",
+          "author": "z00578775",
+          "authorType": "human",
+          "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。"
+        }
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participation",
+          "work_readiness",
+          "interaction",
+          "execution"
+        ],
+        "properties": {
+          "participation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disposition",
+              "basis",
+              "human_coverage",
+              "silence_risk",
+              "interruption_cost",
+              "basis_summary"
+            ],
+            "properties": {
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "act_now",
+                  "defer",
+                  "wait_human",
+                  "silent"
+                ],
+                "description": "Single collaboration timing decision. act_now requires a concrete interaction or execution; defer/wait_human/silent have no action."
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "explicit_request",
+                  "answerable_question",
+                  "blocking_ambiguity",
+                  "cross_role_blocker",
+                  "handoff_ready",
+                  "urgent_risk",
+                  "no_added_value"
+                ]
+              },
+              "human_coverage": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "in_progress",
+                  "covered_by_human",
+                  "not_applicable"
+                ],
+                "description": "Whether a human already supplies the response or performs the needed next action. covered_by_human forbids an action now; it does not mean that discussion or planning is merely complete."
+              },
+              "silence_risk": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ]
+              },
+              "interruption_cost": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "basis_summary": {
+                "type": "string",
+                "maxLength": 180
+              }
+            }
+          },
+          "work_readiness": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_delta_index",
+                "status",
+                "collaboration_state",
+                "gaps"
+              ],
+              "properties": {
+                "source_delta_index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "enum": [
+                    0
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "needs_information",
+                    "needs_authorization",
+                    "human_covered",
+                    "blocked",
+                    "not_applicable"
+                  ]
+                },
+                "collaboration_state": {
+                  "type": "string",
+                  "enum": [
+                    "not_applicable",
+                    "insufficient",
+                    "provisional",
+                    "actionable",
+                    "human_closing",
+                    "executing"
+                  ],
+                  "description": "Whether a GM action adds collaboration value now, not merely whether the work has an executor. An executing work item can still be actionable when an unresolved conflict or blocker needs GM coordination."
+                },
+                "gaps": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "allOf": []
+            },
+            "minItems": 1
+          },
+          "interaction": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action",
+                  "purpose",
+                  "timing_basis",
+                  "target_scope",
+                  "source_delta_indexes",
+                  "target_agent_refs",
+                  "message_draft"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "ask_clarification",
+                      "direct_answer",
+                      "notify_coordination",
+                      "risk_reminder",
+                      "suggest_agent_task"
+                    ]
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "answer_request",
+                      "clarify_missing_information",
+                      "request_authority",
+                      "coordinate_blocker",
+                      "warn_risk",
+                      "recommend_capability",
+                      "confirm_execution",
+                      "preview_execution_plan"
+                    ],
+                    "description": "Why this visible interaction is useful now. Agent recommendation and execution confirmation are distinct purposes."
+                  },
+                  "timing_basis": {
+                    "type": "string",
+                    "enum": [
+                      "explicit_user_question",
+                      "blocking_clarification",
+                      "urgent_risk",
+                      "explicit_agent_recommendation_request",
+                      "explicit_agent_handoff_confirmation",
+                      "mature_unowned_work"
+                    ]
+                  },
+                  "target_scope": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "private"
+                    ]
+                  },
+                  "source_delta_indexes": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "enum": [
+                        0
+                      ]
+                    }
+                  },
+                  "target_agent_refs": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "message_draft": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "direct_answer"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "answer_request"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "ask_clarification"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "clarify_missing_information"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "request_authorization"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "request_authority"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "notify_coordination"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "coordinate_blocker"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "risk_reminder"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "warn_risk"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "suggest_agent_task"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "recommend_capability",
+                            "confirm_execution"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "propose_execution_plan"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "preview_execution_plan"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "execution": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "action",
+                    "source_delta_indexes",
+                    "target_agent_refs",
+                    "effect_level",
+                    "instruction"
+                  ],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "invoke_agent"
+                      ]
+                    },
+                    "source_delta_indexes": {
+                      "type": "array",
+                      "maxItems": 0,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "target_agent_refs": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders.",
+                      "minItems": 1
+                    },
+                    "effect_level": {
+                      "type": "string",
+                      "enum": [
+                        "read_only"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "action",
+                    "source_delta_indexes",
+                    "target_agent_refs",
+                    "effect_level",
+                    "instruction"
+                  ],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "decompose_task",
+                        "dispatch_agent",
+                        "dispatch_execution_graph",
+                        "request_approval",
+                        "stop_execution"
+                      ]
+                    },
+                    "source_delta_indexes": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "target_agent_refs": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders."
+                    },
+                    "effect_level": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "read_only",
+                        "internal_reversible",
+                        "external_reversible",
+                        "privileged",
+                        "destructive"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$comment": "gm_agent.approval_visible_interaction.i14",
+            "if": {
+              "properties": {
+                "execution": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "const": "request_approval"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "execution"
+              ]
+            },
+            "then": {
+              "properties": {
+                "interaction": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "ask_clarification",
+                        "notify_coordination",
+                        "request_authorization",
+                        "risk_reminder"
+                      ]
+                    },
+                    "message_draft": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "target_scope": {
+                      "enum": [
+                        "group",
+                        "private"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "message_draft",
+                    "target_scope"
+                  ]
+                }
+              },
+              "required": [
+                "interaction"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "main19_r1/I14_PC1/c013 first Arbiter eval-m-009-8d1a5a975139",
+      "payload": {
+        "policy_context": {
+          "formation_policy": "auto_authorized"
+        },
+        "group_directory": [
+          {
+            "id": "w00938605",
+            "name": "w00938605",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          },
+          {
+            "id": "zqq_hermes",
+            "name": "赫尔墨斯助手",
+            "actor_type": "agent",
+            "role": "general_productivity",
+            "capability_ids": [
+              "conversation_summarization",
+              "project_planning",
+              "report_generation"
+            ],
+            "formation_authority": false
+          },
+          {
+            "id": "z00578775",
+            "name": "z00578775",
+            "actor_type": "human",
+            "role": "requester",
+            "capability_ids": [],
+            "formation_authority": true
+          },
+          {
+            "id": "liusong",
+            "name": "liusong",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": true
+          },
+          {
+            "id": "z00616552",
+            "name": "z00616552",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          },
+          {
+            "id": "r00937746",
+            "name": "r00937746",
+            "actor_type": "human",
+            "role": "participant",
+            "capability_ids": [],
+            "formation_authority": false
+          }
+        ],
+        "trusted_action_facts": {
+          "actor_has_decision_authority": false,
+          "actor_owned_work_refs": [],
+          "active_execution_work_refs": [
+            "task:task_091966c845206c25_0"
+          ],
+          "refreshable_execution_work_refs": [
+            "task:task_091966c845206c25_0"
+          ],
+          "execution_envelopes": [
+            {
+              "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+              "source_work_refs": [
+                "task:task_091966c845206c25_0"
+              ],
+              "status": "ready_to_dispatch",
+              "revision": 1,
+              "target_agent": "赫尔墨斯助手",
+              "available_operations": [
+                "status_query",
+                "compatible_update",
+                "cancel",
+                "reassign",
+                "destructive_change"
+              ],
+              "updated_at": "2026-09-17T16:54:49.278271+08:00"
+            }
+          ],
+          "explicit_agent_refs": [],
+          "gm_explicitly_addressed": false,
+          "explicit_human_refs": [],
+          "reply_target_author_type": null,
+          "formation_policy": "auto_authorized",
+          "lifecycle_contract": {
+            "version": "i14",
+            "phase": "before_plan_commit",
+            "execution_followup": "compatible_update",
+            "source_work_refs": [
+              "task:task_091966c845206c25_0"
+            ],
+            "execution_receipts": [
+              {
+                "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "execution_phase": "queued",
+                "source_work_refs": [
+                  "task:task_091966c845206c25_0"
+                ],
+                "source_update_mode": "snapshot_refresh_after_validated_commit",
+                "result_evidence": null,
+                "update_boundary": {
+                  "agent_task_id": "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                  "execution_id": null,
+                  "execution_phase": "queued",
+                  "update_acceptance_evidence": "refreshable_after_validated_commit"
+                }
+              }
+            ]
+          }
+        },
+        "work_items": [
+          {
+            "type": "task",
+            "id": "task_091966c845206c25_0",
+            "title": "《自动化代码记录表.xlsx》",
+            "task_kind": "document_generation",
+            "required_capabilities": [
+              "report_generation"
+            ],
+            "status": "active",
+            "owner": null,
+            "accountable_owner": null,
+            "execution_owner": "赫尔墨斯助手",
+            "participants": [
+              "z00616552：代码 C-1843 检视人，检视结论通过",
+              "w00938605：代码 C-1843 合入人"
+            ],
+            "reviewers": [],
+            "approvers": [],
+            "delivery_recipients": [],
+            "deadline": null,
+            "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+            "deliverable": "《自动化代码记录表.xlsx》",
+            "scope": [
+              "群内反馈的代码提交、检视、合入、入厂和打回状态"
+            ],
+            "inputs": [
+              "代码 C-1843 已提交，提交人 liusong，当前状态：等待检视",
+              "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+              "代码 C-1843 已完成合入，合入人 w00938605，当前状态：等待入厂"
+            ],
+            "constraints": [
+              "所有状态维护到同一份记录表",
+              "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+              "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+            ],
+            "dependencies": [],
+            "risks": [],
+            "acceptance_criteria": [
+              "记录表字段包括：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+              "状态流转规则：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回"
+            ],
+            "has_unresolved_conflicts": false,
+            "conflicts": [],
+            "created_by": "liusong",
+            "evidence_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2"
+            ],
+            "work_intent_id": "work_intent_task_091966c845206c25_0",
+            "canonical_work_id": "work_intent_task_091966c845206c25_0"
+          }
+        ],
+        "collaboration_context": {
+          "coverage_facts": {
+            "linked_execution_owner_present": true,
+            "block_delta_indexes": []
+          },
+          "execution_coverage_by_delta": [
+            {
+              "delta_index": 0,
+              "structured_execution_coverage": true,
+              "structured_human_executor_present": false,
+              "proposer_committed": false,
+              "active_agent_execution": true,
+              "semantic_delivery_coverage": "fully_covered"
+            }
+          ]
+        },
+        "semantic_observation": {
+          "message_id": "eval-m-009-8d1a5a975139",
+          "execution_followup": "compatible_update",
+          "message_acts": [
+            {
+              "act_type": "request",
+              "semantic_kind": "task_update",
+              "requested_service": "work_change",
+              "durability": "session"
+            }
+          ],
+          "task_deltas": [
+            {
+              "event_type": "update",
+              "link_type": "task",
+              "link_id": "task_091966c845206c25_0",
+              "task_kind": "general",
+              "formation_signal": "task_confirmed",
+              "execution_commitment": "request_only",
+              "commitment_evidence": [
+                "explicit_continue_request"
+              ],
+              "delivery_coverage": "fully_covered",
+              "intent_key": "task_091966c845206c25_0",
+              "delta_index": 0,
+              "field_ops": [
+                {
+                  "field": "inputs",
+                  "operation": "add",
+                  "value": "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂"
+                },
+                {
+                  "field": "participants",
+                  "operation": "add",
+                  "value": "r00937746：代码 C-1843 入厂人"
+                }
+              ]
+            }
+          ],
+          "context_links": []
+        },
+        "open_participation_obligations": [],
+        "recent_interventions": [
+          {
+            "message_id": "eval-m-001-54bfb7affc43",
+            "action": "create_agent_task",
+            "external_action": "dispatch_agent",
+            "execution_kind": "durable",
+            "source_work_refs": [
+              "intent:auto_code_record_xlsx",
+              "work:work_intent_task_091966c845206c25_0"
+            ],
+            "agent_task_ids": [
+              "agent_task_091966c845206c25_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0"
+            ],
+            "participation_basis": "explicit_request"
+          },
+          {
+            "message_id": "eval-m-007-2b5d968365d7",
+            "action": "direct_answer",
+            "external_action": "group_message",
+            "message_draft": "收到，C-1843 检视通过、状态更新为“待合入”，检视人 z00616552，已并入《自动化代码记录表.xlsx》的更新，仍按唯一文件原则更新原表。",
+            "source_work_refs": [
+              "work:work_intent_task_091966c845206c25_0"
+            ],
+            "participation_basis": "explicit_request",
+            "interaction_action": "direct_answer"
+          }
+        ],
+        "task_interaction_history": [],
+        "recent_messages": [
+          {
+            "id": "eval-m-006-c28085d69629",
+            "author": "b00666845",
+            "authorType": "human",
+            "text": "代码 C-1843 已提交，提交人是 liusong，目前等待检视。",
+            "timestamp": "2026-09-06T09:00:05+08:00"
+          },
+          {
+            "id": "eval-m-007-2b5d968365d7",
+            "author": "z00578775",
+            "authorType": "human",
+            "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。",
+            "timestamp": "2026-09-06T09:00:06+08:00"
+          },
+          {
+            "id": "eval-m-008-1b3544281aef",
+            "author": "z00616552",
+            "authorType": "human",
+            "text": "代码 C-1843 已完成合入，合入人是 w00938605，目前等待入厂。",
+            "timestamp": "2026-09-06T09:00:07+08:00"
+          },
+          {
+            "id": "eval-m-009-8d1a5a975139",
+            "author": "w00938605",
+            "authorType": "human",
+            "text": "代码 C-1843 已入厂，入厂人是 r00937746，请检查这一行所有必填字段。",
+            "timestamp": "2026-09-06T09:00:08+08:00"
+          }
+        ],
+        "current_message": {
+          "id": "eval-m-009-8d1a5a975139",
+          "author": "w00938605",
+          "authorType": "human",
+          "text": "代码 C-1843 已入厂，入厂人是 r00937746，请检查这一行所有必填字段。"
+        }
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participation",
+          "work_readiness",
+          "interaction",
+          "execution"
+        ],
+        "properties": {
+          "participation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disposition",
+              "basis",
+              "human_coverage",
+              "silence_risk",
+              "interruption_cost",
+              "basis_summary"
+            ],
+            "properties": {
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "act_now",
+                  "defer",
+                  "wait_human",
+                  "silent"
+                ],
+                "description": "Single collaboration timing decision. act_now requires a concrete interaction or execution; defer/wait_human/silent have no action."
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "explicit_request",
+                  "answerable_question",
+                  "blocking_ambiguity",
+                  "cross_role_blocker",
+                  "handoff_ready",
+                  "urgent_risk",
+                  "no_added_value"
+                ]
+              },
+              "human_coverage": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "in_progress",
+                  "covered_by_human",
+                  "not_applicable"
+                ],
+                "description": "Whether a human already supplies the response or performs the needed next action. covered_by_human forbids an action now; it does not mean that discussion or planning is merely complete."
+              },
+              "silence_risk": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ]
+              },
+              "interruption_cost": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "basis_summary": {
+                "type": "string",
+                "maxLength": 180
+              }
+            }
+          },
+          "work_readiness": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_delta_index",
+                "status",
+                "collaboration_state",
+                "gaps"
+              ],
+              "properties": {
+                "source_delta_index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "enum": [
+                    0
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "needs_information",
+                    "needs_authorization",
+                    "human_covered",
+                    "blocked",
+                    "not_applicable"
+                  ]
+                },
+                "collaboration_state": {
+                  "type": "string",
+                  "enum": [
+                    "not_applicable",
+                    "insufficient",
+                    "provisional",
+                    "actionable",
+                    "human_closing",
+                    "executing"
+                  ],
+                  "description": "Whether a GM action adds collaboration value now, not merely whether the work has an executor. An executing work item can still be actionable when an unresolved conflict or blocker needs GM coordination."
+                },
+                "gaps": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "allOf": []
+            },
+            "minItems": 1
+          },
+          "interaction": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action",
+                  "purpose",
+                  "timing_basis",
+                  "target_scope",
+                  "source_delta_indexes",
+                  "target_agent_refs",
+                  "message_draft"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "ask_clarification",
+                      "direct_answer",
+                      "notify_coordination",
+                      "risk_reminder",
+                      "suggest_agent_task"
+                    ]
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "answer_request",
+                      "clarify_missing_information",
+                      "request_authority",
+                      "coordinate_blocker",
+                      "warn_risk",
+                      "recommend_capability",
+                      "confirm_execution",
+                      "preview_execution_plan"
+                    ],
+                    "description": "Why this visible interaction is useful now. Agent recommendation and execution confirmation are distinct purposes."
+                  },
+                  "timing_basis": {
+                    "type": "string",
+                    "enum": [
+                      "explicit_user_question",
+                      "blocking_clarification",
+                      "urgent_risk",
+                      "explicit_agent_recommendation_request",
+                      "explicit_agent_handoff_confirmation",
+                      "mature_unowned_work"
+                    ]
+                  },
+                  "target_scope": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "private"
+                    ]
+                  },
+                  "source_delta_indexes": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "enum": [
+                        0
+                      ]
+                    }
+                  },
+                  "target_agent_refs": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "message_draft": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "direct_answer"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "answer_request"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "ask_clarification"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "clarify_missing_information"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "request_authorization"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "request_authority"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "notify_coordination"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "coordinate_blocker"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "risk_reminder"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "warn_risk"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "suggest_agent_task"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "recommend_capability",
+                            "confirm_execution"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "propose_execution_plan"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "purpose": {
+                          "enum": [
+                            "preview_execution_plan"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "execution": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "action",
+                    "source_delta_indexes",
+                    "target_agent_refs",
+                    "effect_level",
+                    "instruction"
+                  ],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "invoke_agent"
+                      ]
+                    },
+                    "source_delta_indexes": {
+                      "type": "array",
+                      "maxItems": 0,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "target_agent_refs": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders.",
+                      "minItems": 1
+                    },
+                    "effect_level": {
+                      "type": "string",
+                      "enum": [
+                        "read_only"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "action",
+                    "source_delta_indexes",
+                    "target_agent_refs",
+                    "effect_level",
+                    "instruction"
+                  ],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "decompose_task",
+                        "dispatch_agent",
+                        "dispatch_execution_graph",
+                        "request_approval",
+                        "stop_execution"
+                      ]
+                    },
+                    "source_delta_indexes": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "enum": [
+                          0
+                        ]
+                      }
+                    },
+                    "target_agent_refs": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders."
+                    },
+                    "effect_level": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "read_only",
+                        "internal_reversible",
+                        "external_reversible",
+                        "privileged",
+                        "destructive"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$comment": "gm_agent.approval_visible_interaction.i14",
+            "if": {
+              "properties": {
+                "execution": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "const": "request_approval"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "execution"
+              ]
+            },
+            "then": {
+              "properties": {
+                "interaction": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "ask_clarification",
+                        "notify_coordination",
+                        "request_authorization",
+                        "risk_reminder"
+                      ]
+                    },
+                    "message_draft": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "target_scope": {
+                      "enum": [
+                        "group",
+                        "private"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "message_draft",
+                    "target_scope"
+                  ]
+                }
+              },
+              "required": [
+                "interaction"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

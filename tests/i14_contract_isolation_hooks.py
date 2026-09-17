@@ -3,14 +3,16 @@
 I14_CONTRACT_HOOKS = {
     "intent_v65/action_revision_schema.py": [
         ("from ..lifecycle_contract import selected_version\n"
-         "from .action_schema_execution import execution_actions, set_execution_actions\n", ""),
+         "from .action_schema_execution import execution_actions, set_execution_actions\n"
+         "from .action_revision_affordances import retain_revision_affordances\n"
+         "from .action_approval_schema import constrain_approval_schema\n", ""),
         ('    if selected_version() == "i14":\n'
-         '        if (\n'
-         '            _requires_graph_confirmation(observation, payload)\n'
-         '            or requires_authorization_request(payload)\n'
-         '            or requires_safe_suggestion(payload)\n'
-         '        ):\n'
-         '            schema["properties"]["execution"]["maxItems"] = 0\n'
+         '        retain_revision_affordances(\n'
+         '            schema, graph_confirmation=_requires_graph_confirmation(observation, payload),\n'
+         '            authorization_request=requires_authorization_request(payload),\n'
+         '            safe_suggestion=requires_safe_suggestion(payload),\n'
+         '        )\n'
+         '        constrain_approval_schema(schema)\n'
          '        return schema\n', ""),
         ('    if selected_version() == "i14":\n'
          '        allowed = execution_actions(schema) - rejected\n'

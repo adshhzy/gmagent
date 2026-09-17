@@ -32,8 +32,14 @@ _FRAGMENTS = (
 )
 
 
-def instructions(base: str) -> str:
-    if selected_version() != "i14":
+def _applies(observation) -> bool:
+    return selected_version() == "i14" and any(
+        delta.event_type == "block" for delta in observation.task_deltas
+    )
+
+
+def instructions(base: str, observation) -> str:
+    if not _applies(observation):
         return base
     for old, new in _FRAGMENTS:
         base = base.replace(old, new)
@@ -42,7 +48,7 @@ def instructions(base: str) -> str:
 
 def coverage_facts(observation, legacy_facts):
     """Index typed block events without inferring resolver absence or urgency."""
-    if selected_version() != "i14":
+    if not _applies(observation):
         return legacy_facts
     return {
         "linked_execution_owner_present": legacy_facts["linked_execution_owner_present"],

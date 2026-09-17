@@ -16,6 +16,7 @@
 | domain_contracts/approval_interaction.py | 闭集可见动作及审批/交互 Delta 引用覆盖检查 | 30 |
 | intent_v65/action_schema_scope.py | 既有能力 Schema 末端接入审批条件；145行，原审查143行 | 150 |
 | intent_v65/action_revision_schema.py | 仅 i14 取消修订强制语义值；保留非法执行禁令及空数组 Schema 一致性；155行，原140行 | 160 |
+| intent_v65/action_revision_affordances.py | I1.4r1 恢复安全拒绝后的合法可选授权/预览；不决定替代动作，23行 | 30 |
 | llm_http_transport.py | 显式 ingest/Task/owner 作用域连接及纯时间遥测；不生成请求内容、重试或业务动作 | 130 |
 
 事实投影不会宣布消息已送达、此前已回答或本轮应静默；不读自然语言关键词，不删/补模型回复。
@@ -44,3 +45,16 @@ I14 的 graph/auth/safe-suggestion 修订支路不再固定 `act_now`、`human_c
 
 离线测试只证明表示、版本隔离和协议行为；真实语义与稳定性须通过独立付费测评。
 本轮不将未完成动作算作正确静默，不用“最终模型有效”替代首次结构合法或业务完成。
+
+## I1.4r1 收窄复核
+
+原始 I1.4 真实负向保存在 `reports/I14_SEMANTIC_AUDIT_20260917.md`，不覆盖旧结果。
+新版 block 指引和 coverage_facts 替换只适用于 typed block；非 block 原提示词和协作事实逐字保留。
+update_boundary 只用于 running；其他阶段除版本标识外与 i13 的事实/阶段指引一致。
+首次必要告知恢复明确义务，但告知、重复性、显式追问仍由 LLM 阅读原历史决定。
+
+审批条件仅在 request_approval 可表达时存在；execution.maxItems=0 或动作不可用时不向模型发送无关条件。
+修订 Schema 在收窄执行范围后再次清理条件，编译器审批安全校验不受影响。
+修复后的 action_revision_schema 为157行，action_approval_schema 为75行，仍在原审查上限内。
+新增23行 affordance helper只扩充既有安全拒绝场景的合法选项，不复原旧的强制参与状态。
+没有新增自然语言后处理规则、LLM阶段或默认启用开关。

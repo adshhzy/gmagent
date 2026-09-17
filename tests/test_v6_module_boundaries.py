@@ -190,6 +190,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         "intent_v65/collaboration_contract_i14.py": 75,
         "intent_v65/action_schema_scope.py": 150,
         "intent_v65/action_revision_schema.py": 160,
+        "intent_v65/action_revision_affordances.py": 30,
         "intent_v65/action_approval_schema.py": 75,
         "domain_contracts/approval_interaction.py": 30,
         "llm_http_transport.py": 130,

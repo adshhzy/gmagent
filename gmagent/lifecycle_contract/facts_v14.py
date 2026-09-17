@@ -8,19 +8,15 @@ from .facts_v13 import receipt as base_receipt
 
 def receipt(envelope, facts):
     result = base_receipt(envelope, facts)
-    mode = result["source_update_mode"]
+    if result["execution_phase"] != "running":
+        return result
     # Both modes lack executor acknowledgement; a new pending revision is
     # not evidence of a different executor or a new update capability.
-    acceptance = (
-        "refreshable_after_validated_commit"
-        if mode == "snapshot_refresh_after_validated_commit"
-        else "executor_update_not_acknowledged"
-    )
     result["update_boundary"] = {
         "agent_task_id": result["agent_task_id"],
         "execution_id": result.get("execution_id"),
         "execution_phase": result["execution_phase"],
-        "update_acceptance_evidence": acceptance,
+        "update_acceptance_evidence": "executor_update_not_acknowledged",
     }
     return result
 

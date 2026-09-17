@@ -50,7 +50,11 @@ def test_real_execution_changes_remain_visible(change):
         envelope["agent_task_id"] = "agent-task-next"
     else:
         envelope["status"] = "failed"
-    assert receipt(context)["update_boundary"] != before
+    after = receipt(context)
+    if change == "failed":
+        assert "update_boundary" not in after and after["execution_phase"] == "failed"
+    else:
+        assert after["update_boundary"] != before
 
 
 def test_no_observation_or_source_history_is_changed():
@@ -71,6 +75,7 @@ def test_first_and_revision_have_one_running_boundary_contract(base):
     assert "用户明确问收到/应用了吗，仍应正面回答" in text
     assert "不承诺最终交付必含新增要求" in text
     assert "不逐条重报限制或索要确认" in text
+    assert "应一次简短 direct_answer 说明要求可记录但尚未应用" in text
 
 
 @pytest.mark.parametrize("reply", [True, False])
@@ -97,3 +102,15 @@ def test_i13_control_keeps_old_receipt_and_running_prompt(monkeypatch):
     text = lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, observation(), context)
     assert prompt_v13._PHASE_GUIDANCE["running"] in text
     assert prompt_v14.RUNNING_GUIDANCE not in text
+
+
+@pytest.mark.parametrize("status", ["ready_to_dispatch", "completed", "failed", "cancelled", "unknown"])
+def test_nonrunning_contract_keeps_i13_prompt_and_facts_except_version(monkeypatch, status):
+    obs, context = observation(), payload(status=status)
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i13")
+    prior = lifecycle_action_scope(obs, context)
+    prior_text = lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, obs, context)
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    current = lifecycle_action_scope(obs, context)
+    assert current == {**prior, "version": "i14"}
+    assert lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, obs, context) == prior_text

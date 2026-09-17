@@ -55,7 +55,7 @@ def test_legacy_blocker_contract_and_prompt_remain_identical(monkeypatch, versio
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", version)
     for name in prompts.__all__:
         base = getattr(prompts, name)
-        assert instructions(base) is base
+        assert instructions(base, _blocked_observation()) is base
     with pytest.raises(ValueError, match="action_uncovered_block_requires_actionable_collaboration"):
         validate_uncovered_blocker_state(_blocked_decision(intervene=False), _blocked_observation())
 
@@ -88,7 +88,7 @@ def test_i14_replaces_only_registered_prompt_fragments(monkeypatch, name):
     expected = base
     for old, new in _FRAGMENTS:
         expected = expected.replace(old, new)
-    actual = instructions(base)
+    actual = instructions(base, _blocked_observation())
     assert actual == expected
     assert "current_message_only_reports_uncovered_block" not in actual
     assert "current_block_has_committed_resolver" not in actual
@@ -163,3 +163,17 @@ def test_i14_no_agent_gate_consumes_typed_event_not_stale_legacy_flags(monkeypat
     assert not is_human_only_state_update(observation, payload)
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
     assert is_human_only_state_update(observation, payload)
+
+
+def test_non_block_prompt_and_collaboration_facts_are_byte_identical_to_i13(monkeypatch):
+    observation = _blocked_observation()
+    observation = observation.model_copy(update={"task_deltas": (
+        observation.task_deltas[0].model_copy(update={"event_type": "update"}),
+    )})
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i13")
+    before = build_collaboration_context(observation, [], {})
+    monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
+    for name in prompts.__all__:
+        base = getattr(prompts, name)
+        assert instructions(base, observation) is base
+    assert build_collaboration_context(observation, [], {}) == before

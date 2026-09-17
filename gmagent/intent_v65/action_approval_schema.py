@@ -18,6 +18,19 @@ def constrain_approval_schema(schema: dict[str, Any], *, compact: bool = False) 
         else ("execution", "interaction", "action", "message_draft", "target_scope")
     )
     conditions = _without_approval_condition(schema)
+    execution_schema = schema["properties"][execution]
+    items = execution_schema["items"]
+    variants = items.get("anyOf", [items])
+    approval_available = execution_schema.get("maxItems") != 0 and any(
+        "request_approval" in variant.get("properties", {}).get(action, {}).get("enum", [])
+        for variant in variants
+    )
+    if not approval_available:
+        if conditions:
+            schema["allOf"] = conditions
+        else:
+            schema.pop("allOf", None)
+        return
     conditions.append({
         "$comment": _APPROVAL_CONDITION,
         "if": {
