@@ -1,0 +1,504 @@
+{
+  "legacyStructure": {
+    "runs\\generic": {
+      "outputs": 6,
+      "failedOutputs": 0,
+      "businessRequestsWithModelOutput": 6,
+      "firstOutputFailures": 0,
+      "eventualStructureFailures": 0,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {},
+      "failureFieldsByOutput": {}
+    },
+    "runs\\generic-extended": {
+      "outputs": 6,
+      "failedOutputs": 0,
+      "businessRequestsWithModelOutput": 6,
+      "firstOutputFailures": 0,
+      "eventualStructureFailures": 0,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {},
+      "failureFieldsByOutput": {}
+    },
+    "runs\\legacy": {
+      "outputs": 9,
+      "failedOutputs": 6,
+      "businessRequestsWithModelOutput": 6,
+      "firstOutputFailures": 3,
+      "eventualStructureFailures": 3,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {
+        "literal_error": 6
+      },
+      "failureFieldsByOutput": {
+        "teamCompositionHints": 6
+      }
+    },
+    "runs\\legacy-extended": {
+      "outputs": 8,
+      "failedOutputs": 6,
+      "businessRequestsWithModelOutput": 5,
+      "firstOutputFailures": 3,
+      "eventualStructureFailures": 3,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {
+        "literal_error": 4,
+        "too_long": 2
+      },
+      "failureFieldsByOutput": {
+        "teamCompositionHints": 6
+      }
+    },
+    "control-1\\legacy-complex": {
+      "outputs": 5,
+      "failedOutputs": 4,
+      "businessRequestsWithModelOutput": 3,
+      "firstOutputFailures": 2,
+      "eventualStructureFailures": 2,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {
+        "literal_error": 2,
+        "too_long": 2
+      },
+      "failureFieldsByOutput": {
+        "teamCompositionHints": 4
+      }
+    },
+    "control-0\\legacy-complex": {
+      "outputs": 3,
+      "failedOutputs": 3,
+      "businessRequestsWithModelOutput": 3,
+      "firstOutputFailures": 3,
+      "eventualStructureFailures": 3,
+      "recoveredRetries": 0,
+      "failureTypesByOutput": {
+        "literal_error": 2,
+        "too_long": 1
+      },
+      "failureFieldsByOutput": {
+        "teamCompositionHints": 3
+      }
+    }
+  },
+  "newStageStats": {
+    "participant_parse": {
+      "n": 9,
+      "inputMean": 1360.22,
+      "outputMean": 192.89,
+      "inputRange": [
+        1322,
+        1595
+      ],
+      "outputRange": [
+        119,
+        256
+      ],
+      "httpMsMean": 1183.24,
+      "httpMsMedian": 1131.68,
+      "httpMsRange": [
+        996.555,
+        1556.946
+      ],
+      "finishes": {
+        "tool_calls": 7,
+        "length": 2
+      }
+    },
+    "recommendation_parse": {
+      "n": 2,
+      "inputMean": 2422.5,
+      "outputMean": 935.5,
+      "inputRange": [
+        2410,
+        2435
+      ],
+      "outputRange": [
+        887,
+        984
+      ],
+      "httpMsMean": 3736.86,
+      "httpMsMedian": 3736.86,
+      "httpMsRange": [
+        3577.585,
+        3896.139
+      ],
+      "finishes": {
+        "tool_calls": 2
+      }
+    }
+  },
+  "newProviderDetail": [
+    {
+      "traceId": "first-1",
+      "parentStage": "participant_parse",
+      "elapsedMs": 996.555,
+      "usage": {
+        "prompt_tokens": 1323,
+        "completion_tokens": 189,
+        "total_tokens": 1512,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 171
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-1",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3896.139,
+      "usage": {
+        "prompt_tokens": 2435,
+        "completion_tokens": 984,
+        "total_tokens": 3419,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 899
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-2",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1131.68,
+      "usage": {
+        "prompt_tokens": 1323,
+        "completion_tokens": 190,
+        "total_tokens": 1513,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 171
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-3",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1282.151,
+      "usage": {
+        "prompt_tokens": 1323,
+        "completion_tokens": 163,
+        "total_tokens": 1486,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 171
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "complex-1",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1076.459,
+      "usage": {
+        "prompt_tokens": 1355,
+        "completion_tokens": 256,
+        "total_tokens": 1611,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 203
+      },
+      "finishReason": "length"
+    },
+    {
+      "traceId": "complex-2",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1556.946,
+      "usage": {
+        "prompt_tokens": 1355,
+        "completion_tokens": 246,
+        "total_tokens": 1601,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 203
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "flow-1",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1147.927,
+      "usage": {
+        "prompt_tokens": 1323,
+        "completion_tokens": 256,
+        "total_tokens": 1579,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 171
+      },
+      "finishReason": "length"
+    },
+    {
+      "traceId": "flow-4",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1057.683,
+      "usage": {
+        "prompt_tokens": 1323,
+        "completion_tokens": 120,
+        "total_tokens": 1443,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 171
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "human-2",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1082.843,
+      "usage": {
+        "prompt_tokens": 1595,
+        "completion_tokens": 119,
+        "total_tokens": 1714,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 187
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "human-2",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3577.585,
+      "usage": {
+        "prompt_tokens": 2410,
+        "completion_tokens": 887,
+        "total_tokens": 3297,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 490
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "mixed-1",
+      "parentStage": "participant_parse",
+      "elapsedMs": 1316.956,
+      "usage": {
+        "prompt_tokens": 1322,
+        "completion_tokens": 197,
+        "total_tokens": 1519,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 170
+      },
+      "finishReason": "tool_calls"
+    }
+  ],
+  "pairedOldProviderStats": {
+    "n": 9,
+    "inputMean": 2152.44,
+    "outputMean": 976,
+    "inputRange": [
+      2104,
+      2213
+    ],
+    "outputRange": [
+      912,
+      1065
+    ],
+    "httpMsMean": 3744.89,
+    "httpMsMedian": 3745.88,
+    "httpMsRange": [
+      3408.219,
+      4114.591
+    ]
+  },
+  "pairedOldProviderDetail": [
+    {
+      "traceId": "first-1",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3488.41,
+      "usage": {
+        "prompt_tokens": 2104,
+        "completion_tokens": 912,
+        "total_tokens": 3016,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 184
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-2",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3552.485,
+      "usage": {
+        "prompt_tokens": 2104,
+        "completion_tokens": 930,
+        "total_tokens": 3034,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 184
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-2",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3745.881,
+      "usage": {
+        "prompt_tokens": 2104,
+        "completion_tokens": 930,
+        "total_tokens": 3034,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 184
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-3",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3408.219,
+      "usage": {
+        "prompt_tokens": 2104,
+        "completion_tokens": 933,
+        "total_tokens": 3037,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 184
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "first-3",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3567.215,
+      "usage": {
+        "prompt_tokens": 2104,
+        "completion_tokens": 923,
+        "total_tokens": 3027,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 184
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "complex-1",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3826.947,
+      "usage": {
+        "prompt_tokens": 2213,
+        "completion_tokens": 1038,
+        "total_tokens": 3251,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 165
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "complex-1",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 3988.168,
+      "usage": {
+        "prompt_tokens": 2213,
+        "completion_tokens": 1065,
+        "total_tokens": 3278,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 165
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "complex-2",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 4114.591,
+      "usage": {
+        "prompt_tokens": 2213,
+        "completion_tokens": 1010,
+        "total_tokens": 3223,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 165
+      },
+      "finishReason": "tool_calls"
+    },
+    {
+      "traceId": "complex-2",
+      "parentStage": "recommendation_parse",
+      "elapsedMs": 4012.102,
+      "usage": {
+        "prompt_tokens": 2213,
+        "completion_tokens": 1043,
+        "total_tokens": 3256,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 165
+      },
+      "finishReason": "tool_calls"
+    }
+  ],
+  "aggregateStructure": {
+    "mainMatrix": {
+      "outputs": 29,
+      "failedOutputs": 12,
+      "businessRequestsWithModelOutput": 23,
+      "firstOutputFailures": 6,
+      "eventualStructureFailures": 6,
+      "recoveredRetries": 0
+    },
+    "allIncludingControls": {
+      "outputs": 37,
+      "failedOutputs": 19,
+      "businessRequestsWithModelOutput": 29,
+      "firstOutputFailures": 11,
+      "eventualStructureFailures": 11,
+      "recoveredRetries": 0
+    }
+  },
+  "metadata": {
+    "legacyCommit": "2a39db40bca219fb58c7ddfe156ed2aa69a36241",
+    "newProductCommit": "b8218c8ff7f7783cfa22dda8e91230114fb4d51c",
+    "realProvider": true,
+    "realIM": false,
+    "newLiveDate": "2026-09-17",
+    "note": "Reanalysis of existing live traces; no new paid model calls. Not randomized or blinded. Stage counts and semantic/card success are separate."
+  },
+  "staticPromptCharacters": {
+    "oldRecommendation": 2630,
+    "newRecommendation": 2958,
+    "newOperation": 1794
+  }
+}
