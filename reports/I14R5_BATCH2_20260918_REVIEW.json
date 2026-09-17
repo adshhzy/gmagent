@@ -1,0 +1,917 @@
+{
+  "plan_sha256": "168e080d2a543d6faa7855483686cfc4ec3e0f1ae7f8048b7e5087fa946f697b",
+  "repeat_index": 1,
+  "runs": {
+    "I14R5_PC1": {
+      "batch_knowledge_alias": {
+        "receipt": {
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "model_run_valid": true,
+          "expected_messages": 2,
+          "projected_message_ids": [
+            "eval-m-001-4c31480be880",
+            "eval-m-002-6a533d201f3c"
+          ],
+          "persisted_message_ids": [
+            "eval-m-001-4c31480be880",
+            "eval-m-002-6a533d201f3c"
+          ],
+          "unprocessed_messages": 0,
+          "physical_requests": 3,
+          "wall_duration_ms": 3094.434,
+          "nested_reunderstanding_messages": [],
+          "diagnostic_only_no_frozen_gold_pass_claim": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-4c31480be880",
+            "sequence": null,
+            "observation": {
+              "message_id": "eval-m-001-4c31480be880",
+              "execution_followup": "none",
+              "message_acts": [
+                {
+                  "act_type": "question",
+                  "semantic_kind": "informational_query",
+                  "operation": "none",
+                  "link_type": "none",
+                  "link_id": null,
+                  "goal_key": null,
+                  "goal": null,
+                  "fact_updates": [],
+                  "requested_effect": "none",
+                  "requested_service": "information",
+                  "durability": "immediate",
+                  "required_capabilities": [],
+                  "addressed_agent_ref": null,
+                  "evidence_message_ids": [
+                    "eval-m-001-4c31480be880"
+                  ],
+                  "confidence": 1.0
+                }
+              ],
+              "task_deltas": [],
+              "context_links": []
+            },
+            "decision": {
+              "message_id": "eval-m-001-4c31480be880",
+              "participation": {
+                "necessity": "required",
+                "timing": "now",
+                "basis": "answerable_question",
+                "human_coverage": "not_applicable",
+                "presentation": "group_message",
+                "preferred_actions": [
+                  "direct_answer"
+                ],
+                "work_delta_indexes": [],
+                "silence_risk": "low",
+                "interruption_cost": "low",
+                "basis_evidence_message_ids": [
+                  "eval-m-001-4c31480be880"
+                ],
+                "basis_summary": "无 TaskDelta，仅一个可直接回答的即时知识问题，回答成本低且无人正在处理。",
+                "confidence": 1.0
+              },
+              "work_readiness": [],
+              "proposals": {
+                "interaction": {
+                  "action": "direct_answer",
+                  "purpose": "answer_request",
+                  "timing_basis": "explicit_user_question",
+                  "target_scope": "group",
+                  "source_delta_indexes": [],
+                  "target_agent_refs": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-4c31480be880"
+                  ],
+                  "reason_code": "answer_request",
+                  "message_draft": "缓存命中指请求的数据正好在缓存里找到，无需回源到数据库或后端重新计算。命中率越高，响应越快、后端压力越小。",
+                  "confidence": 1.0
+                },
+                "state": [],
+                "execution": []
+              }
+            },
+            "validated_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_d5425e698f4777872e8cec92",
+              "message_id": "eval-m-001-4c31480be880",
+              "group_id": "eval-g-2aea25e6e3d4",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": {
+                "action": "direct_answer",
+                "purpose": "answer_request",
+                "timing_basis": "explicit_user_question",
+                "target_scope": "group",
+                "source_delta_indexes": [],
+                "target_agent_refs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-4c31480be880"
+                ],
+                "reason_code": "answer_request",
+                "message_draft": "缓存命中指请求的数据正好在缓存里找到，无需回源到数据库或后端重新计算。命中率越高，响应越快、后端压力越小。",
+                "confidence": 1.0
+              },
+              "state_actions": [],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "direct_answer",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "eval-g-2aea25e6e3d4:eval-m-001-4c31480be880:r1:d5425e698f4777872e8c",
+              "validation_digest": "d5425e698f4777872e8cec9273be7a160bc49d11b9992ec04d0666abfab01dd7",
+              "created_at": "2026-09-17T21:31:36.995287Z"
+            },
+            "state_after": {
+              "tasks": [],
+              "agentTasks": []
+            },
+            "public_decisions": [
+              {
+                "message_id": "eval-m-001-4c31480be880",
+                "action": "direct_answer",
+                "should_speak": true,
+                "message_draft": "缓存命中指请求的数据正好在缓存里找到，无需回源到数据库或后端重新计算。命中率越高，响应越快、后端压力越小。",
+                "action_plan_status": "ACCEPT"
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-6a533d201f3c",
+            "sequence": null,
+            "observation": {
+              "message_id": "eval-m-002-6a533d201f3c",
+              "oneshot_request": {
+                "instruction": "给校园读书日写两句开场白，轻松一点。",
+                "agent_ref": "agent-content-writer",
+                "capability_ids": [
+                  "creative_writing"
+                ],
+                "evidence_message_ids": [
+                  "eval-m-002-6a533d201f3c"
+                ]
+              }
+            },
+            "decision": null,
+            "validated_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "oneshot_plan_eac630e08f770bcd7644971d",
+              "message_id": "eval-m-002-6a533d201f3c",
+              "group_id": "eval-g-2aea25e6e3d4",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "oneshot_new_text_request.v1",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-002-6a533d201f3c"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "execution_actions": [
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "action": "dispatch_agent",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "target_agent_refs": [
+                    "agent-content-writer"
+                  ],
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "instruction": null,
+                  "evidence_message_ids": [
+                    "eval-m-002-6a533d201f3c"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "verdicts": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "proposal_kind": "execution",
+                  "action": "dispatch_agent",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [
+                    "文案创作助手"
+                  ],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "oneshot_new_text_request.v1:eval-g-2aea25e6e3d4:eval-m-002-6a533d201f3c:r1",
+              "validation_digest": "eac630e08f770bcd7644971dc3b8063f398a4ae8a0c5864e3b673a1420fa7e19",
+              "created_at": "2026-09-17T21:31:36.999849Z"
+            },
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_eac630e08f770bcd_0",
+                  "revision": 1,
+                  "title": "给校园读书日写两句开场白，轻松一点。",
+                  "objective": "给校园读书日写两句开场白，轻松一点。",
+                  "deliverable": "给校园读书日写两句开场白，轻松一点。",
+                  "status": "active",
+                  "reviewers": [],
+                  "constraints": []
+                }
+              ],
+              "agentTasks": [
+                {
+                  "id": "agent_task_eac630e08f770bcd_oneshot-dispatch_0",
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_eac630e08f770bcd_0",
+                  "source_task_revision": 1,
+                  "title": "给校园读书日写两句开场白，轻松一点。",
+                  "objective": "给校园读书日写两句开场白，轻松一点。",
+                  "deliverable": "给校园读书日写两句开场白，轻松一点。",
+                  "constraints": [],
+                  "revision": 1,
+                  "target_agent_id": "agent-content-writer"
+                }
+              ]
+            },
+            "public_decisions": [
+              {
+                "message_id": "eval-m-002-6a533d201f3c",
+                "action": "create_agent_task",
+                "should_speak": true,
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "action_plan_status": "ACCEPT"
+              }
+            ]
+          }
+        ],
+        "no_golden_accuracy": true,
+        "review_status": "pending_semantic_review"
+      },
+      "batch_followup_human": {
+        "receipt": {
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "model_run_valid": true,
+          "expected_messages": 3,
+          "projected_message_ids": [
+            "eval-m-001-d3874a50d1f6",
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "persisted_message_ids": [
+            "eval-m-001-d3874a50d1f6",
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "unprocessed_messages": 0,
+          "physical_requests": 8,
+          "wall_duration_ms": 9082.393,
+          "nested_reunderstanding_messages": [
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "diagnostic_only_no_frozen_gold_pass_claim": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-d3874a50d1f6",
+            "sequence": null,
+            "observation": {
+              "message_id": "eval-m-001-d3874a50d1f6",
+              "oneshot_request": {
+                "instruction": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                "agent_ref": "agent-content-writer",
+                "capability_ids": [
+                  "creative_writing"
+                ],
+                "evidence_message_ids": [
+                  "eval-m-001-d3874a50d1f6"
+                ]
+              }
+            },
+            "decision": null,
+            "validated_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "oneshot_plan_16214794779e232d88f3b25a",
+              "message_id": "eval-m-001-d3874a50d1f6",
+              "group_id": "eval-g-61b43a568dbe",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "oneshot_new_text_request.v1",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-d3874a50d1f6"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "execution_actions": [
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "action": "dispatch_agent",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "target_agent_refs": [
+                    "agent-content-writer"
+                  ],
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "instruction": null,
+                  "evidence_message_ids": [
+                    "eval-m-001-d3874a50d1f6"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "verdicts": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "proposal_kind": "execution",
+                  "action": "dispatch_agent",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [
+                    "文案创作助手"
+                  ],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "oneshot_new_text_request.v1:eval-g-61b43a568dbe:eval-m-001-d3874a50d1f6:r1",
+              "validation_digest": "16214794779e232d88f3b25a745638f66ebe7282d98a1aaaa7ed72567d67239e",
+              "created_at": "2026-09-17T21:31:42.277714Z"
+            },
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_16214794779e232d_0",
+                  "revision": 1,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "status": "active",
+                  "reviewers": [],
+                  "constraints": []
+                }
+              ],
+              "agentTasks": [
+                {
+                  "id": "agent_task_16214794779e232d_oneshot-dispatch_0",
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_16214794779e232d_0",
+                  "source_task_revision": 1,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "constraints": [],
+                  "revision": 1,
+                  "target_agent_id": "agent-content-writer"
+                }
+              ]
+            },
+            "public_decisions": [
+              {
+                "message_id": "eval-m-001-d3874a50d1f6",
+                "action": "create_agent_task",
+                "should_speak": true,
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "action_plan_status": "ACCEPT"
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-e0e6c2133b6c",
+            "sequence": null,
+            "observation": {
+              "message_id": "eval-m-002-e0e6c2133b6c",
+              "execution_followup": "compatible_update",
+              "message_acts": [
+                {
+                  "act_type": "refine",
+                  "semantic_kind": "one_shot_action",
+                  "operation": "none",
+                  "link_type": "none",
+                  "link_id": null,
+                  "goal_key": null,
+                  "goal": null,
+                  "fact_updates": [],
+                  "requested_effect": "none",
+                  "requested_service": "agent_execution",
+                  "durability": "immediate",
+                  "required_capabilities": [],
+                  "addressed_agent_ref": null,
+                  "evidence_message_ids": [
+                    "eval-m-002-e0e6c2133b6c"
+                  ],
+                  "confidence": 1.0
+                }
+              ],
+              "task_deltas": [
+                {
+                  "event_type": "update",
+                  "operation": "propose_update",
+                  "link_type": "task",
+                  "link_id": "task_16214794779e232d_0",
+                  "work_relation": "same_work",
+                  "parent_link_type": null,
+                  "parent_link_id": null,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "formation_signal": "task_confirmed",
+                  "execution_commitment": "none",
+                  "field_ops": [
+                    {
+                      "field": "constraints",
+                      "operation": "add",
+                      "value": "改写结果不超过十个字",
+                      "semantic_key": "constraints",
+                      "conflict_key": null,
+                      "target_fact_ids": [],
+                      "evidence_message_ids": [
+                        "eval-m-002-e0e6c2133b6c",
+                        "eval-m-001-d3874a50d1f6"
+                      ],
+                      "reason": ""
+                    }
+                  ],
+                  "user_execution_plan": null,
+                  "evidence_message_ids": [
+                    "eval-m-002-e0e6c2133b6c",
+                    "eval-m-001-d3874a50d1f6"
+                  ],
+                  "reason_codes": [],
+                  "reason_summary": "",
+                  "confidence": 0.9,
+                  "intent_key": "task_16214794779e232d_0",
+                  "commitment_evidence": [
+                    "explicit_continue_request"
+                  ],
+                  "delivery_coverage": "fully_covered",
+                  "execution_triggers": [],
+                  "execution_trigger": "none",
+                  "execution_directive": "none"
+                }
+              ],
+              "context_links": [
+                {
+                  "link_type": "task",
+                  "link_id": "task_16214794779e232d_0",
+                  "task_title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "relation": "references",
+                  "reason_codes": [],
+                  "confidence": 0.9
+                }
+              ]
+            },
+            "decision": {
+              "message_id": "eval-m-002-e0e6c2133b6c",
+              "participation": {
+                "necessity": "none",
+                "timing": "not_applicable",
+                "basis": "no_added_value",
+                "human_coverage": "not_applicable",
+                "presentation": "none",
+                "preferred_actions": [],
+                "work_delta_indexes": [],
+                "silence_risk": "low",
+                "interruption_cost": "medium",
+                "basis_evidence_message_ids": [
+                  "eval-m-002-e0e6c2133b6c"
+                ],
+                "basis_summary": "同一改写工作已有文案创作助手执行覆盖（queued，可快照刷新），本轮只是补充字数约束，无需新增动作。",
+                "confidence": 1.0
+              },
+              "work_readiness": [
+                {
+                  "source_delta_index": 0,
+                  "status": "ready",
+                  "collaboration_state": "executing",
+                  "gaps": [],
+                  "evidence_message_ids": [
+                    "eval-m-002-e0e6c2133b6c"
+                  ],
+                  "summary": "",
+                  "confidence": 1.0
+                }
+              ],
+              "proposals": {
+                "interaction": null,
+                "state": [],
+                "execution": []
+              }
+            },
+            "validated_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_bba0517f0130fc5c8320af5a",
+              "message_id": "eval-m-002-e0e6c2133b6c",
+              "group_id": "eval-g-61b43a568dbe",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-002-e0e6c2133b6c",
+                    "eval-m-001-d3874a50d1f6"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.9
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:task_16214794779e232d_0"
+                }
+              ],
+              "idempotency_key": "eval-g-61b43a568dbe:eval-m-002-e0e6c2133b6c:r1:bba0517f0130fc5c8320",
+              "validation_digest": "bba0517f0130fc5c8320af5a1895be32bcbb7e5db6266be4b5b08c2024bbc5a2",
+              "created_at": "2026-09-17T21:31:45.482065Z"
+            },
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_16214794779e232d_0",
+                  "revision": 2,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "status": "active",
+                  "reviewers": [],
+                  "constraints": [
+                    "改写结果不超过十个字"
+                  ]
+                }
+              ],
+              "agentTasks": [
+                {
+                  "id": "agent_task_16214794779e232d_oneshot-dispatch_0",
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_16214794779e232d_0",
+                  "source_task_revision": 2,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "constraints": [
+                    "改写结果不超过十个字"
+                  ],
+                  "revision": 1,
+                  "target_agent_id": "agent-content-writer"
+                }
+              ]
+            },
+            "public_decisions": [
+              {
+                "message_id": "eval-m-002-e0e6c2133b6c",
+                "action": "silence",
+                "should_speak": false,
+                "message_draft": null,
+                "action_plan_status": "ACCEPT"
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-003-148206fd9373",
+            "sequence": null,
+            "observation": {
+              "message_id": "eval-m-003-148206fd9373",
+              "execution_followup": "compatible_update",
+              "message_acts": [
+                {
+                  "act_type": "request",
+                  "semantic_kind": "task_update",
+                  "operation": "none",
+                  "link_type": "none",
+                  "link_id": null,
+                  "goal_key": null,
+                  "goal": null,
+                  "fact_updates": [],
+                  "requested_effect": "none",
+                  "requested_service": "work_change",
+                  "durability": "session",
+                  "required_capabilities": [],
+                  "addressed_agent_ref": null,
+                  "evidence_message_ids": [
+                    "eval-m-003-148206fd9373"
+                  ],
+                  "confidence": 1.0
+                },
+                {
+                  "act_type": "cancel",
+                  "semantic_kind": "task_update",
+                  "operation": "none",
+                  "link_type": "none",
+                  "link_id": null,
+                  "goal_key": null,
+                  "goal": null,
+                  "fact_updates": [],
+                  "requested_effect": "none",
+                  "requested_service": "work_change",
+                  "durability": "session",
+                  "required_capabilities": [],
+                  "addressed_agent_ref": null,
+                  "evidence_message_ids": [
+                    "eval-m-003-148206fd9373"
+                  ],
+                  "confidence": 1.0
+                }
+              ],
+              "task_deltas": [
+                {
+                  "event_type": "update",
+                  "operation": "propose_update",
+                  "link_type": "task",
+                  "link_id": "task_16214794779e232d_0",
+                  "work_relation": "same_work",
+                  "parent_link_type": null,
+                  "parent_link_id": null,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "formation_signal": "task_confirmed",
+                  "execution_commitment": "request_only",
+                  "field_ops": [
+                    {
+                      "field": "reviewers",
+                      "operation": "add",
+                      "value": "小王",
+                      "semantic_key": "reviewers",
+                      "conflict_key": null,
+                      "target_fact_ids": [],
+                      "evidence_message_ids": [
+                        "eval-m-003-148206fd9373",
+                        "eval-m-001-d3874a50d1f6",
+                        "eval-m-002-e0e6c2133b6c"
+                      ],
+                      "reason": ""
+                    },
+                    {
+                      "field": "constraints",
+                      "operation": "add",
+                      "value": "文案创作助手先别发给客户",
+                      "semantic_key": "constraints",
+                      "conflict_key": null,
+                      "target_fact_ids": [],
+                      "evidence_message_ids": [
+                        "eval-m-003-148206fd9373",
+                        "eval-m-001-d3874a50d1f6",
+                        "eval-m-002-e0e6c2133b6c"
+                      ],
+                      "reason": ""
+                    }
+                  ],
+                  "user_execution_plan": null,
+                  "evidence_message_ids": [
+                    "eval-m-003-148206fd9373",
+                    "eval-m-001-d3874a50d1f6",
+                    "eval-m-002-e0e6c2133b6c"
+                  ],
+                  "reason_codes": [],
+                  "reason_summary": "",
+                  "confidence": 0.78,
+                  "intent_key": "task_16214794779e232d_0",
+                  "commitment_evidence": [
+                    "approval_only"
+                  ],
+                  "delivery_coverage": "partially_covered",
+                  "execution_triggers": [],
+                  "execution_trigger": "none",
+                  "execution_directive": "none"
+                }
+              ],
+              "context_links": [
+                {
+                  "link_type": "task",
+                  "link_id": "task_16214794779e232d_0",
+                  "task_title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "relation": "references",
+                  "reason_codes": [],
+                  "confidence": 0.9
+                }
+              ]
+            },
+            "decision": {
+              "message_id": "eval-m-003-148206fd9373",
+              "participation": {
+                "necessity": "none",
+                "timing": "not_applicable",
+                "basis": "no_added_value",
+                "human_coverage": "in_progress",
+                "presentation": "none",
+                "preferred_actions": [],
+                "work_delta_indexes": [],
+                "silence_risk": "low",
+                "interruption_cost": "medium",
+                "basis_evidence_message_ids": [
+                  "eval-m-003-148206fd9373"
+                ],
+                "basis_summary": "该任务已有文案创作助手执行覆盖（queued），本轮只是补充审核人小王与“先别发给客户”的约束，属可热更新的兼容更新，无需 GM 新增动作。",
+                "confidence": 1.0
+              },
+              "work_readiness": [
+                {
+                  "source_delta_index": 0,
+                  "status": "ready",
+                  "collaboration_state": "executing",
+                  "gaps": [],
+                  "evidence_message_ids": [
+                    "eval-m-003-148206fd9373"
+                  ],
+                  "summary": "",
+                  "confidence": 1.0
+                }
+              ],
+              "proposals": {
+                "interaction": null,
+                "state": [],
+                "execution": []
+              }
+            },
+            "validated_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_bbd7d142fdf119cb1472eead",
+              "message_id": "eval-m-003-148206fd9373",
+              "group_id": "eval-g-61b43a568dbe",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-003-148206fd9373",
+                    "eval-m-001-d3874a50d1f6",
+                    "eval-m-002-e0e6c2133b6c"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.78
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:task_16214794779e232d_0"
+                }
+              ],
+              "idempotency_key": "eval-g-61b43a568dbe:eval-m-003-148206fd9373:r1:bbd7d142fdf119cb1472",
+              "validation_digest": "bbd7d142fdf119cb1472eeadd0f6935dc4b1bdc120e9c6b3d8af05c7e3e787a1",
+              "created_at": "2026-09-17T21:31:49.127960Z"
+            },
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_16214794779e232d_0",
+                  "revision": 3,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "status": "active",
+                  "reviewers": [
+                    "小王"
+                  ],
+                  "constraints": [
+                    "改写结果不超过十个字",
+                    "文案创作助手先别发给客户"
+                  ]
+                }
+              ],
+              "agentTasks": [
+                {
+                  "id": "agent_task_16214794779e232d_oneshot-dispatch_0",
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_16214794779e232d_0",
+                  "source_task_revision": 3,
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "constraints": [
+                    "改写结果不超过十个字",
+                    "文案创作助手先别发给客户"
+                  ],
+                  "revision": 1,
+                  "target_agent_id": "agent-content-writer"
+                }
+              ]
+            },
+            "public_decisions": [
+              {
+                "message_id": "eval-m-003-148206fd9373",
+                "action": "silence",
+                "should_speak": false,
+                "message_draft": null,
+                "action_plan_status": "ACCEPT"
+              }
+            ]
+          }
+        ],
+        "no_golden_accuracy": true,
+        "review_status": "pending_semantic_review"
+      }
+    }
+  },
+  "definitions": {
+    "accepted_silent": "Only final plan ACCEPT with explicit interaction/silence/ACCEPT verdict. Null interaction alone, NEEDS_REVISION and NO_ACTION_PLAN are never accepted silence or semantic success.",
+    "reply_presence": "Visible decision presence is structural, not IM delivery or semantic fulfillment.",
+    "repeat": "Exact text repeat is an evidence counter only; legitimate explicit questions may need the same answer. Semantic redundancy remains unscored until review."
+  },
+  "sha256": "2f3ac104e77cd1ac898ddd83fa7e948488ac28f6dfea960a02d44acf758817af"
+}

@@ -1,0 +1,363 @@
+{
+  "schema": "i14r5-completion-evidence.1",
+  "protocol_comparison": [
+    {
+      "version": "r4",
+      "source": "eval_i14_r4_20260917\\boundary6_r1\\I14R4_PC1\\c005\\transport_raw_io.jsonl",
+      "source_sha256": "b8b9ffbe7cfae7a87e6f6d0e89dd138508518fd26c726338da0ac076953e998b",
+      "calls": [
+        {
+          "sequence": 48,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        },
+        {
+          "sequence": 49,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        },
+        {
+          "sequence": 50,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r5",
+      "source": "eval_i14_r5_20260918\\boundary6_r1\\I14R5_PC1\\c005\\transport_raw_io.jsonl",
+      "source_sha256": "b7304e308d179bec3fceb23471a946d2ad2366fbe9a7cb464a3d6cd2b239b6b2",
+      "calls": [
+        {
+          "sequence": 48,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        },
+        {
+          "sequence": 49,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        },
+        {
+          "sequence": 50,
+          "request_identical_to_first": true,
+          "tool_count": 2,
+          "tools": [
+            {
+              "name": "emit_gm_agent_action_arbiter_v69",
+              "argument_keys": [
+                "participation",
+                "work_readiness",
+                "interaction"
+              ],
+              "empty_object_arguments": false
+            },
+            {
+              "name": "execution",
+              "argument_keys": [
+                null
+              ],
+              "empty_object_arguments": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "suite": "batch2",
+      "transport": {
+        "physical_requests": 11,
+        "messages": 0,
+        "http200": 11,
+        "request_latency_ms": {
+          "p50": 1127.652,
+          "p90": 1511.501
+        },
+        "message_latency_ms": {
+          "p50": null,
+          "p90": null
+        },
+        "input_tokens": 69322,
+        "output_tokens": 2138,
+        "reported_total_tokens": 71460,
+        "usage_coverage": 1,
+        "cache_telemetry_coverage": 1,
+        "cache_hit_ratio_observable_tokens": 0.9343065693430657,
+        "cache_read_tokens": 64768,
+        "cache_observable_input_tokens": 69322,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I12_BATCH_168e080d2a54",
+        "bundle_sha256": "168e080d2a543d6faa7855483686cfc4ec3e0f1ae7f8048b7e5087fa946f697b",
+        "maximum_requests": 90,
+        "maximum_tokens": 1000000,
+        "physical_requests": 11,
+        "charged_tokens": 71460,
+        "reported_total_tokens": 71460,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    },
+    {
+      "suite": "boundary6",
+      "transport": {
+        "physical_requests": 60,
+        "messages": 18,
+        "http200": 60,
+        "request_latency_ms": {
+          "p50": 1392.319,
+          "p90": 1905.953
+        },
+        "message_latency_ms": {
+          "p50": 3741.702,
+          "p90": 6289.206
+        },
+        "input_tokens": 413487,
+        "output_tokens": 15543,
+        "reported_total_tokens": 429030,
+        "usage_coverage": 1,
+        "cache_telemetry_coverage": 1,
+        "cache_hit_ratio_observable_tokens": 0.9094941316171972,
+        "cache_read_tokens": 376064,
+        "cache_observable_input_tokens": 413487,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_168e080d2a54",
+        "bundle_sha256": "879d9af7cfa2d2c63f416a128843aa20d5cc7df42221d05a5d4f0c015e5eaeb5",
+        "maximum_requests": 90,
+        "maximum_tokens": 1000000,
+        "physical_requests": 60,
+        "charged_tokens": 429030,
+        "reported_total_tokens": 429030,
+        "blocked_attempts": 0,
+        "stop_reason": null,
+        "review_events": [
+          {
+            "reason": "runtime_or_model_failure_requires_review",
+            "output": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r5_20260918\\boundary6_r1\\I14R5_PC1\\c005",
+            "timestamp": "2026-09-18T05:33:24.110233+08:00"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "heldout5",
+      "transport": {
+        "physical_requests": 16,
+        "messages": 8,
+        "http200": 16,
+        "request_latency_ms": {
+          "p50": 1169.832,
+          "p90": 1688.003
+        },
+        "message_latency_ms": {
+          "p50": 2407.704,
+          "p90": 3858.527
+        },
+        "input_tokens": 85249,
+        "output_tokens": 3596,
+        "reported_total_tokens": 88845,
+        "usage_coverage": 1,
+        "cache_telemetry_coverage": 1,
+        "cache_hit_ratio_observable_tokens": 0.9429318818989079,
+        "cache_read_tokens": 80384,
+        "cache_observable_input_tokens": 85249,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_168e080d2a54",
+        "bundle_sha256": "a3598e07376f2c133b7ce09b6f0a234bedc5d3490fd90a6a899965b45fbef618",
+        "maximum_requests": 90,
+        "maximum_tokens": 1000000,
+        "physical_requests": 16,
+        "charged_tokens": 88845,
+        "reported_total_tokens": 88845,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    },
+    {
+      "suite": "main19",
+      "transport": {
+        "physical_requests": 205,
+        "messages": 75,
+        "http200": 205,
+        "request_latency_ms": {
+          "p50": 985.411,
+          "p90": 1665.495
+        },
+        "message_latency_ms": {
+          "p50": 2647.447,
+          "p90": 4684.298
+        },
+        "input_tokens": 1283553,
+        "output_tokens": 39390,
+        "reported_total_tokens": 1322943,
+        "usage_coverage": 1,
+        "cache_telemetry_coverage": 1,
+        "cache_hit_ratio_observable_tokens": 0.8772501018656806,
+        "cache_read_tokens": 1125997,
+        "cache_observable_input_tokens": 1283553,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_168e080d2a54",
+        "bundle_sha256": "8be4c5d4add05236c8a451a9fcbaf8b46d2239d919154278d67d83babc6017d7",
+        "maximum_requests": 280,
+        "maximum_tokens": 2000000,
+        "physical_requests": 205,
+        "charged_tokens": 1322943,
+        "reported_total_tokens": 1322943,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    },
+    {
+      "suite": "notice1",
+      "transport": {
+        "physical_requests": 9,
+        "messages": 3,
+        "http200": 9,
+        "request_latency_ms": {
+          "p50": 1071.87,
+          "p90": 1496.66
+        },
+        "message_latency_ms": {
+          "p50": 3339.25,
+          "p90": 3431.572
+        },
+        "input_tokens": 62152,
+        "output_tokens": 1902,
+        "reported_total_tokens": 64054,
+        "usage_coverage": 1,
+        "cache_telemetry_coverage": 1,
+        "cache_hit_ratio_observable_tokens": 0.9370575363624662,
+        "cache_read_tokens": 58240,
+        "cache_observable_input_tokens": 62152,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_168e080d2a54",
+        "bundle_sha256": "341b319a4b10107b78a53de437a8b6197deb3b28d01af1b068ef526c73285718",
+        "maximum_requests": 90,
+        "maximum_tokens": 1000000,
+        "physical_requests": 9,
+        "charged_tokens": 64054,
+        "reported_total_tokens": 64054,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    }
+  ],
+  "actual_request_models": [
+    "deepseek-v4-flash"
+  ],
+  "thinking_modes": [
+    "disabled"
+  ],
+  "temperatures": [
+    0
+  ],
+  "physical_requests": 301,
+  "schedule_rows": 33,
+  "runtime_lock_present": false
+}
