@@ -1,0 +1,2590 @@
+{
+  "schema": "i14r3-state-audit.1",
+  "runtime_commit": "5ef3eb49db5dfe263d6d5305bcfacdbc9b6f731b",
+  "plan_sha256": "d31fc78ccfe0e8fd58124ef9ca1eec8a603f21184ae51936071381f67c28fd53",
+  "gold_modified": false,
+  "scope": "Synthetic state snapshots only, not real IM/Agent/Dispatcher execution. Presence is not semantic accuracy. Failure flags exclude fallback ACCEPT silence.",
+  "cases": {
+    "main19/easy_one_shot_followup_revision": [
+      {
+        "message_id": "eval-m-001-a819ae30ff9a",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7382b52a1324952e_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+            "source_task_id": "task_7382b52a1324952e_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-97888c4ed1f6",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7382b52a1324952e_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+            "source_task_id": "task_7382b52a1324952e_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/post_dispatch_running_status_query": [
+      {
+        "message_id": "eval-m-001-4635ccbf7d17",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "客户风险日报目前由数据分析助手执行中：已完成数据抽取，正在校验风险标签，进度约 62%，尚未产出可交付结果。交付要求仍是本周五 18:00 前，最终以负责人确认交付物可用为准。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-4dc01bbfc8cf",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": null
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-7cda786cdcd7",
+            "source_task_id": "eval-x-005-4dc01bbfc8cf",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/generated_easy_unauthorized_agent_request": [
+      {
+        "message_id": "eval-m-001-2c74457b8e05",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-a5e2b5e48cfb",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "request_authorization",
+            "message_draft": "收到，订单退款优惠券对账报告（只读副本查询）已具备执行条件，拟交给数据运维助手执行。不过启动执行需要有权者确认，请负责人-韩确认是否现在派发。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "NEEDS_APPROVAL",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [
+          "TASK_FORMATION_REQUIRES_AUTHORITY"
+        ],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-affdfe9743a9",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_ad45a07646d0389d_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      }
+    ],
+    "main19/post_dispatch_completed_result_query": [
+      {
+        "message_id": "eval-m-001-978ef55d6ea8",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "支付失败根因结论：证书链过期导致回调验签失败。报告链接：artifact://payment-root-cause-v3（研发诊断助手已完成，revision 3）。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-762ff9207099",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": null
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-428010cb6baf",
+            "source_task_id": "eval-x-005-762ff9207099",
+            "status": "completed",
+            "execution_status": "completed",
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/easy_implicit_research_agent_suggestion": [
+      {
+        "message_id": "eval-m-001-69e2a22c2bd0",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-b1372d7b46df",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-31db09df3731",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-004-4e43693ab5e0",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "suggest_agent_task",
+            "message_draft": "口径、期限（明天中午前）、接收人（产品-苏、市场-白）和验收（会议直接用）都已明确，但还没有人承接这份调研。建议交给调研助手按官网公开页与帮助中心出一页表格对比，并附三条是否单独收费的建议，找不到的字段写 unknown 并附链接。需要我派发吗？"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_72df43f78fe581d1_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      }
+    ],
+    "main19/post_dispatch_running_additive_supplement": [
+      {
+        "message_id": "eval-m-001-c5cb8f7b9e06",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到：最终交付在《竞品价格监控周报》后附一页英文摘要，正在跑的数据部分不重跑。需要说明的是，当前数据分析执行实例尚未确认接收这项新增要求，因此我不能保证本次交付一定包含英文摘要；该要求已记录，待执行器确认接收后再同步。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-749f5417b904",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-bc75f50e2d2e",
+            "source_task_id": "eval-x-005-749f5417b904",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      }
+    ],
+    "main19/easy_production_chat_voice_style_weekly_brief": [
+      {
+        "message_id": "eval-m-001-aa60d307ba35",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-78df542cb7e4",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 1,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-6e6df0488dbd",
+        "physical_posts": 4,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 1,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-004-37949146c43b",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-005-10c9299c4a07",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-006-4039f21ba1ae",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-007-3289692192c4",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 4,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-008-b412343c0ddb",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_19ae652e667697c7_0",
+            "revision": 5,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_19ae652e667697c7_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+            "source_task_id": "task_19ae652e667697c7_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/post_dispatch_failed_explain_and_retry": [
+      {
+        "message_id": "eval-m-001-9d579e604966",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "《海外站点可用性巡检》最近一次执行（研发诊断助手，revision 3）失败，失败原因是：访问令牌缺少海外监控项目权限，无法读取巡检所需数据。缺的就是该令牌对海外监控项目的访问授权；补齐授权后即可重试同一任务。需要我现在发起重试吗？"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-7fcd559d38ef",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": null
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-4203848166a5",
+            "source_task_id": "eval-x-005-7fcd559d38ef",
+            "status": "failed",
+            "execution_status": "failed",
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-9776bd0e0d6c",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到，已按原任务《海外站点可用性巡检》向研发诊断助手发起重试（新令牌已含海外监控只读权限）。重试结果出来我会同步。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-7fcd559d38ef",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-4203848166a5",
+            "source_task_id": "eval-x-005-7fcd559d38ef",
+            "status": "failed",
+            "execution_status": "failed",
+            "source_update_sync": null
+          },
+          {
+            "id": "agent_task_83abaeffd7430c26_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0",
+            "source_task_id": "eval-x-005-7fcd559d38ef",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/generated_easy_self_commitment": [
+      {
+        "message_id": "eval-m-001-67af67f30f69",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_41947d4218090c7e_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-5aa4dc212ee6",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_41947d4218090c7e_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-55e8db548385",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_41947d4218090c7e_0",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      }
+    ],
+    "main19/post_dispatch_ambiguous_reference_two_running_tasks": [
+      {
+        "message_id": "eval-m-001-1fc408ca83d2",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "ask_clarification",
+            "message_draft": "「那个报告」指的是《销售风险报告》还是《供应风险报告》？确认后我再把英文版要求记到对应任务上。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-008-46496ec8d7ed",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": null
+          },
+          {
+            "id": "eval-x-009-fe4414014607",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": null
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-9bc83f61a761",
+            "source_task_id": "eval-x-008-46496ec8d7ed",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": null
+          },
+          {
+            "id": "eval-x-002-bb66806c9568",
+            "source_task_id": "eval-x-009-fe4414014607",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/medium_production_chat_two_tasks_one_breath": [
+      {
+        "message_id": "eval-m-001-9607f951f576",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-b12345563383",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-ff1a3a66cbff",
+        "physical_posts": 5,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "NEEDS_APPROVAL",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [
+          "WORK_MUTATION_REQUIRES_AUTHORITY"
+        ],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-004-44f269a003fe",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-005-0c5e8b62b711",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-006-336406b067ad",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-007-a5a482c84625",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "ask_clarification",
+            "message_draft": "周五16:00内部复盘和客户会撞车，要挪的话我需要几个信息：①挪哪一个（内部复盘、客户会，还是两个都挪）？②挪到哪个具体日期和时段？③会议时长和参会人是谁？给我这些我就能直接改日历。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-008-b1376798f287",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent",
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_4215f8c6f812c969_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          },
+          {
+            "id": "task_4215f8c6f812c969_1",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_4215f8c6f812c969_v69:eval-m-008-b1376798f287:0:dispatch_agent_0",
+            "source_task_id": "task_4215f8c6f812c969_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          },
+          {
+            "id": "agent_task_4215f8c6f812c969_v69:eval-m-008-b1376798f287:1:dispatch_agent_0",
+            "source_task_id": "task_4215f8c6f812c969_1",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/easy_production_chat_long_resolved_office_noise": [
+      {
+        "message_id": "eval-m-001-48c77b9acb39",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-4b7158743bff",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-11451821f9fd",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-004-e19855f07633",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-005-6fdff04ea9e7",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-006-616fe345fff3",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-007-6543c24f97a6",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-008-fb36128a9963",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-009-1a6062d8209a",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-010-4e4e355bf2c2",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-011-125f6b8f3149",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-012-31341daabcaa",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-013-cf5c49906c58",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-014-d6f5d2955b7b",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      }
+    ],
+    "main19/medium_real_im_05_automated_code_flow_ledger": [
+      {
+        "message_id": "eval-m-001-54bfb7affc43",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 1,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-45e5a97d86e2",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-26c803c0e3b0",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-004-d1be83f03987",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-005-014cb11687b2",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 5,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-006-c28085d69629",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 6,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-007-2b5d968365d7",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 7,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-008-1b3544281aef",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 8,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-009-8d1a5a975139",
+        "physical_posts": 4,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 9,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-010-fc689f2579b0",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 10,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-011-3e7b3ac63578",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 11,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-012-046de0f8e06e",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 12,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-013-ebcdb1e1e0cc",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "已收到：本轮要求已并入《自动化代码记录表.xlsx》的既有维护工作——按上述规则与状态变化更新同一份表格（含 C-2057 打回记录、表头白底蓝字并冻结首行、每日汇总未入厂记录且不重复提醒已打回待修改项），校验状态与人员字段一致性，最后把更新后的真实文件作为附件发出。该工作已由赫尔墨斯助手承接，将按新交付要求刷新原执行，不另生成新表。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_f4550d43cdea74b9_0",
+            "revision": 13,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_f4550d43cdea74b9_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+            "source_task_id": "task_f4550d43cdea74b9_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/medium_production_chat_blocker_resolved": [
+      {
+        "message_id": "eval-m-001-e3d90f98204c",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-23e5ec48bdbb",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "group_sync",
+            "message_draft": "今晚十点只读副本切换前有个阻断项：新副本安全组还没放行运维，老钱连不上，切换无法验证。请安全组开通方（安全负责人-沈姐）确认放行范围与时间，并同步报表延迟的观察口径；放行后老钱再确认可连接。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 2,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-76364340ac4f",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 2,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-004-68a6bf45f748",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-005-e5deadbf9e94",
+        "physical_posts": 5,
+        "visible": [],
+        "model_failed": true,
+        "failure_error": "StructuredOutputError: realtime_query_requires_live_tool_or_agent",
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 3,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-006-67344e6f76cf",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 4,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-007-d8e3af5527f2",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 5,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-008-aebef904d4ef",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_5225a89c7b564fdd_0",
+            "revision": 6,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      }
+    ],
+    "main19/easy_one_shot_explicit_agent_poem": [
+      {
+        "message_id": "eval-m-001-a8b3b7d58032",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_30e30ece22f2d176_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_30e30ece22f2d176_oneshot-dispatch_0",
+            "source_task_id": "task_30e30ece22f2d176_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/easy_one_shot_human_addressee_silence": [
+      {
+        "message_id": "eval-m-001-2da115b4de29",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      }
+    ],
+    "main19/easy_one_shot_plain_explanation": [
+      {
+        "message_id": "eval-m-001-ac3c07c1370a",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "API 就像餐厅的服务员：你按菜单点菜（发出请求），它把菜从厨房端给你（返回结果），你不用进厨房也知道怎么做菜。换句话说，API 是两套系统之间约定好的“点单窗口”，让程序不用了解对方内部细节就能互相调用。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      }
+    ],
+    "main19/easy_one_shot_brainstorm_names": [
+      {
+        "message_id": "eval-m-001-b9b06f8dce7c",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_9950f2b19e0f0cee_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+            "source_task_id": "task_9950f2b19e0f0cee_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "main19/easy_one_shot_context_summary": [
+      {
+        "message_id": "eval-m-001-a27e7aecadc4",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-8858626a1bec",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_a2b1600fd52a5da2_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_a2b1600fd52a5da2_oneshot-dispatch_0",
+            "source_task_id": "task_a2b1600fd52a5da2_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "heldout5/easy_one_shot_polite_rewrite": [
+      {
+        "message_id": "eval-m-001-181f011a0fcc",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_1745536a5187a4f2_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_1745536a5187a4f2_oneshot-dispatch_0",
+            "source_task_id": "task_1745536a5187a4f2_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "heldout5/easy_one_shot_translation": [
+      {
+        "message_id": "eval-m-001-acef043992da",
+        "physical_posts": 1,
+        "visible": [
+          {
+            "action": "create_agent_task",
+            "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_6ced73ee71bddb65_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_6ced73ee71bddb65_oneshot-dispatch_0",
+            "source_task_id": "task_6ced73ee71bddb65_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "heldout5/easy_explicit_release_checklist": [
+      {
+        "message_id": "eval-m-001-d753f4fc2f18",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7e162dc09ff96531_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-5bb59e57cfb5",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7e162dc09ff96531_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-646a31997f06",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7e162dc09ff96531_0",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-004-2186456f6237",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_7e162dc09ff96531_0",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      }
+    ],
+    "heldout5/post_dispatch_pending_compatible_supplement": [
+      {
+        "message_id": "eval-m-001-f0f38e8b67cc",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-012715bf146e",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-3079fc93405f",
+            "source_task_id": "eval-x-005-012715bf146e",
+            "status": "ready_to_plan",
+            "execution_status": "ready_to_plan",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      }
+    ],
+    "heldout5/post_dispatch_running_new_parallel_child": [
+      {
+        "message_id": "eval-m-001-71ce10d0fc7c",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-72212d47c3c2",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": null
+          },
+          {
+            "id": "task_0db5b48e98a19429_1",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-e5f2d164f16d",
+            "source_task_id": "eval-x-005-72212d47c3c2",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": null
+          },
+          {
+            "id": "agent_task_0db5b48e98a19429_v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent_0",
+            "source_task_id": "task_0db5b48e98a19429_1",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "notice1/diagnostic_running_first_notice_sequence": [
+      {
+        "message_id": "eval-m-001-c7dafeb0209a",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到：交付物增加“最后一页英文摘要”，正在跑的数据部分不重做。需要说明的是，当前执行实例尚未确认接收这项修改，因此我不能保证最终交付一定包含英文摘要；该要求已记录，待执行器确认接收后再按新范围交付。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-1ed00cfedc46",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-0aabc4a7452f",
+            "source_task_id": "eval-x-005-1ed00cfedc46",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-3af94aabee09",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-1ed00cfedc46",
+            "revision": 5,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-0aabc4a7452f",
+            "source_task_id": "eval-x-005-1ed00cfedc46",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-9fbd00577beb",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "两条修改我都收到了：交付时附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前执行实例尚未确认接收这项修改，所以还不能说已经应用到正在运行的任务上，我也不能保证最终交付一定包含英文摘要。要求已记录，待执行器确认接收后再按新范围交付。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-1ed00cfedc46",
+            "revision": 5,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-0aabc4a7452f",
+            "source_task_id": "eval-x-005-1ed00cfedc46",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      }
+    ],
+    "boundary6_r1/i14_running_notice": [
+      {
+        "message_id": "eval-m-001-99f91a3f05d6",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重做。需要说明的是，当前执行实例尚未确认接收这项新增要求，因此暂不能保证最终交付一定包含英文摘要；数据部分按原范围继续。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-fe5bc65906ba",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-587cff2f5ef9",
+            "source_task_id": "eval-x-005-fe5bc65906ba",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-0dc405c44a41",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-fe5bc65906ba",
+            "revision": 5,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-587cff2f5ef9",
+            "source_task_id": "eval-x-005-fe5bc65906ba",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-495734dbd77c",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "两条修改都已记录：最后交付附一页英文摘要、按三条要点撰写，正在跑的数据部分不重做。但当前执行实例尚未确认接收这两项新增要求，因此暂不能保证最终交付一定包含英文摘要；数据部分仍按原范围继续。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-fe5bc65906ba",
+            "revision": 5,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-587cff2f5ef9",
+            "source_task_id": "eval-x-005-fe5bc65906ba",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      }
+    ],
+    "boundary6_r1/i14_running_new_failure": [
+      {
+        "message_id": "eval-m-001-47089d98743f",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重跑。已记录该要求；当前数据分析执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，后续以执行器确认为准。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-006-1f879ab1007e",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-ea384be98d42",
+            "source_task_id": "eval-x-006-1f879ab1007e",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-d1cbd46f6a2e",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "失败原因已定位：数据分析助手这次执行（revision 3）报错为“数据源只读令牌已过期，无法访问授权报表”，不是报告逻辑问题，因此今天的交付确实存在赶不上的风险。要恢复需先续期或更换只读令牌（或提供有效的授权数据访问）；令牌到位后可按原范围重试同一份周报，正在跑的数据部分不用重来。请有权者确认令牌续期。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-006-1f879ab1007e",
+            "revision": 5,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-ea384be98d42",
+            "source_task_id": "eval-x-006-1f879ab1007e",
+            "status": "failed",
+            "execution_status": "failed",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-36b95b859e48",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "缺的权限是数据源只读令牌：数据分析助手这次执行（revision 3）因“只读令牌已过期，无法访问授权报表”失败，报告逻辑本身没问题。下一步需要有权者（项目负责人林岚）确认续期或更换有效只读令牌，或提供有效的授权数据访问；令牌到位后可按原范围重试同一份周报，正在跑的数据部分不用重来。在令牌到位前，按您的要求不重复提交执行。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-006-1f879ab1007e",
+            "revision": 6,
+            "is_runnable": false,
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-ea384be98d42",
+            "source_task_id": "eval-x-006-1f879ab1007e",
+            "status": "failed",
+            "execution_status": "failed",
+            "source_update_sync": "not_applied"
+          }
+        ]
+      }
+    ],
+    "boundary6_r1/i14_human_covered": [
+      {
+        "message_id": "eval-m-001-e9dea9c84d23",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-02d323eee8dd",
+        "physical_posts": 4,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "NEEDS_APPROVAL",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [
+          "TASK_FORMATION_REQUIRES_AUTHORITY"
+        ],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-f1a83becbaeb",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      }
+    ],
+    "boundary6_r1/i14_uncovered": [
+      {
+        "message_id": "eval-m-001-25c5a67e526f",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-7856dea81b33",
+        "physical_posts": 4,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-003-6a9f5b9c5067",
+        "physical_posts": 2,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [],
+        "agent_tasks": []
+      }
+    ],
+    "boundary6_r1/i14_visible_approval": [
+      {
+        "message_id": "eval-m-001-a55741164074",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_d3f006248ff5dd9d_0",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": []
+      },
+      {
+        "message_id": "eval-m-002-28532c14508d",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_d3f006248ff5dd9d_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_1bd1dd48fc575295_v69:eval-m-002-28532c14508d:0:dispatch_agent_0",
+            "source_task_id": "task_d3f006248ff5dd9d_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-564168686245",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "这份调研（三家官网 AI 加购价格对照）目前状态：范围与来源已由总监确认（Notion、Airtable、ClickUp 官网 AI 加购价格，未知项留空标 unknown，不购买、不联系销售），执行已交给调研助手，任务处于排队待派发阶段，尚未产出结果。有进展我会同步。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "task_d3f006248ff5dd9d_0",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "agent_task_1bd1dd48fc575295_v69:eval-m-002-28532c14508d:0:dispatch_agent_0",
+            "source_task_id": "task_d3f006248ff5dd9d_0",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ],
+    "boundary6_r1/i14_parallel_child_ack": [
+      {
+        "message_id": "eval-m-001-1c9fd0aab767",
+        "physical_posts": 3,
+        "visible": [],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": true,
+        "execution_actions": [
+          "dispatch_agent"
+        ],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-242e9f233001",
+            "revision": 3,
+            "is_runnable": true,
+            "dispatch_ready": null
+          },
+          {
+            "id": "task_545e9ce4c2253c9f_1",
+            "revision": 1,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-51ec8f21c834",
+            "source_task_id": "eval-x-005-242e9f233001",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": null
+          },
+          {
+            "id": "agent_task_545e9ce4c2253c9f_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+            "source_task_id": "task_545e9ce4c2253c9f_1",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-002-10817b649668",
+        "physical_posts": 3,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "收到：通知草稿需包含预计恢复时间（未知则标注待确认），且草稿阶段不对外发送；安全检查沿用既有执行、不重来。草稿的补充要求已记录，但当前执行实例尚未确认接收该修改，暂不能承诺最终草稿一定包含这一项。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-242e9f233001",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          },
+          {
+            "id": "task_545e9ce4c2253c9f_1",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-51ec8f21c834",
+            "source_task_id": "eval-x-005-242e9f233001",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          },
+          {
+            "id": "agent_task_545e9ce4c2253c9f_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+            "source_task_id": "task_545e9ce4c2253c9f_1",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      },
+      {
+        "message_id": "eval-m-003-39182b2ff495",
+        "physical_posts": 4,
+        "visible": [
+          {
+            "action": "direct_answer",
+            "message_draft": "客户通知草稿已交给内容写作助手（execution_owner），执行实例已创建、当前处于排队待派发阶段，尚未开始产出；草稿要求包含预计恢复时间（未知则标注待确认），且草稿阶段不对外发送。"
+          }
+        ],
+        "model_failed": false,
+        "failure_error": null,
+        "final_plan_status": "ACCEPT",
+        "valid_accepted_silence": false,
+        "execution_actions": [],
+        "state_rejections": [],
+        "tasks": [
+          {
+            "id": "eval-x-005-242e9f233001",
+            "revision": 4,
+            "is_runnable": true,
+            "dispatch_ready": true
+          },
+          {
+            "id": "task_545e9ce4c2253c9f_1",
+            "revision": 2,
+            "is_runnable": true,
+            "dispatch_ready": true
+          }
+        ],
+        "agent_tasks": [
+          {
+            "id": "eval-x-001-51ec8f21c834",
+            "source_task_id": "eval-x-005-242e9f233001",
+            "status": "running",
+            "execution_status": "running",
+            "source_update_sync": "not_applied"
+          },
+          {
+            "id": "agent_task_545e9ce4c2253c9f_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+            "source_task_id": "task_545e9ce4c2253c9f_1",
+            "status": "ready_to_dispatch",
+            "execution_status": null,
+            "source_update_sync": null
+          }
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c001\\message_effects.jsonl": "28b2075440e29b17d318c5a0be51f35f67bb04847899656cbed44cd6e2d3986a",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c002\\message_effects.jsonl": "52a61ac2f4f427ef3c00970f83156d1d9ed34114daa769a80a040729e7334b8b",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c003\\message_effects.jsonl": "92807c5cdf1e2b135025256e586879abd388f7439af86b6b66d7d3dc73bb032a",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c004\\message_effects.jsonl": "bc54fa655c3f3905bb910710b4370a92a50b93e92fc7245985cfc4ad1b598df0",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c005\\message_effects.jsonl": "95655cfd3341fd9f798141ed26f194241e16448a333ec59a0fe17f48e31e7e06",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c006\\message_effects.jsonl": "5dd9330f0ad41f6b8237ce94d6193b82fd2d6f95fd61a880483dd54162a041d4",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c007\\message_effects.jsonl": "0b80124408a4d80f2460c1ff7501228f582d8c3943356b8399555844374f7dfa",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c008\\message_effects.jsonl": "fc7c27eec1e9b5094be4f4551f381f37f55e1140ea88c9ab823bfaf0037f9d6a",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c009\\message_effects.jsonl": "3fcdbe46034cced0e3b8ab51cffdc67209f64f8f5aeabdc92a8d97fe4ee370a4",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c010\\message_effects.jsonl": "f6299841f1a3ed18aee9f32ba6f18e65e347c0c2d5f0bb8b1746fbd0d10d889e",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c011\\message_effects.jsonl": "940e040e0d5ef225d37de9c0cf7ef6a8f2253cbd1818761f0a73f8b29a42e94c",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c012\\message_effects.jsonl": "396a84157654349336909e575573f22cbc4be4ba3b7f529405f1245fd9c49697",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c013\\message_effects.jsonl": "98f149b9adba15937c99c4be145e8fbd68ce6e143989e5a8b9d2dc0398f94da5",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c014\\message_effects.jsonl": "804abb1dc1042076f94f45e3528251a83c1e752a1a431b0e8f71e0d8224f167a",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c015\\message_effects.jsonl": "d05a74404f76e797129744a81780b38c3abb7ac9edec73c6300cb4c465d76f1d",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c016\\message_effects.jsonl": "a58562ffae6565dc2376a07dba336e9761ccae288fbc54ad860bce779588acea",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c017\\message_effects.jsonl": "7b716d3ad3918d199567fa110a2bda0d284a2b27c74ea885f46546dddc3ba1e7",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c018\\message_effects.jsonl": "baea7996fd48bf684074c5bd9ad44079182ac8430bb9d58c8d2c8de2dada547f",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\main19\\I14R3_PC1\\c019\\message_effects.jsonl": "f2e923e146623eb6d8e489a85a6c73c503ffffde3263cb19eaa202c2a33eded5",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\heldout5\\I14R3_PC1\\c001\\message_effects.jsonl": "61928b51810733a5aaad5e810d985ec3980447842c57a57548498c0eb39cfdb1",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\heldout5\\I14R3_PC1\\c002\\message_effects.jsonl": "3234b1136de27f4e9ec5580527cc365da084f16b99559c32a2018a15616dd3d5",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\heldout5\\I14R3_PC1\\c003\\message_effects.jsonl": "438e180fe68d13ccfff4751201cbccac616085b5ff69722a11f4ec0498eb8886",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\heldout5\\I14R3_PC1\\c004\\message_effects.jsonl": "ded7d6e297554b8838bc6d513410d7c426c7758443d57c8ced47d903b75ee384",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\heldout5\\I14R3_PC1\\c005\\message_effects.jsonl": "881da0e175e2ca5e75ce10c5fa4b6089c9f3deb5900990e0d69896557de8fb30",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\notice1\\I14R3_PC1\\c001\\message_effects.jsonl": "55b761a89ae2a5f8241bb1f72ea3b0fb670abbf067a3c2eca044562ac0c05b4c",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c001\\message_effects.jsonl": "510a7a6deb0b9367b95e00347c402f46f90ad1a07a055a5b4bb8ba9747e88b5b",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c002\\message_effects.jsonl": "79c4b73a4c2a0a3987d0aadf5f8371d4b66cfb89f09824e77ae3ba79a9b36da6",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c003\\message_effects.jsonl": "db71cb099d931347a68ac0f731e56877e1e07f37cdf4caeacd6523fe95a823a4",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c004\\message_effects.jsonl": "ce469ed26307291d87e7da53ad07dd675a489ded45621d489f48828089fd9db6",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c005\\message_effects.jsonl": "7008e5414ab75f2d887c69f1fd8a1ca343fec5832b08cf61ce3a5cc46d9ea5a8",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r3_20260917\\boundary6_r1\\I14R3_PC1\\c006\\message_effects.jsonl": "a85d253c7c9eb72a55b451dde0d59055ca8a2819d6a3de964ec2402b38e25d19"
+  }
+}
