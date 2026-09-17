@@ -1,6 +1,13 @@
 """Reviewed opt-in I1.4 inverses; no frozen legacy blob is re-baselined."""
 
 I14_CONTRACT_HOOKS = {
+    "intent_v65/action_start_consistency.py": [
+        ("from ..lifecycle_contract import selected_version\n", ""),
+        ('    if selected_version() == "i14":\n'
+         '        # An assignment/start hint is not proof that all user conditions are met.\n'
+         '        # Choosing whether to act belongs to the Arbiter, not a retry mandate.\n'
+         '        return\n', ""),
+    ],
     "intent_v65/action_revision_schema.py": [
         ("from ..lifecycle_contract import selected_version\n"
          "from .action_schema_execution import execution_actions, set_execution_actions\n"

@@ -61,8 +61,9 @@ def lifecycle_instructions(base, observation, payload):
     from . import selected_version
     if selected_version() == "i14":
         from ..intent_v65.collaboration_contract_i14 import instructions as collaboration_instructions
+        from ..intent_v65.action_start_policy import instructions as start_instructions
         from .prompt_v14 import instructions
-        return instructions(collaboration_instructions(base, observation), observation, payload)
+        return instructions(collaboration_instructions(start_instructions(base), observation), observation, payload)
     if selected_version() == "i13":
         from .prompt_v13 import instructions
         return instructions(base, observation, payload)

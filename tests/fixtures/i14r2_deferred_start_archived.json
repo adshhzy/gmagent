@@ -1,0 +1,362 @@
+{
+"canonical_observation": {
+  "message_id": "eval-m-001-a55741164074",
+  "execution_followup": "none",
+  "message_acts": [
+    {
+      "act_type": "request",
+      "semantic_kind": "durable_work",
+      "operation": "none",
+      "link_type": "none",
+      "link_id": null,
+      "goal_key": null,
+      "goal": null,
+      "fact_updates": [],
+      "requested_effect": "none",
+      "requested_service": "agent_execution",
+      "durability": "durable",
+      "required_capabilities": [],
+      "addressed_agent_ref": null,
+      "evidence_message_ids": [
+        "eval-m-001-a55741164074"
+      ],
+      "confidence": 1
+    }
+  ],
+  "task_deltas": [
+    {
+      "event_type": "create",
+      "operation": "propose_update",
+      "link_type": "new_intent",
+      "link_id": null,
+      "work_relation": "independent_work",
+      "parent_link_type": null,
+      "parent_link_id": null,
+      "task_kind": "research",
+      "required_capabilities": [
+        "research"
+      ],
+      "formation_signal": "task_confirmed",
+      "execution_commitment": "agent_handoff",
+      "field_ops": [
+        {
+          "field": "title",
+          "operation": "set",
+          "value": "三家官网公开价格对照",
+          "semantic_key": "title",
+          "conflict_key": "scalar:title",
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "objective",
+          "operation": "set",
+          "value": "准备三家公司的官网公开价格对照",
+          "semantic_key": "objective",
+          "conflict_key": "scalar:objective",
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "deliverable",
+          "operation": "set",
+          "value": "三家官网公开价格对照（范围与来源清单先行确认）",
+          "semantic_key": "deliverable",
+          "conflict_key": "scalar:deliverable",
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "scope",
+          "operation": "set",
+          "value": "三家公司官网公开价格",
+          "semantic_key": "scope",
+          "conflict_key": null,
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "inputs",
+          "operation": "set",
+          "value": "三家官网公开价格信息",
+          "semantic_key": "inputs",
+          "conflict_key": null,
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "execution_owner",
+          "operation": "set",
+          "value": "调研助手",
+          "semantic_key": "execution_owner",
+          "conflict_key": "scalar:execution_owner",
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "constraints",
+          "operation": "set",
+          "value": "先把范围和来源交总监-顾确认；未确认前不得执行",
+          "semantic_key": "constraints",
+          "conflict_key": null,
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "dependency",
+          "operation": "set",
+          "value": "总监-顾确认范围与来源后方可执行",
+          "semantic_key": "dependency",
+          "conflict_key": null,
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        },
+        {
+          "field": "acceptance_criteria",
+          "operation": "set",
+          "value": "范围与来源经总监-顾确认",
+          "semantic_key": "acceptance_criteria",
+          "conflict_key": null,
+          "target_fact_ids": [],
+          "evidence_message_ids": [
+            "eval-m-001-a55741164074"
+          ],
+          "reason": ""
+        }
+      ],
+      "user_execution_plan": null,
+      "evidence_message_ids": [
+        "eval-m-001-a55741164074"
+      ],
+      "reason_codes": [],
+      "reason_summary": "",
+      "confidence": 0.9,
+      "intent_key": "three_vendor_public_price_comparison",
+      "commitment_evidence": [
+        "explicit_agent_handoff"
+      ],
+      "delivery_coverage": "fully_covered",
+      "execution_triggers": [],
+      "execution_trigger": "none",
+      "execution_directive": "none"
+    }
+  ],
+  "context_links": []
+},
+  "provenance": {
+    "source": "eval_i14_20260917\\repair_r1\\boundary6\\I14R1_PC1\\c005\\transport_raw_io.jsonl",
+    "sha256": "a2879a6628e76ed4f3992cd66a1855444769dc0e7e0f7c855b5fd9b088e56281",
+    "sequence": 43,
+    "note": "Synthetic evaluation; archived proposal, no edits."
+  },
+  "payload": {
+    "policy_context": {
+      "formation_policy": "auto_authorized"
+    },
+    "group_directory": [
+      {
+        "id": "总监-顾",
+        "name": "总监-顾",
+        "actor_type": "human",
+        "role": "director",
+        "capability_ids": [],
+        "formation_authority": true
+      },
+      {
+        "id": "agent-researchagent",
+        "name": "调研助手",
+        "actor_type": "agent",
+        "role": "research_specialist",
+        "capability_ids": [
+          "research"
+        ],
+        "formation_authority": false
+      },
+      {
+        "id": "产品-苏",
+        "name": "产品-苏",
+        "actor_type": "human",
+        "role": "product_manager",
+        "capability_ids": [],
+        "formation_authority": false
+      },
+      {
+        "id": "市场-白",
+        "name": "市场-白",
+        "actor_type": "human",
+        "role": "marketing",
+        "capability_ids": [],
+        "formation_authority": false
+      }
+    ],
+    "trusted_action_facts": {
+      "actor_has_decision_authority": true,
+      "actor_owned_work_refs": [],
+      "active_execution_work_refs": [],
+      "refreshable_execution_work_refs": [],
+      "execution_envelopes": [],
+      "explicit_agent_refs": [],
+      "gm_explicitly_addressed": false,
+      "explicit_human_refs": [],
+      "reply_target_author_type": null,
+      "formation_policy": "auto_authorized"
+    },
+    "work_items": [],
+    "collaboration_context": {
+      "coverage_facts": {
+        "linked_execution_owner_present": false,
+        "current_block_has_committed_resolver": false,
+        "current_message_only_reports_uncovered_block": false
+      },
+      "execution_coverage_by_delta": [
+        {
+          "delta_index": 0,
+          "structured_execution_coverage": true,
+          "structured_human_executor_present": false,
+          "proposer_committed": false,
+          "active_agent_execution": false,
+          "semantic_delivery_coverage": "fully_covered"
+        }
+      ]
+    },
+    "semantic_observation": {
+      "message_id": "eval-m-001-a55741164074",
+      "execution_followup": "none",
+      "message_acts": [
+        {
+          "act_type": "request",
+          "semantic_kind": "durable_work",
+          "requested_service": "agent_execution",
+          "durability": "durable"
+        }
+      ],
+      "task_deltas": [
+        {
+          "event_type": "create",
+          "link_type": "new_intent",
+          "task_kind": "research",
+          "required_capabilities": [
+            "research"
+          ],
+          "formation_signal": "task_confirmed",
+          "execution_commitment": "agent_handoff",
+          "commitment_evidence": [
+            "explicit_agent_handoff"
+          ],
+          "delivery_coverage": "fully_covered",
+          "intent_key": "three_vendor_public_price_comparison",
+          "delta_index": 0,
+          "field_ops": [
+            {
+              "field": "title",
+              "operation": "set",
+              "value": "三家官网公开价格对照"
+            },
+            {
+              "field": "objective",
+              "operation": "set",
+              "value": "准备三家公司的官网公开价格对照"
+            },
+            {
+              "field": "deliverable",
+              "operation": "set",
+              "value": "三家官网公开价格对照（范围与来源清单先行确认）"
+            },
+            {
+              "field": "scope",
+              "operation": "set",
+              "value": "三家公司官网公开价格"
+            },
+            {
+              "field": "inputs",
+              "operation": "set",
+              "value": "三家官网公开价格信息"
+            },
+            {
+              "field": "execution_owner",
+              "operation": "set",
+              "value": "调研助手"
+            },
+            {
+              "field": "constraints",
+              "operation": "set",
+              "value": "先把范围和来源交总监-顾确认；未确认前不得执行"
+            },
+            {
+              "field": "dependency",
+              "operation": "set",
+              "value": "总监-顾确认范围与来源后方可执行"
+            },
+            {
+              "field": "acceptance_criteria",
+              "operation": "set",
+              "value": "范围与来源经总监-顾确认"
+            }
+          ]
+        }
+      ],
+      "context_links": []
+    },
+    "open_participation_obligations": [],
+    "recent_interventions": [],
+    "recent_messages": [
+      {
+        "id": "eval-m-001-a55741164074",
+        "author": "总监-顾",
+        "authorType": "human",
+        "text": "调研助手，准备这三家的官网公开价格对照，先把范围和来源交给我确认；没确认先别执行。",
+        "timestamp": "2026-07-15T09:00:00+08:00"
+      }
+    ],
+    "current_message": {
+      "id": "eval-m-001-a55741164074",
+      "author": "总监-顾",
+      "authorType": "human",
+      "text": "调研助手，准备这三家的官网公开价格对照，先把范围和来源交给我确认；没确认先别执行。"
+    }
+  },
+  "raw": {
+    "participation": {
+      "disposition": "silent",
+      "basis": "no_added_value",
+      "human_coverage": "covered_by_human",
+      "silence_risk": "low",
+      "interruption_cost": "high",
+      "basis_summary": "总监-顾已直接点名调研助手并设定“先确认范围与来源、未确认不得执行”的边界，执行承接与治理动作均已覆盖，GM 无需介入。"
+    },
+    "work_readiness": [
+      {
+        "source_delta_index": 0,
+        "status": "ready",
+        "collaboration_state": "executing",
+        "gaps": []
+      }
+    ],
+    "interaction": null,
+    "execution": []
+  }
+}

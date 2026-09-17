@@ -188,6 +188,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         "lifecycle_contract/facts_v14.py": 40,
         "lifecycle_contract/prompt_v14.py": 40,
         "intent_v65/collaboration_contract_i14.py": 75,
+        "intent_v65/action_start_policy.py": 50,
         "intent_v65/action_schema_scope.py": 150,
         "intent_v65/action_revision_schema.py": 160,
         "intent_v65/action_revision_affordances.py": 30,

@@ -7,10 +7,15 @@ from .active_execution_facts import (
 )
 from .action_execution_coverage import has_structured_human_executor
 from .action_rejection_facts import has_rejection_code
+from ..lifecycle_contract import selected_version
 
 def validate_ready_start_coverage(
     decision: Any, observation: Any, payload: dict[str, Any],
 ) -> None:
+    if selected_version() == "i14":
+        # An assignment/start hint is not proof that all user conditions are met.
+        # Choosing whether to act belongs to the Arbiter, not a retry mandate.
+        return
     executed = {
         index
         for proposal in decision.proposals.execution

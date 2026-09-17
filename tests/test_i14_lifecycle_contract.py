@@ -105,7 +105,8 @@ def test_i13_control_keeps_old_receipt_and_running_prompt(monkeypatch):
 
 
 @pytest.mark.parametrize("status", ["ready_to_dispatch", "completed", "failed", "cancelled", "unknown"])
-def test_nonrunning_contract_keeps_i13_prompt_and_facts_except_version(monkeypatch, status):
+def test_nonrunning_contract_keeps_i13_facts_and_only_changes_start_policy(monkeypatch, status):
+    from gmagent.intent_v65.action_start_policy import instructions as start_instructions
     obs, context = observation(), payload(status=status)
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i13")
     prior = lifecycle_action_scope(obs, context)
@@ -113,4 +114,5 @@ def test_nonrunning_contract_keeps_i13_prompt_and_facts_except_version(monkeypat
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i14")
     current = lifecycle_action_scope(obs, context)
     assert current == {**prior, "version": "i14"}
-    assert lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, obs, context) == prior_text
+    # I14r2 explicitly changes the common start policy, not lifecycle handling.
+    assert lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, obs, context) == start_instructions(prior_text)
