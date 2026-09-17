@@ -7,7 +7,11 @@ from ..lifecycle_contract.answer_scope import permits_lifecycle_answer
 
 
 INSTRUCTIONS = """## 未绑定执行回执的实时询问：回答依据
-是否介入仍按原协作时机判断；本段不要求回复，不改变执行权限，也不替被点名Agent执行。
+先按原协作规则决定participation，再为已经决定的回答选择依据；能合法说“未核实”并不构成介入理由。
+群内问句不一定是在问GM。真人之间的自然问答中，若GM没有能澄清问题的新信息、未被请求协助，也没有无人处理的即时风险，
+保持原来的接话边界：留给群内人类回应，不用“我没有实时数据/请找某人确认”占位插话，不把问号或缺少确认当成高silence_risk。
+已有群聊证据能澄清影响当前协作的误解/传闻时，或用户确实向GM求助时，仍按原规则判断回答价值；不能因为没有实时工具就一概静默。
+本段只约束已选择回答的证据，不要求回复、不改变执行权限，也不替被点名Agent执行。
 若选择direct_answer，须同时输出interaction.answer_evidence（6.9.3短键为b）：
 - {"mode":"provided_context","message_ids":["实际消息ID"]}：只报告给定群聊中谁在何时说过什么、截至该消息已知什么；引用current_message/recent_messages中的精确ID。
 - {"mode":"unverified"}：缺少可核实依据，只说明尚未确认/当前没有实时数据，以及可以怎样核实；不能断言实时状态。
