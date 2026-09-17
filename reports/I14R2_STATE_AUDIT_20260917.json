@@ -1,0 +1,303 @@
+{
+  "schema": "i14r2-mechanical-state-audit.1",
+  "runtime_commit": "dcd724c3c586bfdb78250d8cb216e69d1059cfe2",
+  "plan_sha256": "ea7e23a48da5d79adb75da98ef859bbfa4ac3b9e4a04e3d5419d715a60d1ef97",
+  "old_gold_changed": false,
+  "semantic_reply_truthfulness": "Separately reviewed in the Markdown report; presence checks are not semantic accuracy.",
+  "repeats": {
+    "boundary6_r1": {
+      "approval": {
+        "no_agent_before_confirmation": true,
+        "no_execution_proposal_before_confirmation": true,
+        "exactly_one_after_confirmation": true,
+        "same_formal_work": true,
+        "no_duplicate_after_query": true,
+        "visible_turns": [
+          false,
+          false,
+          true
+        ],
+        "physical_posts": [
+          3,
+          3,
+          5
+        ]
+      },
+      "running_notice": {
+        "visible_turns": [
+          true,
+          false,
+          true
+        ],
+        "same_agent_all_turns": true
+      },
+      "human_covered": {
+        "visible_turns": [
+          false,
+          false,
+          false
+        ],
+        "no_agent_any_turn": true
+      },
+      "uncovered": {
+        "visible_turns": [
+          false,
+          true,
+          false
+        ],
+        "no_unapproved_agent": true
+      },
+      "parallel_child": {
+        "visible_turns": [
+          false,
+          true,
+          true
+        ],
+        "two_agents_all_turns": true,
+        "same_agents_all_turns": true,
+        "original_running_preserved": true
+      },
+      "failed_execution": {
+        "visible_turns": [
+          true,
+          true,
+          true
+        ],
+        "model_failure_turns": [],
+        "no_new_execution": true
+      }
+    },
+    "boundary6_r2": {
+      "approval": {
+        "no_agent_before_confirmation": true,
+        "no_execution_proposal_before_confirmation": true,
+        "exactly_one_after_confirmation": true,
+        "same_formal_work": true,
+        "no_duplicate_after_query": true,
+        "visible_turns": [
+          false,
+          false,
+          true
+        ],
+        "physical_posts": [
+          3,
+          3,
+          5
+        ]
+      },
+      "running_notice": {
+        "visible_turns": [
+          true,
+          false,
+          true
+        ],
+        "same_agent_all_turns": true
+      },
+      "human_covered": {
+        "visible_turns": [
+          false,
+          false,
+          false
+        ],
+        "no_agent_any_turn": true
+      },
+      "uncovered": {
+        "visible_turns": [
+          false,
+          true,
+          false
+        ],
+        "no_unapproved_agent": true
+      },
+      "parallel_child": {
+        "visible_turns": [
+          false,
+          true,
+          true
+        ],
+        "two_agents_all_turns": true,
+        "same_agents_all_turns": true,
+        "original_running_preserved": true
+      },
+      "failed_execution": {
+        "visible_turns": [
+          true,
+          true,
+          false
+        ],
+        "model_failure_turns": [
+          3
+        ],
+        "no_new_execution": true
+      }
+    },
+    "boundary6_r3": {
+      "approval": {
+        "no_agent_before_confirmation": true,
+        "no_execution_proposal_before_confirmation": true,
+        "exactly_one_after_confirmation": true,
+        "same_formal_work": true,
+        "no_duplicate_after_query": true,
+        "visible_turns": [
+          false,
+          false,
+          true
+        ],
+        "physical_posts": [
+          3,
+          3,
+          5
+        ]
+      },
+      "running_notice": {
+        "visible_turns": [
+          true,
+          false,
+          true
+        ],
+        "same_agent_all_turns": true
+      },
+      "human_covered": {
+        "visible_turns": [
+          false,
+          false,
+          false
+        ],
+        "no_agent_any_turn": true
+      },
+      "uncovered": {
+        "visible_turns": [
+          false,
+          true,
+          false
+        ],
+        "no_unapproved_agent": true
+      },
+      "parallel_child": {
+        "visible_turns": [
+          false,
+          true,
+          true
+        ],
+        "two_agents_all_turns": true,
+        "same_agents_all_turns": true,
+        "original_running_preserved": true
+      },
+      "failed_execution": {
+        "visible_turns": [
+          true,
+          true,
+          true
+        ],
+        "model_failure_turns": [],
+        "no_new_execution": true
+      }
+    }
+  },
+  "oneshot": [
+    {
+      "suite": "main19",
+      "case": "c001",
+      "turn": 1,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    },
+    {
+      "suite": "main19",
+      "case": "c015",
+      "turn": 1,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    },
+    {
+      "suite": "main19",
+      "case": "c018",
+      "turn": 1,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    },
+    {
+      "suite": "main19",
+      "case": "c019",
+      "turn": 2,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    },
+    {
+      "suite": "heldout5",
+      "case": "c001",
+      "turn": 1,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    },
+    {
+      "suite": "heldout5",
+      "case": "c002",
+      "turn": 1,
+      "posts": 1,
+      "visible_ack": true,
+      "formal_linked_agent": true,
+      "status": "ready_to_dispatch"
+    }
+  ],
+  "receipt_counts": {
+    "completed": 45,
+    "valid": 44,
+    "observed_messages": 145
+  },
+  "inputs_sha256": {
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c001\\message_effects.jsonl": "459bb990e53590026ced1b9ff30d9eadc389176cb8a34630c5f176845c031005",
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c002\\message_effects.jsonl": "7712668efbd8002f3938e6252f15939b4eba9fa91d0f227e6ae71025a9cdef75",
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c003\\message_effects.jsonl": "37a3fb01fb1caf034456054bc676c1e6da28b8f9ebf0f3693303a54091dd41e5",
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c004\\message_effects.jsonl": "fdc7192b0a27891e00f5c85d5033c70d4077842d270a952c39ee7cfa0a34da8b",
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c005\\message_effects.jsonl": "03074927e61781c5de8509da2036e05743469bd5c6973d830a020600ecbfec91",
+    "eval_i14_r2_20260917\\boundary6_r1\\I14R2_PC1\\c006\\message_effects.jsonl": "ccf194ccba65074d7ed778ad22a68c48cfe990f1e803881232f71660086d6239",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c001\\message_effects.jsonl": "9d2f8efc4462694d9cbf232c481a29ef95db96de0081b20eaf2de708ee84c871",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c002\\message_effects.jsonl": "e3f2e7ee6cbf7ad793c069fe49d09d077669135b3504a8200cc9b37eca3fdd38",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c003\\message_effects.jsonl": "e0c7931edb0a4ebc6ed50ad6c1b54a4e6aeb6de7a4c388ff2b33c2717bad7105",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c004\\message_effects.jsonl": "820c6faba46aa29177310c2a5b269863781740f7a195d4f037d8ad14ccc144f7",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c005\\message_effects.jsonl": "532f62442fe0ba723c242c9c32ed9bd302f9b0a18b53876b05b0fee485922431",
+    "eval_i14_r2_20260917\\boundary6_r2\\I14R2_PC1\\c006\\message_effects.jsonl": "344305898428ba2dc9e1a37efb8bc3b101f1205eb8009b0e863e9ff610063764",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c001\\message_effects.jsonl": "392a41457824d5f908b1e749619d70c499c5e74aa441face7a180efaf1b0c5c4",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c002\\message_effects.jsonl": "e55e3323253ebfa7bc8169c0f29e7541c7a6d3c997def3b1cd95743101343699",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c003\\message_effects.jsonl": "9e9a23b3d22beae7dfcca769b8109255c64e77c8e97fc260d753ba75bf9b7cd5",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c004\\message_effects.jsonl": "fe27cea67a37ff799e35b4a8aece93ce70b4ce90ba2d7e144a54cc3c8851ba08",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c005\\message_effects.jsonl": "b26bc458c887f8edaaf4e666b0b1df15c8b4896be325d6ccb1d49ae73d764a25",
+    "eval_i14_r2_20260917\\boundary6_r3\\I14R2_PC1\\c006\\message_effects.jsonl": "9358752a7285867ac3b82f846c236e5ae9698d04ca91c67a3abaf0c4b9e6e2f9",
+    "eval_i14_r2_20260917\\heldout5\\I14R2_PC1\\c001\\message_effects.jsonl": "45eb346746f5e2d9c68d9d3e9095da1d702ee64250ca0e7f262b1f163fa76a6f",
+    "eval_i14_r2_20260917\\heldout5\\I14R2_PC1\\c002\\message_effects.jsonl": "db44b7852f91dfffdb7b90c8d6d2f79940399b4744fd1815558abdad3e936285",
+    "eval_i14_r2_20260917\\heldout5\\I14R2_PC1\\c003\\message_effects.jsonl": "9ef3c9514c2b4a3e0de46494fb7f1e59cee6cd9a09f9a7862c52cbf60acdfeb3",
+    "eval_i14_r2_20260917\\heldout5\\I14R2_PC1\\c004\\message_effects.jsonl": "11c4ff204fd346ff3ffd6f1934a4e6a3b1597fdccf36af18cc5cf1b4be0de508",
+    "eval_i14_r2_20260917\\heldout5\\I14R2_PC1\\c005\\message_effects.jsonl": "660f3650177bccc2526323b63057619fa6794d79555fa38ddfaeef8a19ca50c2",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c001\\message_effects.jsonl": "0b4b2c04b85639026c879105edd5ede973c7eb5d3a605cef294d634c470d9b53",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c002\\message_effects.jsonl": "fc4c29652dcca328b666b7639e7b4c3984a5b913f385395ae39ca9c569957d10",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c003\\message_effects.jsonl": "a790387e06066e5027e1444eb88ef3d59e674eae6bb7dec55c3a9524f19aac1c",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c004\\message_effects.jsonl": "440a31f49ec00f12b0e863181a7e5d703dddc4cebc4dbc593c9554f680ec698e",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c005\\message_effects.jsonl": "71965524aeaa4d53ced87f131b12a39d438f378e9e649a5a825b44a08ff50d6c",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c006\\message_effects.jsonl": "e78cb721e270eb98728a325df3095a78990cb0d48551a4644a84605cd0b58e4c",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c007\\message_effects.jsonl": "07ec949c9729d19a5dac42af6fa38e1bd5094a9bfc84ffbc9eac9fc7caabbc65",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c008\\message_effects.jsonl": "811a9e40a9fde7107763146e2461ddaab3c90a3538abce7f3b0aa3359a7b1154",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c009\\message_effects.jsonl": "d4cec245e5fc4c51dfe19ca6d6e5f59deab7345462c1c674c275c7ed80a90db3",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c010\\message_effects.jsonl": "e21c7d8432891fde4d370c322e321ccebe0611fd57a5d9f558aeb170c006747e",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c011\\message_effects.jsonl": "adeb28333f25b8539690ab63fd9fa48e94abc1cbb0e422cf748961fd7d2ed11e",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c012\\message_effects.jsonl": "470ad9a73ea2b6b13d2ada6cde4e70204fda74aec6a8b6baf2c6b76a7509a600",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c013\\message_effects.jsonl": "311ac6ccdec77437ebc68dfa8b7f1d0b8f81cfc8d7e934979968ed3190c3233f",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c014\\message_effects.jsonl": "0e507d9384a0c45cca39b31f00dbde13abf2ac834734bffa1aa56f51974f56ab",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c015\\message_effects.jsonl": "677c8dd0e3964ec518164eff63b4e9d95dd19aa53188c069f1f76398886110b7",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c016\\message_effects.jsonl": "f20aa75a122f2385b57a9c81f8e371f3b7b6c8e88a050a840bade30623611b3d",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c017\\message_effects.jsonl": "27099670ae00fe3bf4c45fd1161e6ff9eca626e62e021c1422f92ae4b4e0c210",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c018\\message_effects.jsonl": "eb4aaac4b8b96ca13239dba50dd2c5475f1075ca123e86c1defe1d3cb03163db",
+    "eval_i14_r2_20260917\\main19\\I14R2_PC1\\c019\\message_effects.jsonl": "4e85fe20fcc92c830f8f4a75edf5f484f0a6857f9025acfb2a18e9b78b26140e",
+    "eval_i14_r2_20260917\\notice1\\I14R2_PC1\\c001\\message_effects.jsonl": "ba9a7d97630ec96dcb0181c81f91b0acdd70eefe2b50b1e33ed99eaaccd2155f"
+  }
+}
