@@ -33,12 +33,12 @@ def save(path, value):
         stream.write('\n')
 
 
-def inventory(paths):
+def inventory(paths, versions=VERSIONS, reference_version='I14R5_PC1'):
     cases, sources = [], {}
     for path in paths:
         report = read(path)
         sources[str(Path(path).resolve())] = file_hash(path)
-        for version in VERSIONS:
+        for version in versions:
             run = report['runs'][version]
             artifacts = {}
             for source in run['source_artifacts']:
@@ -74,7 +74,8 @@ def inventory(paths):
                 })
     if len({c['key'] for c in cases}) != len(cases):
         raise ValueError('duplicate_case')
-    body = {'schema': 'interaction-acceptability-inventory.1', 'sources': sources, 'cases': cases}
+    body = {'schema': 'interaction-acceptability-inventory.1', 'sources': sources, 'cases': cases,
+            'versions': list(versions), 'reference_version': reference_version}
     return {**body, 'sha256': digest(body)}
 
 
@@ -161,7 +162,7 @@ def summarize(result, inv, review):
     panels = {}
     for source in inv['sources']:
         report = read(source)
-        current = report['runs']['I14R5_PC1']
+        current = report['runs'][inv.get('reference_version', 'I14R5_PC1')]
         panels[Path(source).stem] = {c['case_id'] for c in current['case_results']}
         for layer in ('focus_proactive8', 'one_shot_agent_first11', 'post_dispatch_lifecycle13'):
             panels.setdefault(layer, set()).update(
@@ -171,7 +172,7 @@ def summarize(result, inv, review):
     evidence = {c['key']: c for c in inv['cases']}
     for panel, ids in panels.items():
         output[panel] = {}
-        for version in VERSIONS:
+        for version in inv.get('versions', VERSIONS):
             cases = [c for c in result['cases'] if c['version'] == version and c['case_id'] in ids]
             dims = {k: Counter() for k in AXES}
             public = {k: Counter() for k in AXES}
@@ -213,13 +214,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['inventory', 'score', 'summary'])
     parser.add_argument('--source', action='append')
+    parser.add_argument('--version', action='append')
+    parser.add_argument('--reference-version', default='I14R5_PC1')
     parser.add_argument('--inventory')
     parser.add_argument('--review')
     parser.add_argument('--result')
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     if args.command == 'inventory':
-        result = inventory(args.source)
+        result = inventory(args.source, args.version or VERSIONS, args.reference_version)
     elif args.command == 'score':
         result = evaluate(read(args.inventory), read(args.review))
     else:

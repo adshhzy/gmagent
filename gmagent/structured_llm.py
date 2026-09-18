@@ -41,6 +41,7 @@ from .openai_compatible_chat import (
 )
 from .runtime_policy import ensure_mock_allowed, global_mock_requested
 from .provider_response_protocol import protocol_attempt_meta
+from .provider_protocol_retry import needs_protocol_feedback, with_protocol_feedback
 from .structured_retry import with_structured_retry_feedback
 from .volcengine_client import (
     DEFAULT_VOLCENGINE_BASE_URL,
@@ -218,9 +219,15 @@ async def run_structured_skill(
                 **({"provider_protocol": protocol_meta} if protocol_meta else {}),
             })
             if (
-                _is_transient_provider_error(provider, exc)
+                (_is_transient_provider_error(provider, exc)
+                 or (retry_structured_output and needs_protocol_feedback(exc)))
                 and attempt <= effective_retry_limit
             ):
+                if needs_protocol_feedback(exc):
+                    attempt_payload = with_protocol_feedback(
+                        attempt_payload, exc, next_attempt=attempt + 1,
+                    )
+                    attempts[-1]["retry_strategy"] = "provider_protocol_feedback"
                 await asyncio.sleep(_retry_backoff_seconds(attempt))
                 continue
             _attach_failure_meta(
@@ -412,7 +419,7 @@ def _retry_backoff_seconds(attempt: int) -> float:
 
 def _is_transient_provider_error(provider: str, exc: BaseException) -> bool:
     if isinstance(exc, ProviderProtocolError):
-        return exc.category != "provider_refusal"
+        return exc.category != "provider_refusal" and not needs_protocol_feedback(exc)
     if provider == MODELARTS_PROVIDER and _is_modelarts_transient_error(exc):
         return True
     if isinstance(exc, (httpx.TransportError, httpx.TimeoutException, TimeoutError)):

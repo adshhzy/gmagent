@@ -59,6 +59,16 @@ def validated_output(body: dict, mode: str, tool_name: str, evidence: dict) -> s
         calls = message.get("tool_calls")
         if isinstance(calls, dict):  # Existing lossless provider representation.
             calls = [calls]
+        # Only structural counts are feedback-safe; never forward returned names
+        # or arguments (which may contain arbitrary text or secrets).
+        evidence["tool_contract"] = {
+            "mode": mode, "expected_tool": tool_name, "expected_count": 1,
+            "actual_count": len(calls) if isinstance(calls, list) else None,
+            "matching_name_count": sum(
+                isinstance(c, dict) and isinstance(c.get("function"), dict)
+                and c["function"].get("name") == tool_name for c in calls
+            ) if isinstance(calls, list) else 0,
+        }
         if not isinstance(calls, list) or len(calls) != 1 or not isinstance(calls[0], dict):
             reject("provider_invalid_tool_calls")
         function = calls[0].get("function")
