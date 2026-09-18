@@ -67,7 +67,7 @@ async def run(args):
                     append(out/'receipts.jsonl',{**row,'status':'pending'})
                     count+=1
                     try:
-                        response=await post_chat('https://api.deepseek.com/chat/completions',
+                        response=await post_chat('https://api.deepseek.com/beta/chat/completions',
                             headers={'Authorization':'Bearer '+key},json=request,timeout_seconds=90)
                         result=response.json(); usage=result.get('usage') or {}
                         total+=usage.get('total_tokens',0)
