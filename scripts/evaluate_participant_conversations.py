@@ -584,6 +584,8 @@ async def _provider_dispatch(payload, **kwargs):
     started = time.perf_counter()
     item["semanticRequested"] = True
     item["inputSha256"] = fingerprint(payload)
+    item["instructionsSha256"] = fingerprint(kwargs.get("instructions"))
+    item["schemaSha256"] = fingerprint(kwargs.get("output_schema"))
     item["inputCharacters"] = len(json.dumps(payload, ensure_ascii=False))
     original_parser = kwargs["parse_output"]
 
@@ -635,6 +637,7 @@ async def _provider_dispatch(payload, **kwargs):
         item.update(provider_observations(item.get("meta", {})))
         fields = ("semanticRequested", "llmCalled", "schemaValid", "rawSchemaValid", "formatRepairs",
                   "operationOutput", "rawOutput", "rawOutputTruncated", "inputSha256", "inputCharacters",
+                  "instructionsSha256", "schemaSha256",
                   "rawOutputKnown", "rawOutputSha256", "outputCharacters", "parseCallbackCalled",
                   "finishReason", "providerOutputTruncated", "actualMaxOutputTokens", "failureCategory",
                   "semanticError", "exceptionType", "meta")
@@ -730,6 +733,7 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             try:
                 claim = module.precheck(context)
                 row["routeKind"] = claim.parameters.get("kind", claim.action) if claim else "none"
+                row["routeReason"] = claim.parameters.get("routeReason") if claim else None
                 if claim and claim.action.startswith("participant_"):
                     prior = claim.parameters.get("draft")
                     target_before = prior or prior_latest

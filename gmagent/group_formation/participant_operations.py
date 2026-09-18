@@ -60,18 +60,32 @@ PAUSED_DRAFT_PROMPT = (
     "多草稿指代不清则ambiguous/draft。转述、条件或名字中的继续不是恢复命令。"
 )
 
+LIFECYCLE_CANDIDATE_PROMPT = (
+    "生命周期按本句目标区分：查看旧草稿=query/status；继续筹备原来的群=control/resume，"
+    "active和paused都可resume，保留原draft，不是start或create。"
+    "只有要求另一份新草稿才control/start且draft=null；只有要求把当前方案正式建成群才control/create。"
+    "暂停筹备=control/pause；查询/修改但不创建=原操作+control/defer。"
+    "例：接着弄刚才那个群吧→resume；看看刚才暂停的建群草稿→query；"
+    "另外建个群→start；按名单正式建群→create。查询不恢复，恢复不创建，"
+    "另建不继承旧字段，多草稿指代不清则ambiguous/draft；否定、转述、条件和名称值不是控制授权。"
+)
 
-def operation_instructions(payload):
+
+def operation_instructions(payload, *, lifecycle_profile="baseline"):
     """Local generation hints use context state/length, never classify prose.
 
     No hints repair, reject, or change a proposal after model generation.
-    Ordinary active-draft calls retain their existing prompt bytes.
+    Experimental generation guidance is opt-in; baseline bytes stay unchanged.
     """
     lifecycle = ""
     if payload.get("draftCount") == 0 and not payload.get("drafts"):
         lifecycle = EMPTY_DRAFT_PROMPT
     elif any(draft.get("dialogue") == "paused" for draft in payload.get("drafts", [])):
         lifecycle = PAUSED_DRAFT_PROMPT
+    if lifecycle_profile == "gf36_candidate" and payload.get("drafts"):
+        lifecycle = LIFECYCLE_CANDIDATE_PROMPT
+    elif lifecycle_profile not in {"baseline", "gf36_candidate"}:
+        raise ValueError("unsupported_lifecycle_guidance_profile")
     return (OPERATION_PROMPT + (PENDING_RESOLUTION_PROMPT if any(
         draft.get("pendingAmendments") for draft in payload.get("drafts", [])) else "")
         + (LONG_EVIDENCE_PROMPT if len(payload.get("text", "")) > 120 else "") + lifecycle)

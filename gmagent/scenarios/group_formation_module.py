@@ -374,28 +374,47 @@ class GroupFormationScenarioModule:
         if not claim.requires_llm:
             return claim
         if claim.action == "participant_initial":
-            from ..group_formation.continuation import route_plan
+            from ..group_formation.continuation import is_recent, setting
             service = self.participant_service
             edit, mode = await service.interpret(context, None, force_mock=force_mock)
             if edit.action == "ignore":
                 return None
             if edit.action != "start":
                 return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
-                    parameters={"reason": edit.clarification_reason or "请明确是否新建一个群，以及群用途和希望邀请的成员。"})
-            # Recheck scope, active-draft limits and ambiguity after the model
-            # call. A semantic start is not permission to replace another draft.
-            plan = route_plan(service, context, confirmed_start=True)
-            if not plan or plan["kind"] != "start":
+                    parameters={"reason": edit.clarification_reason or "请明确是否新建一个群，以及群用途和希望邀请的成员。",
+                                "preparedEdit": edit, "rejectionCode": "initial_start_required"})
+            # Recheck objective capacity only, not the original prose. A model
+            # start remains a new draft, never permission to overwrite another.
+            active_count = sum(d.status not in {"created", "cancelled"} and is_recent(d)
+                for d in service.repository.list_drafts(context))
+            if active_count >= setting("GM_PARTICIPANT_MAX_ACTIVE_DRAFTS", 2, 1, 5):
                 return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
-                    parameters=plan or {"reason": "请指定建群草稿或明确新建请求；未修改已有草稿。"})
+                    parameters={"reason": "活跃建群请求已达上限，请先暂停或完成一份草稿；原名单未修改。",
+                                "preparedEdit": edit, "rejectionCode": "active_draft_limit"})
+            plan = {"kind": "start", "draft": service.repository.load(context)}
             return replace(claim, action="participant_draft", status="ready", requires_llm=False,
                 parameters={**claim.parameters, **plan, "preparedEdit": edit, "parserMode": mode})
         if claim.action == "participant_continuation":
             service = self.participant_service
             candidates = claim.parameters["drafts"]
             edit, mode = await service.interpret(context, candidates[0], force_mock=force_mock, route_candidates=candidates)
+            if mode == "mock_clarification" and claim.parameters.get("routeReason") == "single_draft_start_collision":
+                # No semantic decision was made in mock mode. Do not turn the
+                # unavailable parser into an unrelated verdict or generic task.
+                return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
+                    parameters={**claim.parameters, "reason": "模拟模式未调用建群解析，请明确查看、继续原草稿或另外新建；原草稿未修改。"})
             if edit.action == "ignore":
                 return None
+            if (claim.parameters.get("routeReason") == "single_draft_start_collision"
+                    and edit.action == "clarify" and not edit.target_draft_id):
+                # Ownership itself is unresolved (old draft vs new request).
+                # Do not bind an unaddressed refusal to the sole candidate and
+                # persist its opaque amendment there. Strong owned edits retain
+                # their existing pending-requirement handling.
+                return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
+                    parameters={**claim.parameters, "preparedEdit": edit,
+                                "rejectionCode": "unbound_start_collision",
+                                "reason": edit.clarification_reason or "尚未确定本条建群请求的归属，原草稿未修改。"})
             target = next((d for d in candidates if d.id == edit.target_draft_id), None)
             if target is None and len(candidates) == 1:
                 target = candidates[0]
@@ -580,15 +599,20 @@ class GroupFormationScenarioModule:
                 return self._participant_ambiguity(context, replace(claim, parameters={
                     "reason": edit.clarification_reason or "建群需求解析暂未完成，请补充群用途和准备邀请的人；原草稿未修改。"}))
             if claim.parameters.get("kind") == "start" and edit.action == "edit":
+                if mode != "deterministic":
+                    return self._participant_ambiguity(context, replace(claim, parameters={
+                        "reason": "解析提案缺少新建动作，未新建或修改草稿。",
+                        "preparedEdit": edit, "rejectionCode": "initial_start_required"}))
                 edit.action = "start"
             if claim.parameters.get("kind") != "start" and prior and edit.action == "start":
-                if mode == "llm_ops":
+                if mode != "deterministic":
                     from ..group_formation.continuation import is_recent, setting
                     active_count = sum(d.status not in {"created", "cancelled"} and is_recent(d)
                         for d in service.repository.list_drafts(context))
                     if active_count >= setting("GM_PARTICIPANT_MAX_ACTIVE_DRAFTS", 2, 1, 5):
                         return self._participant_ambiguity(context, replace(claim, parameters={
-                            "reason": "活跃建群请求已达上限，请先暂停或完成一份草稿；原名单未修改。"}))
+                            "reason": "活跃建群请求已达上限，请先暂停或完成一份草稿；原名单未修改。",
+                            "preparedEdit": edit, "rejectionCode": "active_draft_limit"}))
                     prior = service.repository.load(context)
                 else:
                     edit.action = "edit"
@@ -792,6 +816,21 @@ class GroupFormationScenarioModule:
     def _participant_ambiguity(self, context, claim) -> ScenarioDispatchResult:
         drafts = claim.parameters.get("drafts", [])
         message = claim.parameters.get("reason", "请指定要继续哪个建群请求。")
+        payload = {}
+        edit = claim.parameters.get("preparedEdit")
+        if edit is not None and claim.parameters.get("rejectionCode"):
+            # Compilation approval is not execution. An objective host refusal
+            # records the original proposal separately and executes nothing.
+            payload["participantDecisionRejection"] = {
+                "schemaVersion": "participant-host-rejection/1",
+                "rejectionCode": claim.parameters["rejectionCode"],
+                "proposedAction": edit.action,
+                "proposedRoute": edit.semantic_metrics.get("proposedRoute"),
+                "proposedOperations": edit.semantic_metrics.get("proposedOperations", edit.semantic_operations),
+                "proposedLegacyEdit": edit.semantic_metrics.get("proposedLegacyEdit"),
+                "approvedOperations": [], "executedOperations": [],
+                "noEffectOperations": [], "derivedEffects": [], "outcome": "rejected",
+            }
         if drafts:
             message += "\n" + "\n".join(f"• {d.display_name}（{d.id}）" for d in drafts[:5])
         return ScenarioDispatchResult(
@@ -804,7 +843,7 @@ class GroupFormationScenarioModule:
             decision=ScenarioDecisionProjection(action="respond", external_action="group_message",
                 internal_policy="clarify", state_effect="none", reason="participant session requires disambiguation",
                 source="group_formation"), matched_signal="group_formation",
-            prefilter_reason="participant_session_ambiguity", compatibility_payload={}, outcome="needs_clarification")
+            prefilter_reason="participant_session_ambiguity", compatibility_payload=payload, outcome="needs_clarification")
 
     def _member_editor_result(self, context):
         from ..group_formation.member_editor import update_members, editor_error_message

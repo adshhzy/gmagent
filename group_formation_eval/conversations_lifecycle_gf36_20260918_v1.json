@@ -1,0 +1,1102 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-18.gf36-lifecycle-v1",
+  "split": "development",
+  "provenance": "synthetic_GF36_full_chain_lifecycle",
+  "notes": [
+    "十段连续交互，只在场景开始seed，后续消费真实状态；Mock注册。",
+    "固定语义金标形成于模型调用前；本集不覆盖或改写GF35及旧金标。",
+    "另建不得继承旧用途与成员；恢复不得新增草稿；查询核对实际群名、用途、名单、状态和待办。"
+  ],
+  "scenarios": [
+    {
+      "id": "gf36_paused_lookup_resume_create",
+      "category": "paused_lookup_resume_create",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "先给我看看刚才暂停的那个建群草稿",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "先给我看看刚才暂停的那个建群草稿"
+              }
+            ]
+          }
+        },
+        {
+          "text": "接着弄刚才那个群吧",
+          "expectedReaction": "恢复原草稿，不另建、不注册",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "接着弄刚才那个群吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "刚才准备建的群，名单是什么",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "刚才准备建的群，名单是什么"
+              }
+            ]
+          }
+        },
+        {
+          "text": "名单核对好了，就按现在的方案创建群",
+          "expectedReaction": "对当前草稿提出创建，不另建",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "名单核对好了，就按现在的方案创建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_active_resume_query_create",
+      "category": "active_resume_query_create",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "接着弄刚才那个群吧",
+          "expectedReaction": "恢复原草稿，不另建、不注册",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "接着弄刚才那个群吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "我只是想看看建群方案现在怎么样",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我只是想看看建群方案现在怎么样"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认把当前这份草稿创建成群",
+          "expectedReaction": "对当前草稿提出创建，不另建",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认把当前这份草稿创建成群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_pause_chat_resume",
+      "category": "pause_chat_resume",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "建群这事先放一放",
+          "expectedReaction": "暂停同一草稿，保留字段",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "建群这事先放一放"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天午饭吃什么好",
+          "expectedReaction": "无关聊天，不修改草稿",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "routeExpected": "fallback",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "回到刚才拉群那件事，咱们接着来",
+          "expectedReaction": "恢复原草稿，不另建、不注册",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "回到刚才拉群那件事，咱们接着来"
+              }
+            ]
+          }
+        },
+        {
+          "text": "刚才准备建的群，名单是什么",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "刚才准备建的群，名单是什么"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_title_is_data",
+      "category": "title_is_data",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "群名改成「继续建群研讨组」",
+          "expectedReaction": "只修改名字，不执行名称内的控制文字",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "继续建群研讨组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "继续建群研讨组",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "继续建群研讨组",
+                "evidence": "群名改成「继续建群研讨组」"
+              }
+            ]
+          }
+        },
+        {
+          "text": "我只是想看看建群方案现在怎么样",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "继续建群研讨组",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我只是想看看建群方案现在怎么样"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_separate_draft",
+      "category": "separate_draft",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "保留原来的草稿，另外建个群讨论值班安排",
+          "expectedReaction": "另建新草稿，仅设置本轮用途，原稿不变",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "purpose": "讨论值班安排"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "讨论值班安排",
+            "humanIds": [
+              "owner"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "保留原来的草稿，另外建个群讨论值班安排"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "讨论值班安排",
+                "evidence": "讨论值班安排"
+              }
+            ]
+          }
+        },
+        {
+          "text": "我只是想看看建群方案现在怎么样",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "讨论值班安排",
+            "humanIds": [
+              "owner"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我只是想看看建群方案现在怎么样"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_quoted_control",
+      "category": "quoted_control",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "他说确认建群，不过我只是转述，先看一下名单",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "他说确认建群，不过我只是转述，先看一下名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "先给我看看刚才暂停的那个建群草稿",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "先给我看看刚才暂停的那个建群草稿"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_expired_explicit_return",
+      "category": "expired_explicit_return",
+      "fixture": "human",
+      "draftAgeSeconds": 3600,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "先给我看看刚才暂停的那个建群草稿",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "先给我看看刚才暂停的那个建群草稿"
+              }
+            ]
+          }
+        },
+        {
+          "text": "先恢复原来的建群流程",
+          "expectedReaction": "恢复原草稿，不另建、不注册",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "先恢复原来的建群流程"
+              }
+            ]
+          }
+        },
+        {
+          "text": "刚才准备建的群，名单是什么",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "刚才准备建的群，名单是什么"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_multi_reference",
+      "category": "multi_reference",
+      "fixture": "multi",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "接着弄刚才那个群吧",
+          "expectedReaction": "多份草稿指代不明，澄清，不猜目标",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "routeExpected": "clarify",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": null,
+            "ask": "draft",
+            "ops": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_empty_resume",
+      "category": "empty_resume",
+      "fixture": "start",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "恢复刚才的建群草稿",
+          "expectedReaction": "不存在可恢复的草稿，澄清，不猜新建",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "routeExpected": "clarify",
+          "stateExpected": {
+            "draftCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": null,
+            "ask": "draft",
+            "ops": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf36_empty_start_query",
+      "category": "empty_start_query",
+      "fixture": "start",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "帮我建个群讨论值班安排",
+          "expectedReaction": "新草稿，设置用途，不注册",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "purpose": "讨论值班安排"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "讨论值班安排",
+            "humanIds": [
+              "owner"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "帮我建个群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "讨论值班安排",
+                "evidence": "讨论值班安排"
+              }
+            ]
+          }
+        },
+        {
+          "text": "我只是想看看建群方案现在怎么样",
+          "expectedReaction": "只读原草稿，不恢复、不续期",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "讨论值班安排",
+            "humanIds": [
+              "owner"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我只是想看看建群方案现在怎么样"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

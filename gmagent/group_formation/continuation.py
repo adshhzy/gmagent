@@ -218,7 +218,12 @@ def route_plan(service, context, *, confirmed_start=False):
             return {"kind": "ambiguity", "drafts": active, "reason": "活跃建群请求已达上限，请指定一个草稿继续或先暂停它。"}
         return {"kind": "start", "draft": service.repository.load(context)}
     if fresh and active:
-        # New purpose vs new request must not overwrite an existing draft.
+        # A lexical start match is not a semantic decision. With exactly one
+        # unfinished scoped draft, reuse the existing single-pass router/parser.
+        # Do not expand multi-draft guessing or ordinary-chat inspection.
+        if len(unfinished) == 1 and not _BARE_CREATE.fullmatch(text):
+            return {"kind": "weak", "drafts": active,
+                    "routeReason": "single_draft_start_collision"}
         return {"kind": "ambiguity", "drafts": active, "reason": "这是修改已有建群请求，还是另外建一个群？请带上原群名说明修改，或说“另外建一个…群”。"}
     quantity_targets = _explicit_quantity_targets(text)
     short_quantity = bool(_SHORT_QUANTITY.fullmatch(text))

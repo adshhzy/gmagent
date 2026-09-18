@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-18 **GF-36 生命周期入口与独立生成实验**：[设计与接入增量](group-formation-lifecycle-gf36.md)。单一草稿的词法新建冲突复用一次小模型理解；保留多草稿、卡片归属/版本和容量检查，旧适配器也不得补 start 或改 start→edit。生成候选 `GM_PARTICIPANT_LIFECYCLE_GUIDANCE=gf36_candidate` 默认关闭。无 HTTP/SQL 迁移；未执行响应可附带 `participantDecisionRejection` 审计。40 例固定输入及 10 段连续集、分离对照、逐轮退化与历史欠账见[验证报告](../reports/20260918_gf36_validation.md)。不代表已部署或商用验收。
+
 2026-09-18 **GF-35 首次建群与暂停续接提示**：[接入增量](group-formation-lifecycle-guidance-gf35.md)。仅无草稿或存在暂停草稿时增加生成前说明，区分 start/resume/query；不新增模型调用、不改变普通活跃草稿提示、基础 schema 或 HTTP/SQL，不后处理改写模型决策。仍有模型前入口问题；真实对照、逐轮退化和历史欠账见[本轮验证](../reports/20260918_gf35_validation.md)。开发候选同步不代表已部署或验收通过。
 
 2026-09-18 **GF-34 零 Agent 完成与长字段证据**：[接入增量](group-formation-zero-and-long-fields-gf34.md)。修复零目标已按既有 forbidden/None 表示执行却被误拒；效果未落实时整批回滚并返回可审计澄清，不再直接抛该类异常。仅超过 120 字原句追加短证据生成提示，基础 prompt/schema 与 1024/3秒/零重试不变。无 HTTP/SQL 迁移，不改通用意图，不后处理修改模型提案。专项改善与旧集 16 轮退化见[本轮验证](../reports/20260918_gf34_validation.md)，仍不得视为商用通过或已部署。

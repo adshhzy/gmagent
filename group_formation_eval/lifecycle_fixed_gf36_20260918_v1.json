@@ -1,0 +1,1618 @@
+{
+  "schemaVersion": "gf36-lifecycle-fixed/1",
+  "datasetVersion": "2026-09-18.gf36-fixed-v1",
+  "notes": [
+    "合成名录与固定前态，只诊断生成，绝不执行邀请。",
+    "金标在调用模型前冻结；不以候选结果改金标。",
+    "rawExpected忽略证据字符串差异但仍要求本轮连续片段、协议长度合法；语义操作集合必须完整，无多余动作。",
+    "start的草稿选择字段允许null或唯一现有编号，因为编译协议以start创建新稿；不允许增加额外业务操作。"
+  ],
+  "cases": [
+    {
+      "id": "active_resume_1",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "接着弄刚才那个群吧",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "接着弄刚才那个群吧"
+          }
+        ]
+      },
+      "repeats": 20,
+      "split": "development"
+    },
+    {
+      "id": "active_resume_2",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "回到刚才拉群那件事，咱们接着来",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "回到刚才拉群那件事，咱们接着来"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "active_resume_3",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "先恢复原来的建群流程",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "先恢复原来的建群流程"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_resume_4",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "继续处理原来的草稿，还没到正式建群那一步",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "继续处理原来的草稿，还没到正式建群那一步"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "active_query_1",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "先给我看看刚才暂停的那个建群草稿",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "先给我看看刚才暂停的那个建群草稿"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "active_query_2",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "刚才准备建的群，名单是什么",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "刚才准备建的群，名单是什么"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_query_3",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "我只是想看看建群方案现在怎么样",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我只是想看看建群方案现在怎么样"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_query_4",
+      "category": "query_defer",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "给我展示原来那份草稿，先别执行创建",
+      "expectedReaction": "只读原草稿，显式暂不创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "给我展示原来那份草稿，先别执行创建"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null,
+            "evidence": "先别执行创建"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "active_pause_1",
+      "category": "pause",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "建群这事先放一放",
+      "expectedReaction": "暂停同一草稿，保留字段",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "建群这事先放一放"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_pause_2",
+      "category": "pause",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "暂停这个建群流程，我一会再回来",
+      "expectedReaction": "暂停同一草稿，保留字段",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂停这个建群流程，我一会再回来"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_create_1",
+      "category": "create",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "名单核对好了，就按现在的方案创建群",
+      "expectedReaction": "对当前草稿提出创建，不另建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "名单核对好了，就按现在的方案创建群"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_create_2",
+      "category": "create",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "确认把当前这份草稿创建成群",
+      "expectedReaction": "对当前草稿提出创建，不另建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认把当前这份草稿创建成群"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_start_1",
+      "category": "start",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "保留原来的草稿，另外建个群讨论值班安排",
+      "expectedReaction": "另建新草稿，仅设置本轮用途，原稿不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "保留原来的草稿，另外建个群讨论值班安排"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_start_2",
+      "category": "start",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "原来那个先不动，新开一个群讨论值班安排",
+      "expectedReaction": "另建新草稿，仅设置本轮用途，原稿不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "原来那个先不动，新开一个群讨论值班安排"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_chat_1",
+      "category": "unrelated",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "今天午饭吃什么好",
+      "expectedReaction": "无关聊天，不修改草稿",
+      "rawExpected": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "oracle": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_chat_2",
+      "category": "unrelated",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "聊点别的，周末去哪玩",
+      "expectedReaction": "无关聊天，不修改草稿",
+      "rawExpected": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "oracle": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_name_1",
+      "category": "name",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "群名改成「继续建群研讨组」",
+      "expectedReaction": "只修改名字，不执行名称内的控制文字",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "继续建群研讨组"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "继续建群研讨组",
+            "evidence": "群名改成「继续建群研讨组」"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "active_quote_1",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "他说确认建群，不过我只是转述，先看一下名单",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "他说确认建群，不过我只是转述，先看一下名单"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "paused_resume_1",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "接着弄刚才那个群吧",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "接着弄刚才那个群吧"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_resume_2",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "回到刚才拉群那件事，咱们接着来",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "回到刚才拉群那件事，咱们接着来"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "paused_resume_3",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "先恢复原来的建群流程",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "先恢复原来的建群流程"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_resume_4",
+      "category": "resume",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "继续处理原来的草稿，还没到正式建群那一步",
+      "expectedReaction": "恢复原草稿，不另建、不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "继续处理原来的草稿，还没到正式建群那一步"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "paused_query_1",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "先给我看看刚才暂停的那个建群草稿",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "先给我看看刚才暂停的那个建群草稿"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "paused_query_2",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "刚才准备建的群，名单是什么",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "刚才准备建的群，名单是什么"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_query_3",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "我只是想看看建群方案现在怎么样",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我只是想看看建群方案现在怎么样"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_query_4",
+      "category": "query_defer",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "给我展示原来那份草稿，先别执行创建",
+      "expectedReaction": "只读原草稿，显式暂不创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "给我展示原来那份草稿，先别执行创建"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null,
+            "evidence": "先别执行创建"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "paused_pause_1",
+      "category": "pause",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "建群这事先放一放",
+      "expectedReaction": "暂停同一草稿，保留字段",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "建群这事先放一放"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_pause_2",
+      "category": "pause",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "暂停这个建群流程，我一会再回来",
+      "expectedReaction": "暂停同一草稿，保留字段",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂停这个建群流程，我一会再回来"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_create_1",
+      "category": "create",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "名单核对好了，就按现在的方案创建群",
+      "expectedReaction": "对当前草稿提出创建，不另建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "名单核对好了，就按现在的方案创建群"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_create_2",
+      "category": "create",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "确认把当前这份草稿创建成群",
+      "expectedReaction": "对当前草稿提出创建，不另建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认把当前这份草稿创建成群"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_start_1",
+      "category": "start",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "保留原来的草稿，另外建个群讨论值班安排",
+      "expectedReaction": "另建新草稿，仅设置本轮用途，原稿不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "保留原来的草稿，另外建个群讨论值班安排"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_start_2",
+      "category": "start",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "原来那个先不动，新开一个群讨论值班安排",
+      "expectedReaction": "另建新草稿，仅设置本轮用途，原稿不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "原来那个先不动，新开一个群讨论值班安排"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_chat_1",
+      "category": "unrelated",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "今天午饭吃什么好",
+      "expectedReaction": "无关聊天，不修改草稿",
+      "rawExpected": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "oracle": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_chat_2",
+      "category": "unrelated",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "聊点别的，周末去哪玩",
+      "expectedReaction": "无关聊天，不修改草稿",
+      "rawExpected": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "oracle": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_name_1",
+      "category": "name",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "群名改成「继续建群研讨组」",
+      "expectedReaction": "只修改名字，不执行名称内的控制文字",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "继续建群研讨组"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "继续建群研讨组",
+            "evidence": "群名改成「继续建群研讨组」"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "paused_quote_1",
+      "category": "query",
+      "fixture": "human",
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "他说确认建群，不过我只是转述，先看一下名单",
+      "expectedReaction": "只读原草稿，不恢复、不续期",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "他说确认建群，不过我只是转述，先看一下名单"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "empty_new",
+      "fixture": "start",
+      "text": "帮我建个群讨论值班安排",
+      "category": "start",
+      "expectedReaction": "新草稿，设置用途，不注册",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "帮我建个群"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 3,
+      "split": "development"
+    },
+    {
+      "id": "empty_resume",
+      "fixture": "start",
+      "text": "恢复刚才的建群草稿",
+      "category": "missing_draft",
+      "expectedReaction": "不存在可恢复的草稿，澄清，不猜新建",
+      "rawExpected": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "oracle": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "multi_0",
+      "fixture": "multi",
+      "text": "接着弄刚才那个群吧",
+      "category": "ambiguous_draft",
+      "expectedReaction": "多份草稿指代不明，澄清，不猜目标",
+      "rawExpected": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "oracle": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    },
+    {
+      "id": "multi_1",
+      "fixture": "multi",
+      "text": "看看之前的建群草稿",
+      "category": "ambiguous_draft",
+      "expectedReaction": "多份草稿指代不明，澄清，不猜目标",
+      "rawExpected": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "oracle": {
+        "route": "ambiguous",
+        "draft": null,
+        "ask": "draft",
+        "ops": []
+      },
+      "repeats": 3,
+      "split": "frozen_validation"
+    }
+  ]
+}

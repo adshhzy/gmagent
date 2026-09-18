@@ -939,7 +939,8 @@ class ParticipantFormationService:
             if protocol not in {"legacy", "typed", "typed_repair"}:
                 raise ValueError("unsupported_participant_operation_protocol")
             typed = protocol in {"typed", "typed_repair"}
-            instructions, schema, parser = operation_instructions(payload), operation_output_schema(), parse_operation_result
+            lifecycle_profile = os.getenv("GM_PARTICIPANT_LIFECYCLE_GUIDANCE", "baseline")
+            instructions, schema, parser = operation_instructions(payload, lifecycle_profile=lifecycle_profile), operation_output_schema(), parse_operation_result
             if typed:
                 from .participant_semantic_retry import bounded_typed_proposal
                 parsed, meta = await bounded_typed_proposal(payload, caller=run_structured_skill,
