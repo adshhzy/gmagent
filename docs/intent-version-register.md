@@ -20,6 +20,14 @@ S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史
 
 ## 快照与回退
 
+### 2026-09-18 I14r8 全量交付审查
+
+当前隔离开发分支 `codex/v696-lifecycle-i14r8-20260918`，不是上文9月16日旧分支。
+源码冻结 `0a92ae68`，标签 `candidate/lifecycle-i14r8-20260918`；父版 I14r7 `d40be152`，安全标签 `safety/pre-lifecycle-i14r8-20260918`。
+128首轮尝试留档，119黄金全量中108完整、102模型有效；同24例局部改善但执行一致性/真实长聊有阻塞，**不晋级**。
+推荐V6.9.6 `fb1451c1`仅作保守集成测试，不能据此承诺新的一句话及完整生命周期能力。
+[技术说明](v696-lifecycle-i14r8.md)、[全量报告和版本建议](../reports/I14R8_DELIVERY_RECOMMENDATION_20260918.md)、[今后全面评测约定](intent-integration-release-evaluation-policy.md)。本地保存不表示已推送。
+
 - I1.2父快照：`safety/pre-independent-entry-i12-20260916`→`19e2cdcc`；候选`candidate/independent-entry-i12-20260916`→`812172ec`。该行为候选不晋级，`not-promoted/independent-entry-i12-20260916`保留同一源码；生命周期回退开关为`GM_AGENT_LIFECYCLE_CONTRACT_VERSION=legacy`，不会撤销共用工程安全代码。
 - 本轮改动前运行时代码：`ef489d9c`。
 - 包含此前未跟踪实验、报告、脚本和测试的完整本地安全提交：`be650f6a`。

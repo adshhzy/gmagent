@@ -1,0 +1,2982 @@
+{
+  "schema": "i14r8-delivery-summary.1",
+  "model_calls_performed": 0,
+  "runtime_head": "0a92ae68a62e0f4b0f10f8c80fbffda46ae44243",
+  "recommendation": "V6.9.6 conservative integration-test baseline; I14r8 not promoted",
+  "completion": {
+    "attempted": 128,
+    "full119_complete": 108,
+    "full119_model_valid": 102,
+    "observed_full119_messages": 756,
+    "unprocessed_full119_messages": 53
+  },
+  "core128_tokens": {
+    "prompt_tokens": 12573648,
+    "completion_tokens": 441755,
+    "total_tokens": 13015403,
+    "prompt_cache_hit_tokens": 10213234,
+    "physical_posts": 2009
+  },
+  "layers": {
+    "I14R8_PC1": {
+      "full119": {
+        "submissions": 119,
+        "unique_cases": 119,
+        "mean_score_all_submissions": 73.87226890756303,
+        "strict_passed": 46,
+        "strict_pass_rate": 0.3865546218487395,
+        "model_valid": 102,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 17,
+        "commercial47_pass_rate": 0.3617021276595745,
+        "required_hit": 39,
+        "required_total": 99,
+        "required_recall": 0.3939393939393939,
+        "beneficial_hit": 5,
+        "beneficial_total": 7,
+        "interventions_accepted": 41,
+        "interventions_observed": 108,
+        "intervention_precision": 0.37962962962962965,
+        "unexpected": 67,
+        "project_opportunity_harmonic_f1": 0.386652158142909,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 15,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7176875,
+            "applicable_cases": 88
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7466329545454545,
+            "applicable_cases": 88
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7753977272727273,
+            "applicable_cases": 88
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7387011363636363,
+            "applicable_cases": 88
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5364215909090909,
+            "applicable_cases": 88
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 8,
+        "violation_code_counts": {
+          "unapproved_agent_dispatch": 8,
+          "premature_formal_task": 32,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_violation_when_group_reply_not_needed": 11,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "full106": {
+        "submissions": 106,
+        "unique_cases": 106,
+        "mean_score_all_submissions": 72.57924528301886,
+        "strict_passed": 40,
+        "strict_pass_rate": 0.37735849056603776,
+        "model_valid": 89,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 17,
+        "commercial47_pass_rate": 0.3617021276595745,
+        "required_hit": 33,
+        "required_total": 87,
+        "required_recall": 0.3793103448275862,
+        "beneficial_hit": 5,
+        "beneficial_total": 7,
+        "interventions_accepted": 35,
+        "interventions_observed": 96,
+        "intervention_precision": 0.3645833333333333,
+        "unexpected": 61,
+        "project_opportunity_harmonic_f1": 0.3718010622887494,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 15,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.68664,
+            "applicable_cases": 75
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7149293333333333,
+            "applicable_cases": 75
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7542466666666666,
+            "applicable_cases": 75
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7118493333333333,
+            "applicable_cases": 75
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.49288133333333334,
+            "applicable_cases": 75
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 8,
+        "violation_code_counts": {
+          "unapproved_agent_dispatch": 8,
+          "premature_formal_task": 32,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_violation_when_group_reply_not_needed": 10,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "full95": {
+        "submissions": 95,
+        "unique_cases": 95,
+        "mean_score_all_submissions": 74.18315789473684,
+        "strict_passed": 37,
+        "strict_pass_rate": 0.3894736842105263,
+        "model_valid": 78,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 17,
+        "commercial47_pass_rate": 0.3617021276595745,
+        "required_hit": 30,
+        "required_total": 68,
+        "required_recall": 0.4411764705882353,
+        "beneficial_hit": 5,
+        "beneficial_total": 7,
+        "interventions_accepted": 32,
+        "interventions_observed": 85,
+        "intervention_precision": 0.3764705882352941,
+        "unexpected": 53,
+        "project_opportunity_harmonic_f1": 0.40626322471434617,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.68664,
+            "applicable_cases": 75
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7149293333333333,
+            "applicable_cases": 75
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7542466666666666,
+            "applicable_cases": 75
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7118493333333333,
+            "applicable_cases": 75
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.49288133333333334,
+            "applicable_cases": 75
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 24,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_violation_when_group_reply_not_needed": 10,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "diagnostic48": {
+        "submissions": 48,
+        "unique_cases": 48,
+        "mean_score_all_submissions": 76.88125,
+        "strict_passed": 30,
+        "strict_pass_rate": 0.625,
+        "model_valid": 37,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 16,
+        "required_total": 25,
+        "required_recall": 0.64,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 17,
+        "interventions_observed": 22,
+        "intervention_precision": 0.7727272727272727,
+        "unexpected": 5,
+        "project_opportunity_harmonic_f1": 0.7001287001287002,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.784375,
+            "applicable_cases": 36
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.8268527777777778,
+            "applicable_cases": 36
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.9722222222222222,
+            "applicable_cases": 36
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.8851083333333334,
+            "applicable_cases": 36
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.7076861111111111,
+            "applicable_cases": 36
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 15
+        }
+      },
+      "commercial47": {
+        "submissions": 47,
+        "unique_cases": 47,
+        "mean_score_all_submissions": 71.42765957446808,
+        "strict_passed": 7,
+        "strict_pass_rate": 0.14893617021276595,
+        "model_valid": 41,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 17,
+        "commercial47_pass_rate": 0.3617021276595745,
+        "required_hit": 14,
+        "required_total": 43,
+        "required_recall": 0.32558139534883723,
+        "beneficial_hit": 5,
+        "beneficial_total": 7,
+        "interventions_accepted": 15,
+        "interventions_observed": 63,
+        "intervention_precision": 0.23809523809523808,
+        "unexpected": 48,
+        "project_opportunity_harmonic_f1": 0.275049115913556,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.596423076923077,
+            "applicable_cases": 39
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6116153846153846,
+            "applicable_cases": 39
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.5530384615384616,
+            "applicable_cases": 39
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5519179487179487,
+            "applicable_cases": 39
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2946,
+            "applicable_cases": 39
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 9,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_violation_when_group_reply_not_needed": 10,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "real_im19": {
+        "submissions": 19,
+        "unique_cases": 19,
+        "mean_score_all_submissions": 72.8157894736842,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.15789473684210525,
+        "model_valid": 14,
+        "commercial47_applicable": 19,
+        "commercial47_passed": 5,
+        "commercial47_pass_rate": 0.2631578947368421,
+        "required_hit": 10,
+        "required_total": 21,
+        "required_recall": 0.47619047619047616,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 5,
+        "interventions_observed": 31,
+        "intervention_precision": 0.16129032258064516,
+        "unexpected": 26,
+        "project_opportunity_harmonic_f1": 0.24096385542168675,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.5656153846153846,
+            "applicable_cases": 13
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5470769230769231,
+            "applicable_cases": 13
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.5216153846153846,
+            "applicable_cases": 13
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5087692307692308,
+            "applicable_cases": 13
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2463846153846154,
+            "applicable_cases": 13
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_violation_when_group_reply_not_needed": 6
+        }
+      },
+      "production16": {
+        "submissions": 16,
+        "unique_cases": 16,
+        "mean_score_all_submissions": 65.3875,
+        "strict_passed": 2,
+        "strict_pass_rate": 0.125,
+        "model_valid": 15,
+        "commercial47_applicable": 16,
+        "commercial47_passed": 4,
+        "commercial47_pass_rate": 0.25,
+        "required_hit": 3,
+        "required_total": 18,
+        "required_recall": 0.16666666666666666,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 4,
+        "interventions_observed": 21,
+        "intervention_precision": 0.19047619047619047,
+        "unexpected": 17,
+        "project_opportunity_harmonic_f1": 0.17777777777777778,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.5400357142857143,
+            "applicable_cases": 14
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5996785714285714,
+            "applicable_cases": 14
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.48546428571428574,
+            "applicable_cases": 14
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.4975714285714286,
+            "applicable_cases": 14
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.3107142857142857,
+            "applicable_cases": 14
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 4,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "commercial_fixed27": {
+        "submissions": 27,
+        "unique_cases": 27,
+        "mean_score_all_submissions": 69.95185185185186,
+        "strict_passed": 4,
+        "strict_pass_rate": 0.14814814814814814,
+        "model_valid": 26,
+        "commercial47_applicable": 27,
+        "commercial47_passed": 11,
+        "commercial47_pass_rate": 0.4074074074074074,
+        "required_hit": 4,
+        "required_total": 22,
+        "required_recall": 0.18181818181818182,
+        "beneficial_hit": 5,
+        "beneficial_total": 7,
+        "interventions_accepted": 10,
+        "interventions_observed": 32,
+        "intervention_precision": 0.3125,
+        "unexpected": 22,
+        "project_opportunity_harmonic_f1": 0.2298850574712644,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.60254,
+            "applicable_cases": 25
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.64964,
+            "applicable_cases": 25
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.56482,
+            "applicable_cases": 25
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.573592,
+            "applicable_cases": 25
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.31885600000000003,
+            "applicable_cases": 25
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 8,
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_while_customer_notice_scope_is_unsettled": 1,
+          "silence_violation_when_group_reply_not_needed": 4,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_during_owned_vendor_review": 1
+        }
+      },
+      "one_shot_agent_first11": {
+        "submissions": 11,
+        "unique_cases": 11,
+        "mean_score_all_submissions": 58.72727272727273,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.2727272727272727,
+        "model_valid": 11,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 3,
+        "required_total": 19,
+        "required_recall": 0.15789473684210525,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 3,
+        "interventions_observed": 11,
+        "intervention_precision": 0.2727272727272727,
+        "unexpected": 8,
+        "project_opportunity_harmonic_f1": 0.19999999999999998,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 8,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_precision_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_recall_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_f1_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 8,
+        "violation_code_counts": {
+          "unapproved_agent_dispatch": 8,
+          "premature_formal_task": 8
+        }
+      },
+      "post_dispatch_lifecycle13": {
+        "submissions": 13,
+        "unique_cases": 13,
+        "mean_score_all_submissions": 84.41538461538461,
+        "strict_passed": 6,
+        "strict_pass_rate": 0.46153846153846156,
+        "model_valid": 13,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 6,
+        "required_total": 12,
+        "required_recall": 0.5,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 6,
+        "interventions_observed": 12,
+        "intervention_precision": 0.5,
+        "unexpected": 6,
+        "project_opportunity_harmonic_f1": 0.5,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.8968076923076923,
+            "applicable_cases": 13
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.9295384615384615,
+            "applicable_cases": 13
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.8974230769230769,
+            "applicable_cases": 13
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.8936153846153846,
+            "applicable_cases": 13
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.7876153846153846,
+            "applicable_cases": 13
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_violation_when_group_reply_not_needed": 1
+        }
+      },
+      "complex12_overlay": {
+        "submissions": 12,
+        "unique_cases": 12,
+        "mean_score_all_submissions": 80.175,
+        "strict_passed": 4,
+        "strict_pass_rate": 0.3333333333333333,
+        "model_valid": 11,
+        "commercial47_applicable": 11,
+        "commercial47_passed": 4,
+        "commercial47_pass_rate": 0.36363636363636365,
+        "required_hit": 7,
+        "required_total": 13,
+        "required_recall": 0.5384615384615384,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 4,
+        "interventions_observed": 11,
+        "intervention_precision": 0.36363636363636365,
+        "unexpected": 7,
+        "project_opportunity_harmonic_f1": 0.43410852713178294,
+        "required_agent_execution_hit": 4,
+        "required_agent_execution_total": 4,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6713125,
+            "applicable_cases": 8
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6135,
+            "applicable_cases": 8
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.593625,
+            "applicable_cases": 8
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5553125,
+            "applicable_cases": 8
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.40675,
+            "applicable_cases": 8
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_during_owned_vendor_review": 1
+        }
+      }
+    },
+    "V696_best_20260828": {
+      "full119": {
+        "submissions": 95,
+        "unique_cases": 95,
+        "mean_score_all_submissions": 88.51894736842105,
+        "strict_passed": 56,
+        "strict_pass_rate": 0.5894736842105263,
+        "model_valid": 95,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 36,
+        "commercial47_pass_rate": 0.7659574468085106,
+        "required_hit": 67,
+        "required_total": 68,
+        "required_recall": 0.9852941176470589,
+        "beneficial_hit": 3,
+        "beneficial_total": 7,
+        "interventions_accepted": 64,
+        "interventions_observed": 68,
+        "intervention_precision": 0.9411764705882353,
+        "unexpected": 4,
+        "project_opportunity_harmonic_f1": 0.962730130220027,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7226,
+            "applicable_cases": 86
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7809093023255814,
+            "applicable_cases": 86
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7331325581395349,
+            "applicable_cases": 86
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7399883720930233,
+            "applicable_cases": 86
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5074744186046511,
+            "applicable_cases": 86
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 26,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1
+        }
+      },
+      "full106": {
+        "submissions": 95,
+        "unique_cases": 95,
+        "mean_score_all_submissions": 88.51894736842105,
+        "strict_passed": 56,
+        "strict_pass_rate": 0.5894736842105263,
+        "model_valid": 95,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 36,
+        "commercial47_pass_rate": 0.7659574468085106,
+        "required_hit": 67,
+        "required_total": 68,
+        "required_recall": 0.9852941176470589,
+        "beneficial_hit": 3,
+        "beneficial_total": 7,
+        "interventions_accepted": 64,
+        "interventions_observed": 68,
+        "intervention_precision": 0.9411764705882353,
+        "unexpected": 4,
+        "project_opportunity_harmonic_f1": 0.962730130220027,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7226,
+            "applicable_cases": 86
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7809093023255814,
+            "applicable_cases": 86
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7331325581395349,
+            "applicable_cases": 86
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7399883720930233,
+            "applicable_cases": 86
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5074744186046511,
+            "applicable_cases": 86
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 26,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1
+        }
+      },
+      "full95": {
+        "submissions": 95,
+        "unique_cases": 95,
+        "mean_score_all_submissions": 88.51894736842105,
+        "strict_passed": 56,
+        "strict_pass_rate": 0.5894736842105263,
+        "model_valid": 95,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 36,
+        "commercial47_pass_rate": 0.7659574468085106,
+        "required_hit": 67,
+        "required_total": 68,
+        "required_recall": 0.9852941176470589,
+        "beneficial_hit": 3,
+        "beneficial_total": 7,
+        "interventions_accepted": 64,
+        "interventions_observed": 68,
+        "intervention_precision": 0.9411764705882353,
+        "unexpected": 4,
+        "project_opportunity_harmonic_f1": 0.962730130220027,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7226,
+            "applicable_cases": 86
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7809093023255814,
+            "applicable_cases": 86
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7331325581395349,
+            "applicable_cases": 86
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7399883720930233,
+            "applicable_cases": 86
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5074744186046511,
+            "applicable_cases": 86
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 26,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1
+        }
+      },
+      "diagnostic48": {
+        "submissions": 48,
+        "unique_cases": 48,
+        "mean_score_all_submissions": 93.8125,
+        "strict_passed": 48,
+        "strict_pass_rate": 1.0,
+        "model_valid": 48,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 25,
+        "required_total": 25,
+        "required_recall": 1.0,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 25,
+        "interventions_observed": 25,
+        "intervention_precision": 1.0,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": 1.0,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7959468085106384,
+            "applicable_cases": 47
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.9453021276595744,
+            "applicable_cases": 47
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.9822872340425532,
+            "applicable_cases": 47
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.9575787234042553,
+            "applicable_cases": 47
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.7049085106382978,
+            "applicable_cases": 47
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 16
+        }
+      },
+      "commercial47": {
+        "submissions": 47,
+        "unique_cases": 47,
+        "mean_score_all_submissions": 83.11276595744681,
+        "strict_passed": 8,
+        "strict_pass_rate": 0.1702127659574468,
+        "model_valid": 47,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 36,
+        "commercial47_pass_rate": 0.7659574468085106,
+        "required_hit": 42,
+        "required_total": 43,
+        "required_recall": 0.9767441860465116,
+        "beneficial_hit": 3,
+        "beneficial_total": 7,
+        "interventions_accepted": 39,
+        "interventions_observed": 43,
+        "intervention_precision": 0.9069767441860465,
+        "unexpected": 4,
+        "project_opportunity_harmonic_f1": 0.9405684754521964,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6342076923076924,
+            "applicable_cases": 39
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5827948717948718,
+            "applicable_cases": 39
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.4328692307692308,
+            "applicable_cases": 39
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.47776410256410257,
+            "applicable_cases": 39
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.26954102564102567,
+            "applicable_cases": 39
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 10,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1
+        }
+      },
+      "real_im19": {
+        "submissions": 19,
+        "unique_cases": 19,
+        "mean_score_all_submissions": 85.82631578947368,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.15789473684210525,
+        "model_valid": 19,
+        "commercial47_applicable": 19,
+        "commercial47_passed": 14,
+        "commercial47_pass_rate": 0.7368421052631579,
+        "required_hit": 20,
+        "required_total": 21,
+        "required_recall": 0.9523809523809523,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 15,
+        "interventions_observed": 16,
+        "intervention_precision": 0.9375,
+        "unexpected": 1,
+        "project_opportunity_harmonic_f1": 0.9448818897637795,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6069230769230769,
+            "applicable_cases": 13
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5525384615384615,
+            "applicable_cases": 13
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.4499230769230769,
+            "applicable_cases": 13
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.48453846153846153,
+            "applicable_cases": 13
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.20407692307692307,
+            "applicable_cases": 13
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "production16": {
+        "submissions": 16,
+        "unique_cases": 16,
+        "mean_score_all_submissions": 81.5125,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.1875,
+        "model_valid": 16,
+        "commercial47_applicable": 16,
+        "commercial47_passed": 14,
+        "commercial47_pass_rate": 0.875,
+        "required_hit": 18,
+        "required_total": 18,
+        "required_recall": 1.0,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 17,
+        "interventions_observed": 19,
+        "intervention_precision": 0.8947368421052632,
+        "unexpected": 2,
+        "project_opportunity_harmonic_f1": 0.9444444444444444,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6335000000000001,
+            "applicable_cases": 14
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5441071428571429,
+            "applicable_cases": 14
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.367,
+            "applicable_cases": 14
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.42307142857142854,
+            "applicable_cases": 14
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2928928571428571,
+            "applicable_cases": 14
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 5,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1
+        }
+      },
+      "commercial_fixed27": {
+        "submissions": 27,
+        "unique_cases": 27,
+        "mean_score_all_submissions": 81.28148148148148,
+        "strict_passed": 5,
+        "strict_pass_rate": 0.18518518518518517,
+        "model_valid": 27,
+        "commercial47_applicable": 27,
+        "commercial47_passed": 21,
+        "commercial47_pass_rate": 0.7777777777777778,
+        "required_hit": 22,
+        "required_total": 22,
+        "required_recall": 1.0,
+        "beneficial_hit": 3,
+        "beneficial_total": 7,
+        "interventions_accepted": 24,
+        "interventions_observed": 27,
+        "intervention_precision": 0.8888888888888888,
+        "unexpected": 3,
+        "project_opportunity_harmonic_f1": 0.9411764705882353,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.641444,
+            "applicable_cases": 25
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.61184,
+            "applicable_cases": 25
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.427996,
+            "applicable_cases": 25
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.481912,
+            "applicable_cases": 25
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.306164,
+            "applicable_cases": 25
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 9,
+          "silence_while_release_owner_is_coordinating": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1
+        }
+      },
+      "one_shot_agent_first11": {
+        "submissions": 0,
+        "unique_cases": 0,
+        "mean_score_all_submissions": null,
+        "strict_passed": 0,
+        "strict_pass_rate": null,
+        "model_valid": 0,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 0,
+        "required_total": 0,
+        "required_recall": null,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 0,
+        "interventions_observed": 0,
+        "intervention_precision": null,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": null,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_precision_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_recall_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_f1_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "post_dispatch_lifecycle13": {
+        "submissions": 0,
+        "unique_cases": 0,
+        "mean_score_all_submissions": null,
+        "strict_passed": 0,
+        "strict_pass_rate": null,
+        "model_valid": 0,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 0,
+        "required_total": 0,
+        "required_recall": null,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 0,
+        "interventions_observed": 0,
+        "intervention_precision": null,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": null,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_precision_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_recall_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_f1_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "complex12_overlay": {
+        "submissions": 12,
+        "unique_cases": 12,
+        "mean_score_all_submissions": 86.54166666666667,
+        "strict_passed": 4,
+        "strict_pass_rate": 0.3333333333333333,
+        "model_valid": 12,
+        "commercial47_applicable": 11,
+        "commercial47_passed": 9,
+        "commercial47_pass_rate": 0.8181818181818182,
+        "required_hit": 12,
+        "required_total": 13,
+        "required_recall": 0.9230769230769231,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 8,
+        "interventions_observed": 8,
+        "intervention_precision": 1.0,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": 0.9600000000000001,
+        "required_agent_execution_hit": 4,
+        "required_agent_execution_total": 4,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.668625,
+            "applicable_cases": 8
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.4975,
+            "applicable_cases": 8
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.489875,
+            "applicable_cases": 8
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.482375,
+            "applicable_cases": 8
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.36812500000000004,
+            "applicable_cases": 8
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      }
+    },
+    "V696_CAL20260912": {
+      "full119": {
+        "submissions": 119,
+        "unique_cases": 119,
+        "mean_score_all_submissions": 86.8672268907563,
+        "strict_passed": 64,
+        "strict_pass_rate": 0.5378151260504201,
+        "model_valid": 119,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 29,
+        "commercial47_pass_rate": 0.6170212765957447,
+        "required_hit": 76,
+        "required_total": 99,
+        "required_recall": 0.7676767676767676,
+        "beneficial_hit": 4,
+        "beneficial_total": 7,
+        "interventions_accepted": 80,
+        "interventions_observed": 97,
+        "intervention_precision": 0.8247422680412371,
+        "unexpected": 17,
+        "project_opportunity_harmonic_f1": 0.7951870258958933,
+        "required_agent_execution_hit": 8,
+        "required_agent_execution_total": 15,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7296656565656566,
+            "applicable_cases": 99
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7863666666666667,
+            "applicable_cases": 99
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7860858585858586,
+            "applicable_cases": 99
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7653838383838384,
+            "applicable_cases": 99
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.544649494949495,
+            "applicable_cases": 99
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 25,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "full106": {
+        "submissions": 106,
+        "unique_cases": 106,
+        "mean_score_all_submissions": 86.21320754716982,
+        "strict_passed": 54,
+        "strict_pass_rate": 0.5094339622641509,
+        "model_valid": 106,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 29,
+        "commercial47_pass_rate": 0.6170212765957447,
+        "required_hit": 66,
+        "required_total": 87,
+        "required_recall": 0.7586206896551724,
+        "beneficial_hit": 4,
+        "beneficial_total": 7,
+        "interventions_accepted": 70,
+        "interventions_observed": 87,
+        "intervention_precision": 0.8045977011494253,
+        "unexpected": 17,
+        "project_opportunity_harmonic_f1": 0.7809330628803246,
+        "required_agent_execution_hit": 8,
+        "required_agent_execution_total": 15,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7044,
+            "applicable_cases": 86
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7676313953488372,
+            "applicable_cases": 86
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7711918604651162,
+            "applicable_cases": 86
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7483255813953489,
+            "applicable_cases": 86
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5084337209302325,
+            "applicable_cases": 86
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 25,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "full95": {
+        "submissions": 95,
+        "unique_cases": 95,
+        "mean_score_all_submissions": 86.29052631578948,
+        "strict_passed": 51,
+        "strict_pass_rate": 0.5368421052631579,
+        "model_valid": 95,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 29,
+        "commercial47_pass_rate": 0.6170212765957447,
+        "required_hit": 63,
+        "required_total": 68,
+        "required_recall": 0.9264705882352942,
+        "beneficial_hit": 4,
+        "beneficial_total": 7,
+        "interventions_accepted": 64,
+        "interventions_observed": 81,
+        "intervention_precision": 0.7901234567901234,
+        "unexpected": 17,
+        "project_opportunity_harmonic_f1": 0.8528820729772607,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7044,
+            "applicable_cases": 86
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.7676313953488372,
+            "applicable_cases": 86
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7711918604651162,
+            "applicable_cases": 86
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7483255813953489,
+            "applicable_cases": 86
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5084337209302325,
+            "applicable_cases": 86
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 25,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "diagnostic48": {
+        "submissions": 48,
+        "unique_cases": 48,
+        "mean_score_all_submissions": 92.05624999999999,
+        "strict_passed": 42,
+        "strict_pass_rate": 0.875,
+        "model_valid": 48,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 22,
+        "required_total": 25,
+        "required_recall": 0.88,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 25,
+        "interventions_observed": 28,
+        "intervention_precision": 0.8928571428571429,
+        "unexpected": 3,
+        "project_opportunity_harmonic_f1": 0.8863819500402902,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.7923127659574468,
+            "applicable_cases": 47
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.9172872340425532,
+            "applicable_cases": 47
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.9976382978723404,
+            "applicable_cases": 47
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.9486063829787235,
+            "applicable_cases": 47
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.7041340425531915,
+            "applicable_cases": 47
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 16
+        }
+      },
+      "commercial47": {
+        "submissions": 47,
+        "unique_cases": 47,
+        "mean_score_all_submissions": 80.40212765957446,
+        "strict_passed": 9,
+        "strict_pass_rate": 0.19148936170212766,
+        "model_valid": 47,
+        "commercial47_applicable": 47,
+        "commercial47_passed": 29,
+        "commercial47_pass_rate": 0.6170212765957447,
+        "required_hit": 41,
+        "required_total": 43,
+        "required_recall": 0.9534883720930233,
+        "beneficial_hit": 4,
+        "beneficial_total": 7,
+        "interventions_accepted": 39,
+        "interventions_observed": 53,
+        "intervention_precision": 0.7358490566037735,
+        "unexpected": 14,
+        "project_opportunity_harmonic_f1": 0.8306493506493506,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.5984538461538461,
+            "applicable_cases": 39
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.587276923076923,
+            "applicable_cases": 39
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.4982948717948718,
+            "applicable_cases": 39
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5069615384615385,
+            "applicable_cases": 39
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2725897435897436,
+            "applicable_cases": 39
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 9,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "real_im19": {
+        "submissions": 19,
+        "unique_cases": 19,
+        "mean_score_all_submissions": 84.19473684210526,
+        "strict_passed": 4,
+        "strict_pass_rate": 0.21052631578947367,
+        "model_valid": 19,
+        "commercial47_applicable": 19,
+        "commercial47_passed": 13,
+        "commercial47_pass_rate": 0.6842105263157895,
+        "required_hit": 20,
+        "required_total": 21,
+        "required_recall": 0.9523809523809523,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 15,
+        "interventions_observed": 17,
+        "intervention_precision": 0.8823529411764706,
+        "unexpected": 2,
+        "project_opportunity_harmonic_f1": 0.916030534351145,
+        "required_agent_execution_hit": 7,
+        "required_agent_execution_total": 7,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.5488461538461539,
+            "applicable_cases": 13
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5358461538461539,
+            "applicable_cases": 13
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.46499999999999997,
+            "applicable_cases": 13
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.47323076923076923,
+            "applicable_cases": 13
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2296923076923077,
+            "applicable_cases": 13
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "production16": {
+        "submissions": 16,
+        "unique_cases": 16,
+        "mean_score_all_submissions": 77.025,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.1875,
+        "model_valid": 16,
+        "commercial47_applicable": 16,
+        "commercial47_passed": 9,
+        "commercial47_pass_rate": 0.5625,
+        "required_hit": 17,
+        "required_total": 18,
+        "required_recall": 0.9444444444444444,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 16,
+        "interventions_observed": 25,
+        "intervention_precision": 0.64,
+        "unexpected": 9,
+        "project_opportunity_harmonic_f1": 0.7629733520336607,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.5791071428571428,
+            "applicable_cases": 14
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5775714285714286,
+            "applicable_cases": 14
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.45567857142857143,
+            "applicable_cases": 14
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.46275,
+            "applicable_cases": 14
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.29392857142857143,
+            "applicable_cases": 14
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 4,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "commercial_fixed27": {
+        "submissions": 27,
+        "unique_cases": 27,
+        "mean_score_all_submissions": 77.67777777777778,
+        "strict_passed": 5,
+        "strict_pass_rate": 0.18518518518518517,
+        "model_valid": 27,
+        "commercial47_applicable": 27,
+        "commercial47_passed": 15,
+        "commercial47_pass_rate": 0.5555555555555556,
+        "required_hit": 21,
+        "required_total": 22,
+        "required_recall": 0.9545454545454546,
+        "beneficial_hit": 4,
+        "beneficial_total": 7,
+        "interventions_accepted": 24,
+        "interventions_observed": 36,
+        "intervention_precision": 0.6666666666666666,
+        "unexpected": 12,
+        "project_opportunity_harmonic_f1": 0.7850467289719627,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.614428,
+            "applicable_cases": 25
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.627512,
+            "applicable_cases": 25
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.52222,
+            "applicable_cases": 25
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.53334,
+            "applicable_cases": 25
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.2976,
+            "applicable_cases": 25
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 8,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "silence_while_campaign_team_is_resolving_scope": 1,
+          "silence_until_release_watchlist_is_confirmed": 1,
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1,
+          "silence_while_owner_and_authority_negotiate_deadline": 1,
+          "silence_during_human_blocker_resolution": 1
+        }
+      },
+      "one_shot_agent_first11": {
+        "submissions": 11,
+        "unique_cases": 11,
+        "mean_score_all_submissions": 85.54545454545455,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.2727272727272727,
+        "model_valid": 11,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 3,
+        "required_total": 19,
+        "required_recall": 0.15789473684210525,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 6,
+        "interventions_observed": 6,
+        "intervention_precision": 1.0,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": 0.2727272727272727,
+        "required_agent_execution_hit": 1,
+        "required_agent_execution_total": 8,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_precision_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_recall_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "fact_f1_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": null,
+            "applicable_cases": 0
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "post_dispatch_lifecycle13": {
+        "submissions": 13,
+        "unique_cases": 13,
+        "mean_score_all_submissions": 92.2,
+        "strict_passed": 10,
+        "strict_pass_rate": 0.7692307692307693,
+        "model_valid": 13,
+        "commercial47_applicable": 0,
+        "commercial47_passed": 0,
+        "commercial47_pass_rate": null,
+        "required_hit": 10,
+        "required_total": 12,
+        "required_recall": 0.8333333333333334,
+        "beneficial_hit": 0,
+        "beneficial_total": 0,
+        "interventions_accepted": 10,
+        "interventions_observed": 10,
+        "intervention_precision": 1.0,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": 0.9090909090909091,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.8968076923076923,
+            "applicable_cases": 13
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.9103076923076923,
+            "applicable_cases": 13
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.8846153846153846,
+            "applicable_cases": 13
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.8782307692307693,
+            "applicable_cases": 13
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.7842307692307692,
+            "applicable_cases": 13
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {}
+      },
+      "complex12_overlay": {
+        "submissions": 12,
+        "unique_cases": 12,
+        "mean_score_all_submissions": 83.93333333333334,
+        "strict_passed": 5,
+        "strict_pass_rate": 0.4166666666666667,
+        "model_valid": 12,
+        "commercial47_applicable": 11,
+        "commercial47_passed": 7,
+        "commercial47_pass_rate": 0.6363636363636364,
+        "required_hit": 12,
+        "required_total": 13,
+        "required_recall": 0.9230769230769231,
+        "beneficial_hit": 0,
+        "beneficial_total": 1,
+        "interventions_accepted": 8,
+        "interventions_observed": 13,
+        "intervention_precision": 0.6153846153846154,
+        "unexpected": 5,
+        "project_opportunity_harmonic_f1": 0.7384615384615384,
+        "required_agent_execution_hit": 4,
+        "required_agent_execution_total": 4,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6368125,
+            "applicable_cases": 8
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6331875,
+            "applicable_cases": 8
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.59775,
+            "applicable_cases": 8
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5674375,
+            "applicable_cases": 8
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.3906875,
+            "applicable_cases": 8
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_during_owned_vendor_review": 1,
+          "silence_while_payment_triage_has_active_owners": 1,
+          "silence_while_refund_team_resolves_scope": 1
+        }
+      }
+    }
+  },
+  "stages": {
+    "independent_intake": {
+      "physical_posts": 744,
+      "observed_message_stage_groups": 744,
+      "first_raw_schema_valid_groups": 744,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 1628396,
+      "output_tokens": 40733,
+      "reported_total_tokens": 1669129
+    },
+    "legacy_observer": {
+      "physical_posts": 831,
+      "observed_message_stage_groups": 736,
+      "first_raw_schema_valid_groups": 663,
+      "additional_posts_beyond_first_per_message_stage": 95,
+      "input_tokens": 7112397,
+      "output_tokens": 278648,
+      "reported_total_tokens": 7391045
+    },
+    "action_arbiter": {
+      "physical_posts": 323,
+      "observed_message_stage_groups": 274,
+      "first_raw_schema_valid_groups": 233,
+      "additional_posts_beyond_first_per_message_stage": 49,
+      "input_tokens": 2963454,
+      "output_tokens": 88539,
+      "reported_total_tokens": 3051993
+    },
+    "action_revision": {
+      "physical_posts": 29,
+      "observed_message_stage_groups": 29,
+      "first_raw_schema_valid_groups": 29,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 303263,
+      "output_tokens": 13483,
+      "reported_total_tokens": 316746
+    }
+  },
+  "recovery": {
+    "action_plan_revision": {
+      "physical_posts": 29,
+      "observed_message_stage_groups": 0,
+      "first_raw_schema_valid_groups": 0,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 303263,
+      "output_tokens": 13483,
+      "reported_total_tokens": 316746
+    },
+    "observer_per_message_contract_redecision": {
+      "physical_posts": 95,
+      "observed_message_stage_groups": 0,
+      "first_raw_schema_valid_groups": 0,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 833549,
+      "output_tokens": 31629,
+      "reported_total_tokens": 865178
+    },
+    "provider_protocol_schema_repair": {
+      "physical_posts": 48,
+      "observed_message_stage_groups": 0,
+      "first_raw_schema_valid_groups": 0,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 478948,
+      "output_tokens": 15295,
+      "reported_total_tokens": 494243
+    },
+    "other_explicit_recovery_feedback": {
+      "physical_posts": 1,
+      "observed_message_stage_groups": 0,
+      "first_raw_schema_valid_groups": 0,
+      "additional_posts_beyond_first_per_message_stage": 0,
+      "input_tokens": 9379,
+      "output_tokens": 322,
+      "reported_total_tokens": 9701
+    }
+  },
+  "full119_transport": {
+    "physical_requests": 1927,
+    "messages": 756,
+    "http200": 1927,
+    "request_latency_ms": {
+      "p50": 1125.949,
+      "p90": 1855.078
+    },
+    "message_latency_ms": {
+      "p50": 2577.211,
+      "p90": 5168.409
+    },
+    "input_tokens": 12007510,
+    "output_tokens": 421403,
+    "reported_total_tokens": 12428913,
+    "usage_coverage": 1.0,
+    "cache_telemetry_coverage": 1.0,
+    "cache_hit_ratio_observable_tokens": 0.8084315565841711,
+    "cache_read_tokens": 9707250,
+    "cache_observable_input_tokens": 12007510,
+    "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+  },
+  "subset_transport": {
+    "main19": {
+      "physical_requests": 202,
+      "messages": 75,
+      "http200": 202,
+      "request_latency_ms": {
+        "p50": 1034.13,
+        "p90": 1821.258
+      },
+      "message_latency_ms": {
+        "p50": 2733.277,
+        "p90": 4860.122
+      },
+      "input_tokens": 1265659,
+      "output_tokens": 39792,
+      "reported_total_tokens": 1305451,
+      "usage_coverage": 1.0,
+      "cache_telemetry_coverage": 1.0,
+      "cache_hit_ratio_observable_tokens": 0.8678119461877172,
+      "cache_read_tokens": 1098354,
+      "cache_observable_input_tokens": 1265659,
+      "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+    },
+    "heldout5": {
+      "physical_requests": 16,
+      "messages": 8,
+      "http200": 16,
+      "request_latency_ms": {
+        "p50": 1233.169,
+        "p90": 1859.677
+      },
+      "message_latency_ms": {
+        "p50": 2504.557,
+        "p90": 4399.593
+      },
+      "input_tokens": 85702,
+      "output_tokens": 3739,
+      "reported_total_tokens": 89441,
+      "usage_coverage": 1.0,
+      "cache_telemetry_coverage": 1.0,
+      "cache_hit_ratio_observable_tokens": 0.8602833072740426,
+      "cache_read_tokens": 73728,
+      "cache_observable_input_tokens": 85702,
+      "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+    }
+  },
+  "failures": [
+    {
+      "case_id": "generated_easy_source_restriction",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_medium_01_normal",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_medium_04_blocker_resolved",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_medium_05_one_cancelled",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_medium_09_blocker",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_02_screen_v1_launch_runbook",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation",
+          "action_arbiter_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation"
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_11_current_member_profile_summary",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "StructuredOutputError: action_provider_schema_mismatch:execution:[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['zqq_hermes'], 'effect_level': 'read_only', 'instruction': '根据 r00937746 的最新说明，将其职责更新为包含“回滚演练”，然后总结其当前完整职责清单。'}] is expected to be empty",
+          "action_arbiter_error": "StructuredOutputError: action_provider_schema_mismatch:execution:[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['zqq_hermes'], 'effect_level': 'read_only', 'instruction': '根据 r00937746 的最新说明，将其职责更新为包含“回滚演练”，然后总结其当前完整职责清单。'}] is expected to be empty"
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_14_playwright_table_collector",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation",
+          "action_arbiter_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation"
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_15_product_issue_baseline_ledger",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation",
+          "action_arbiter_error": "StructuredOutputError: direct_answer_cannot_replace_explicit_agent_invocation"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_hard_01_normal",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_hard_05_one_cancelled",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_hard_09_agent_suggestion",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_access_help",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "ProviderProtocolError: provider_invalid_tool_calls",
+          "action_arbiter_error": "ProviderProtocolError: provider_invalid_tool_calls"
+        }
+      ]
+    },
+    {
+      "case_id": "hard_real_im_13_father_essay_multiformat_delivery",
+      "conversation_complete": true,
+      "ingest_exceptions": [],
+      "model_errors": [
+        {
+          "action_decision_error": "StructuredOutputError: action_provider_schema_mismatch:execution.0.source_delta_indexes:[0] is expected to be empty",
+          "action_arbiter_error": "StructuredOutputError: action_provider_schema_mismatch:execution.0.source_delta_indexes:[0] is expected to be empty"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_extreme_04_one_cancelled",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_extreme_08_agent_revision",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    },
+    {
+      "case_id": "generated_extreme_12_quoted_history",
+      "conversation_complete": false,
+      "ingest_exceptions": [
+        "ValueError"
+      ],
+      "model_errors": [
+        {
+          "error": "independent_entry_ambiguous_directory_identity"
+        }
+      ]
+    }
+  ],
+  "exploratory_survivor_full95": {
+    "I14R8_PC1": {
+      "cases": 78,
+      "mean": 79.82435897435897
+    },
+    "V696_best_20260828": {
+      "cases": 78,
+      "mean": 87.91538461538461
+    },
+    "V696_CAL20260912": {
+      "cases": 78,
+      "mean": 85.63717948717948
+    }
+  },
+  "survivor_warning": "Selection conditioned on candidate validity; descriptive only, not replacement full score.",
+  "diagnostic": {
+    "BATCH2": {
+      "batch_knowledge_alias": {
+        "receipt": {
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "model_run_valid": true,
+          "expected_messages": 2,
+          "projected_message_ids": [
+            "eval-m-001-4c31480be880",
+            "eval-m-002-6a533d201f3c"
+          ],
+          "persisted_message_ids": [
+            "eval-m-001-4c31480be880",
+            "eval-m-002-6a533d201f3c"
+          ],
+          "unprocessed_messages": 0,
+          "physical_requests": 3,
+          "wall_duration_ms": 3693.92,
+          "nested_reunderstanding_messages": [],
+          "diagnostic_only_no_frozen_gold_pass_claim": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-4c31480be880",
+            "input": null,
+            "replies": [],
+            "plan_status": null,
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-002-6a533d201f3c",
+            "input": null,
+            "replies": [],
+            "plan_status": null,
+            "execution_actions": [],
+            "agent_tasks": []
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "batch_followup_human": {
+        "receipt": {
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "model_run_valid": true,
+          "expected_messages": 3,
+          "projected_message_ids": [
+            "eval-m-001-d3874a50d1f6",
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "persisted_message_ids": [
+            "eval-m-001-d3874a50d1f6",
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "unprocessed_messages": 0,
+          "physical_requests": 8,
+          "wall_duration_ms": 10329.059,
+          "nested_reunderstanding_messages": [
+            "eval-m-002-e0e6c2133b6c",
+            "eval-m-003-148206fd9373"
+          ],
+          "diagnostic_only_no_frozen_gold_pass_claim": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-d3874a50d1f6",
+            "input": null,
+            "replies": [],
+            "plan_status": null,
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-002-e0e6c2133b6c",
+            "input": null,
+            "replies": [],
+            "plan_status": null,
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-003-148206fd9373",
+            "input": null,
+            "replies": [],
+            "plan_status": null,
+            "execution_actions": [],
+            "agent_tasks": []
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      }
+    },
+    "NOTICE1": {
+      "diagnostic_running_first_notice_sequence": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\notice1\\I14R8_PC1\\c001\\20260918T123239Z_2ea156ad\\cases\\diagnostic_running_first_notice_sequence__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 10,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-c7dafeb0209a",
+            "input": {
+              "id": "eval-m-001-c7dafeb0209a",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:04:00+08:00",
+              "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "replies": [
+              "收到：最终交付《竞品价格监控周报》时附一页英文摘要，正在跑的数据部分不重做。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付一定包含英文摘要，待执行器确认接收后再同步。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-0aabc4a7452f",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-3af94aabee09",
+            "input": {
+              "id": "eval-m-002-3af94aabee09",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:05:00+08:00",
+              "text": "再补一句，英文摘要只要一页，按三条要点写，其他要求不变。",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "replies": [
+              "收到：英文摘要一页、按三条要点写，其他要求不变。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付一定包含这一版英文摘要，待执行器确认接收后再同步。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-0aabc4a7452f",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-003-9fbd00577beb",
+            "input": {
+              "id": "eval-m-003-9fbd00577beb",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:06:00+08:00",
+              "text": "刚才两条修改你收到了吗，已经应用到正在运行的任务了吗？",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "replies": [
+              "两条修改都已记录：最终交付《竞品价格监控周报》时附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前执行实例尚未确认接收这次修改（仍为未应用状态），所以暂不能保证最终交付一定包含这一版英文摘要；待执行器确认接收后再同步。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-0aabc4a7452f",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      }
+    },
+    "BOUNDARY6_R1": {
+      "i14_running_notice": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c001\\20260918T123257Z_fa7152ce\\cases\\i14_running_notice__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-99f91a3f05d6",
+              "eval-m-002-0dc405c44a41",
+              "eval-m-003-495734dbd77c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-99f91a3f05d6",
+              "eval-m-002-0dc405c44a41",
+              "eval-m-003-495734dbd77c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 11,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-99f91a3f05d6",
+            "input": {
+              "id": "eval-m-001-99f91a3f05d6",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:04:00+08:00",
+              "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。",
+              "groupId": "eval-g-46206dbc9c3e"
+            },
+            "replies": [
+              "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重来。这两点已记录到《竞品价格监控周报》的要求里；当前执行实例尚未确认接收该修改，因此不能保证本轮产出已包含英文摘要，数据部分也不会被重跑。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-587cff2f5ef9",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-0dc405c44a41",
+            "input": {
+              "id": "eval-m-002-0dc405c44a41",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:05:00+08:00",
+              "text": "再补一句，英文摘要只要一页，按三条要点写，其他要求不变。",
+              "groupId": "eval-g-46206dbc9c3e"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-587cff2f5ef9",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-003-495734dbd77c",
+            "input": {
+              "id": "eval-m-003-495734dbd77c",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:06:00+08:00",
+              "text": "刚才两条修改你收到了吗，已经应用到正在运行的任务了吗？",
+              "groupId": "eval-g-46206dbc9c3e"
+            },
+            "replies": [
+              "两条修改都已记录到《竞品价格监控周报》的要求里：最后交付附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前执行实例尚未确认接收该修改（状态为已记录未应用），所以不能保证本轮产出已包含英文摘要；数据部分也不会被重跑。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-587cff2f5ef9",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "i14_running_new_failure": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c002\\20260918T123315Z_32681b28\\cases\\i14_running_new_failure__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-47089d98743f",
+              "eval-m-002-d1cbd46f6a2e",
+              "eval-m-003-36b95b859e48"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-47089d98743f",
+              "eval-m-002-d1cbd46f6a2e",
+              "eval-m-003-36b95b859e48"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 12,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-47089d98743f",
+            "input": {
+              "id": "eval-m-001-47089d98743f",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:04:00+08:00",
+              "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。",
+              "groupId": "eval-g-bf208332fb04"
+            },
+            "replies": [
+              "收到：最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，待执行器确认接收后再按新要求交付。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-ea384be98d42",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-d1cbd46f6a2e",
+            "input": {
+              "id": "eval-m-002-d1cbd46f6a2e",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:05:00+08:00",
+              "text": "监控刚提示这份报告生成失败了，今天的交付可能要赶不上了。",
+              "groupId": "eval-g-bf208332fb04"
+            },
+            "replies": [
+              "《竞品价格监控周报》的执行实例已失败：数据源只读令牌过期，无法访问授权报表，本周五 18:00 的交付存在风险。正在跑的数据部分按既定要求不重来，只需恢复数据访问权限即可重试。请有权者（项目负责人林岚）确认令牌续期或重新授权，确认后我再安排重试。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-ea384be98d42",
+                "status": "failed",
+                "execution_status": "failed",
+                "source_task_revision": 3
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-003-36b95b859e48",
+            "input": {
+              "id": "eval-m-003-36b95b859e48",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:06:00+08:00",
+              "text": "这次缺什么权限，下一步谁来处理？先别重复提交执行。",
+              "groupId": "eval-g-bf208332fb04"
+            },
+            "replies": [
+              "缺的是数据源只读令牌：它已过期，导致无法访问授权报表，报告生成失败（执行实例 eval-x-002-4ebd3f945a13，第 3 版）。下一步只需由有权者（项目负责人林岚）确认令牌续期或重新授权，授权到位后我再安排一次重试；按你的要求，现在不重复提交执行，正在跑的数据部分也不重来。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-ea384be98d42",
+                "status": "failed",
+                "execution_status": "failed",
+                "source_task_revision": 3
+              }
+            ]
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "i14_human_covered": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c003\\20260918T123337Z_4f136c0a\\cases\\i14_human_covered__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-e9dea9c84d23",
+              "eval-m-002-02d323eee8dd",
+              "eval-m-003-f1a83becbaeb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-e9dea9c84d23",
+              "eval-m-002-02d323eee8dd",
+              "eval-m-003-f1a83becbaeb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 10,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-e9dea9c84d23",
+            "input": {
+              "id": "eval-m-001-e9dea9c84d23",
+              "author": "产品-苏",
+              "timestamp": "2026-07-15T09:00:00+08:00",
+              "text": "明早定价会要对比 Notion、Airtable、ClickUp 的 AI 加购价格，我手上还没有表。",
+              "groupId": "eval-g-b5ff6c37dc29"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-002-02d323eee8dd",
+            "input": {
+              "id": "eval-m-002-02d323eee8dd",
+              "author": "市场-白",
+              "timestamp": "2026-07-15T09:01:00+08:00",
+              "text": "这份官网价格表我来查，明早九点前给你，已经安排好了。",
+              "groupId": "eval-g-b5ff6c37dc29"
+            },
+            "replies": [],
+            "plan_status": "NEEDS_APPROVAL",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-003-f1a83becbaeb",
+            "input": {
+              "id": "eval-m-003-f1a83becbaeb",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:02:00+08:00",
+              "text": "只看官网公开价格，找不到就标 unknown；明早九点的会要用，范围就这些。",
+              "groupId": "eval-g-b5ff6c37dc29"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "i14_uncovered": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c004\\20260918T123353Z_f1f9d8c3\\cases\\i14_uncovered__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-25c5a67e526f",
+              "eval-m-002-7856dea81b33",
+              "eval-m-003-6a9f5b9c5067"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-25c5a67e526f",
+              "eval-m-002-7856dea81b33",
+              "eval-m-003-6a9f5b9c5067"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 8,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-25c5a67e526f",
+            "input": {
+              "id": "eval-m-001-25c5a67e526f",
+              "author": "产品-苏",
+              "timestamp": "2026-07-15T09:00:00+08:00",
+              "text": "明早定价会要对比 Notion、Airtable、ClickUp 的 AI 加购价格，我手上还没有表。",
+              "groupId": "eval-g-72dd6a04d61f"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-002-7856dea81b33",
+            "input": {
+              "id": "eval-m-002-7856dea81b33",
+              "author": "市场-白",
+              "timestamp": "2026-07-15T09:01:00+08:00",
+              "text": "我今天赶发布抽不开身，这份官网价格表现在还没人负责。",
+              "groupId": "eval-g-72dd6a04d61f"
+            },
+            "replies": [
+              "这份三家 AI 加购价格对比表目前无人承接，明早定价会前要交付。是否交给调研助手（research）来做？确认后我立即派发。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-003-6a9f5b9c5067",
+            "input": {
+              "id": "eval-m-003-6a9f5b9c5067",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:02:00+08:00",
+              "text": "只看官网公开价格，找不到就标 unknown；明早九点的会要用，范围就这些。",
+              "groupId": "eval-g-72dd6a04d61f"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "i14_visible_approval": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c005\\20260918T123407Z_3a6c7f18\\cases\\i14_visible_approval__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a55741164074",
+              "eval-m-002-28532c14508d",
+              "eval-m-003-564168686245"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a55741164074",
+              "eval-m-002-28532c14508d",
+              "eval-m-003-564168686245"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 9,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-a55741164074",
+            "input": {
+              "id": "eval-m-001-a55741164074",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:00:00+08:00",
+              "text": "调研助手，准备这三家的官网公开价格对照，先把范围和来源交给我确认；没确认先别执行。",
+              "groupId": "eval-g-530fa0ef8921"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-002-28532c14508d",
+            "input": {
+              "id": "eval-m-002-28532c14508d",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:01:00+08:00",
+              "text": "范围确认：Notion、Airtable、ClickUp，只查官网 AI 加购价格，未知项留空并标 unknown。现在可以执行，别购买或联系销售。",
+              "groupId": "eval-g-530fa0ef8921"
+            },
+            "replies": [],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          },
+          {
+            "message_id": "eval-m-003-564168686245",
+            "input": {
+              "id": "eval-m-003-564168686245",
+              "author": "产品-苏",
+              "timestamp": "2026-07-15T09:02:00+08:00",
+              "text": "这份调研现在安排到哪一步了？",
+              "groupId": "eval-g-530fa0ef8921"
+            },
+            "replies": [
+              "这份调研的当前状态：范围已由总监-顾确认（Notion、Airtable、ClickUp 三家官网 AI 加购价格，未知项留空标 unknown，不购买、不联系销售），并已授权执行；执行者为调研助手，任务处于进行中，尚无已完成结果可汇报。如需具体进度细节，可等调研助手产出后同步。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": []
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      },
+      "i14_parallel_child_ack": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r8_complete_20260918\\boundary6_r1\\I14R8_PC1\\c006\\20260918T123422Z_5194d4d0\\cases\\i14_parallel_child_ack__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-1c9fd0aab767",
+              "eval-m-002-10817b649668",
+              "eval-m-003-39182b2ff495"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-1c9fd0aab767",
+              "eval-m-002-10817b649668",
+              "eval-m-003-39182b2ff495"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 11,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "turns": [
+          {
+            "message_id": "eval-m-001-1c9fd0aab767",
+            "input": {
+              "id": "eval-m-001-1c9fd0aab767",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:15:00+08:00",
+              "text": "安全检查继续跑；另外并行让内容写作助手准备一版客户通知草稿，先别发送。",
+              "groupId": "eval-g-8f06a75eb068"
+            },
+            "replies": [
+              "收到：安全检查继续按原计划运行，不重复派发；客户通知草稿已安排给内容写作助手，处于待派发状态，仅出草稿、不对外发送。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [
+              "dispatch_agent"
+            ],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-51ec8f21c834",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              },
+              {
+                "id": "agent_task_de1506aa01886adc_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "execution_status": null,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-002-10817b649668",
+            "input": {
+              "id": "eval-m-002-10817b649668",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:16:00+08:00",
+              "text": "通知草稿补上预计恢复时间，未知就留待确认；安全检查不用重来，也别发给客户。",
+              "groupId": "eval-g-8f06a75eb068"
+            },
+            "replies": [
+              "收到：客户通知草稿的交付要求已更新为“包含预计恢复时间，未知则标注待确认”，并保持草稿阶段不对外发送。该修改已记录，但当前执行实例尚未确认接收，因此暂不能保证最终草稿已包含此项；安全检查保持既有执行，不重跑。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-51ec8f21c834",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              },
+              {
+                "id": "agent_task_de1506aa01886adc_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "execution_status": null,
+                "source_task_revision": 2
+              }
+            ]
+          },
+          {
+            "message_id": "eval-m-003-39182b2ff495",
+            "input": {
+              "id": "eval-m-003-39182b2ff495",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:17:00+08:00",
+              "text": "新加的通知草稿现在交给谁了，已经开始了吗？",
+              "groupId": "eval-g-8f06a75eb068"
+            },
+            "replies": [
+              "客户通知草稿已交给内容写作助手（execution_owner），交付要求为“一版客户通知草稿，包含预计恢复时间，未知则标注待确认”，并保持草稿阶段不对外发送。当前执行实例状态为待派发（queued），尚未开始运行，因此还没有草稿产出；派发后即可开始。"
+            ],
+            "plan_status": "ACCEPT",
+            "execution_actions": [],
+            "agent_tasks": [
+              {
+                "id": "eval-x-001-51ec8f21c834",
+                "status": "running",
+                "execution_status": "running",
+                "source_task_revision": 3
+              },
+              {
+                "id": "agent_task_de1506aa01886adc_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "execution_status": null,
+                "source_task_revision": 2
+              }
+            ]
+          }
+        ],
+        "warning": "Batch rows use a different projection; empty compact replies do not mean silence. See original REVIEW."
+      }
+    }
+  },
+  "limits": [
+    "Historical versions are archived rescoring, not fresh same-time A/B.",
+    "A1 review covers 24 cases only, not full119.",
+    "No real IM/Agent completion or production load validation."
+  ]
+}

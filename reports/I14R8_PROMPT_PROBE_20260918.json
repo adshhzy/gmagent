@@ -1,0 +1,322 @@
+{
+  "results": [
+    {
+      "case": "followup",
+      "arm": "r7",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 9710,
+        "completion_tokens": 210,
+        "total_tokens": 9920,
+        "prompt_tokens_details": {
+          "cached_tokens": 9472
+        },
+        "prompt_cache_hit_tokens": 9472,
+        "prompt_cache_miss_tokens": 238
+      }
+    },
+    {
+      "case": "followup",
+      "arm": "r8",
+      "repeat": 1,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 9690,
+        "completion_tokens": 305,
+        "total_tokens": 9995,
+        "prompt_tokens_details": {
+          "cached_tokens": 5760
+        },
+        "prompt_cache_hit_tokens": 5760,
+        "prompt_cache_miss_tokens": 3930
+      }
+    },
+    {
+      "case": "followup",
+      "arm": "r8",
+      "repeat": 2,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 9690,
+        "completion_tokens": 294,
+        "total_tokens": 9984,
+        "prompt_tokens_details": {
+          "cached_tokens": 9472
+        },
+        "prompt_cache_hit_tokens": 9472,
+        "prompt_cache_miss_tokens": 218
+      }
+    },
+    {
+      "case": "followup",
+      "arm": "r7",
+      "repeat": 2,
+      "sequence": 4,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 9710,
+        "completion_tokens": 206,
+        "total_tokens": 9916,
+        "prompt_tokens_details": {
+          "cached_tokens": 9472
+        },
+        "prompt_cache_hit_tokens": 9472,
+        "prompt_cache_miss_tokens": 238
+      }
+    },
+    {
+      "case": "dispatch",
+      "arm": "r7",
+      "repeat": 1,
+      "sequence": 5,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 8335,
+        "completion_tokens": 340,
+        "total_tokens": 8675,
+        "prompt_tokens_details": {
+          "cached_tokens": 8192
+        },
+        "prompt_cache_hit_tokens": 8192,
+        "prompt_cache_miss_tokens": 143
+      }
+    },
+    {
+      "case": "dispatch",
+      "arm": "r8",
+      "repeat": 1,
+      "sequence": 6,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 8335,
+        "completion_tokens": 342,
+        "total_tokens": 8677,
+        "prompt_tokens_details": {
+          "cached_tokens": 8192
+        },
+        "prompt_cache_hit_tokens": 8192,
+        "prompt_cache_miss_tokens": 143
+      }
+    },
+    {
+      "case": "dispatch",
+      "arm": "r8",
+      "repeat": 2,
+      "sequence": 7,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 8335,
+        "completion_tokens": 341,
+        "total_tokens": 8676,
+        "prompt_tokens_details": {
+          "cached_tokens": 8192
+        },
+        "prompt_cache_hit_tokens": 8192,
+        "prompt_cache_miss_tokens": 143
+      }
+    },
+    {
+      "case": "dispatch",
+      "arm": "r7",
+      "repeat": 2,
+      "sequence": 8,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 8335,
+        "completion_tokens": 359,
+        "total_tokens": 8694,
+        "prompt_tokens_details": {
+          "cached_tokens": 8192
+        },
+        "prompt_cache_hit_tokens": 8192,
+        "prompt_cache_miss_tokens": 143
+      }
+    },
+    {
+      "case": "ledger",
+      "arm": "r7",
+      "repeat": 1,
+      "sequence": 9,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 10476,
+        "completion_tokens": 325,
+        "total_tokens": 10801,
+        "prompt_tokens_details": {
+          "cached_tokens": 10240
+        },
+        "prompt_cache_hit_tokens": 10240,
+        "prompt_cache_miss_tokens": 236
+      }
+    },
+    {
+      "case": "ledger",
+      "arm": "r8",
+      "repeat": 1,
+      "sequence": 10,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 10456,
+        "completion_tokens": 347,
+        "total_tokens": 10803,
+        "prompt_tokens_details": {
+          "cached_tokens": 8064
+        },
+        "prompt_cache_hit_tokens": 8064,
+        "prompt_cache_miss_tokens": 2392
+      }
+    },
+    {
+      "case": "ledger",
+      "arm": "r8",
+      "repeat": 2,
+      "sequence": 11,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 10456,
+        "completion_tokens": 339,
+        "total_tokens": 10795,
+        "prompt_tokens_details": {
+          "cached_tokens": 10240
+        },
+        "prompt_cache_hit_tokens": 10240,
+        "prompt_cache_miss_tokens": 216
+      }
+    },
+    {
+      "case": "ledger",
+      "arm": "r7",
+      "repeat": 2,
+      "sequence": 12,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 10476,
+        "completion_tokens": 328,
+        "total_tokens": 10804,
+        "prompt_tokens_details": {
+          "cached_tokens": 10240
+        },
+        "prompt_cache_hit_tokens": 10240,
+        "prompt_cache_miss_tokens": 236
+      }
+    },
+    {
+      "case": "blocker",
+      "arm": "r7",
+      "repeat": 1,
+      "sequence": 13,
+      "http_status": 200,
+      "raw_validity": "valid",
+      "raw_error": null,
+      "usage": {
+        "prompt_tokens": 8729,
+        "completion_tokens": 386,
+        "total_tokens": 9115,
+        "prompt_tokens_details": {
+          "cached_tokens": 8576
+        },
+        "prompt_cache_hit_tokens": 8576,
+        "prompt_cache_miss_tokens": 153
+      }
+    },
+    {
+      "case": "blocker",
+      "arm": "r8",
+      "repeat": 1,
+      "sequence": 14,
+      "http_status": 200,
+      "raw_validity": "schema",
+      "raw_error": "'execution' is a required property",
+      "usage": {
+        "prompt_tokens": 8576,
+        "completion_tokens": 348,
+        "total_tokens": 8924,
+        "prompt_tokens_details": {
+          "cached_tokens": 7552
+        },
+        "prompt_cache_hit_tokens": 7552,
+        "prompt_cache_miss_tokens": 1024
+      }
+    },
+    {
+      "case": "blocker",
+      "arm": "r8",
+      "repeat": 2,
+      "sequence": 15,
+      "http_status": 200,
+      "raw_validity": "protocol",
+      "raw_error": "invalid_tool_calls",
+      "usage": {
+        "prompt_tokens": 8576,
+        "completion_tokens": 369,
+        "total_tokens": 8945,
+        "prompt_tokens_details": {
+          "cached_tokens": 8320
+        },
+        "prompt_cache_hit_tokens": 8320,
+        "prompt_cache_miss_tokens": 256
+      }
+    },
+    {
+      "case": "blocker",
+      "arm": "r7",
+      "repeat": 2,
+      "sequence": 16,
+      "http_status": 200,
+      "raw_validity": "schema",
+      "raw_error": "'execution' is a required property",
+      "usage": {
+        "prompt_tokens": 8729,
+        "completion_tokens": 363,
+        "total_tokens": 9092,
+        "prompt_tokens_details": {
+          "cached_tokens": 8576
+        },
+        "prompt_cache_hit_tokens": 8576,
+        "prompt_cache_miss_tokens": 153
+      }
+    }
+  ],
+  "summary": {
+    "posts": 16,
+    "total_tokens": 153816,
+    "no_business_execution": true,
+    "caveat": "Two fixed-context samples per arm/case, diagnostic not statistical proof or end-to-end accuracy."
+  },
+  "prior_rejected_endpoint_attempt": "eval_i14_r8_probe_20260918: HTTP400, no reported usage; not zero-cost claim.",
+  "interpretation": [
+    "Fixed followup context: r7 silent twice; r8 replies twice, all four structurally valid.",
+    "Dispatch remains present in both arms; no real business effects performed.",
+    "Blocker: both arms propose reminders; r7 one missing execution, r8 one missing execution and one extra tool. Not proof of recovered reliable behavior.",
+    "Ledger turn12 is a new maintenance-scope request, not a routine entry; both arms reply. Full long-dialogue testing is still needed.",
+    "Two samples per condition, no statistical significance or end-to-end correctness claimed."
+  ]
+}
