@@ -16,6 +16,7 @@ from .integration_store import StaleProcessingJobError
 from .openai_compatible_chat import StructuredOutputError
 from .runtime_policy import ensure_mock_allowed
 from .storage import IntegrationStorage
+from .llm_http_pool import worker_chat_connections
 
 
 class AsyncIMProcessingService:
@@ -430,6 +431,7 @@ class AsyncIMProcessingService:
                 return "group_formation_requires_strict_serial"
         return None
 
+    @worker_chat_connections
     async def _worker_loop(self, worker_id: str) -> None:
         while not self._stop.is_set():
             processed = False

@@ -8,6 +8,7 @@ import os
 import time
 
 import httpx
+from .llm_http_pool import current_pool
 
 
 _SCOPE = ContextVar("gmagent_chat_http_scope", default=None)
@@ -25,6 +26,9 @@ def connection_reuse_enabled():
 @asynccontextmanager
 async def llm_http_scope(owner=None):
     if not connection_reuse_enabled():
+        yield
+        return
+    if current_pool() is not None:
         yield
         return
     current, task = _SCOPE.get(), asyncio.current_task()
@@ -93,12 +97,17 @@ async def post_chat(endpoint, *, headers, json, timeout_seconds):
         async with httpx.AsyncClient(timeout=timeout_seconds) as client:
             return await client.post(endpoint, headers=headers, json=json)
     scope = _SCOPE.get()
+    pool = current_pool()
     scoped = bool(scope and scope[0] is asyncio.current_task() and not scope[2].is_closed)
-    timing = _Timing(scoped)
+    timing = _Timing(scoped or pool is not None)
+    timing.data['connection_scope'] = 'worker' if pool else 'ingest' if scoped else 'request'
     options = dict(headers=headers, json=json, timeout=timeout_seconds,
                    extensions={"trace": timing, "gmagent_transport_timing": timing.data})
     try:
-        if scoped:
+        if pool is not None:
+            async with pool.client(endpoint, headers) as client:
+                response = await client.post(endpoint, **options)
+        elif scoped:
             # Old per-request clients never carried provider cookies forward.
             scope[2].cookies.clear()
             response = await scope[2].post(endpoint, **options)
