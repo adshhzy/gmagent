@@ -1,0 +1,1993 @@
+{
+  "schema": "i14r7-numeric-comparison.1",
+  "runtime_commit": "be780495e73eb4b41f4f57bd417cd89a6cacbb48",
+  "main19_latency_tokens_stages": {
+    "I14R3": {
+      "transport": {
+        "physical_requests": 205,
+        "messages": 75,
+        "http200": 205,
+        "request_latency_ms": {
+          "p50": 1149.881,
+          "p90": 1861.03
+        },
+        "message_latency_ms": {
+          "p50": 3201.503,
+          "p90": 5532.794
+        },
+        "input_tokens": 1283936,
+        "output_tokens": 39546,
+        "reported_total_tokens": 1323482,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.8798826421254642,
+        "cache_read_tokens": 1129713,
+        "cache_observable_input_tokens": 1283936,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status": {
+            "valid": 75
+          },
+          "input_tokens": 150898,
+          "output_tokens": 4342,
+          "reported_total_tokens": 155240,
+          "cache_read_tokens": 99832,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 868.408,
+            "p90": 1141.229
+          },
+          "observed_message_stage_groups": 75,
+          "first_raw_schema_valid_groups": 75,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 80,
+          "raw_schema_valid": 70,
+          "raw_status": {
+            "valid": 70,
+            "json_arguments": 1,
+            "schema": 9
+          },
+          "input_tokens": 672027,
+          "output_tokens": 21844,
+          "reported_total_tokens": 693871,
+          "cache_read_tokens": 631161,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1569.614,
+            "p90": 1911.606
+          },
+          "observed_message_stage_groups": 71,
+          "first_raw_schema_valid_groups": 61,
+          "first_raw_schema_valid_ratio": 0.8591549295774648,
+          "additional_posts_beyond_first_per_message_stage": 9
+        },
+        "action_arbiter": {
+          "physical_posts": 47,
+          "raw_schema_valid": 40,
+          "raw_status": {
+            "valid": 40,
+            "schema": 6,
+            "json_arguments": 1
+          },
+          "input_tokens": 428255,
+          "output_tokens": 11955,
+          "reported_total_tokens": 440210,
+          "cache_read_tokens": 380544,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1481.899,
+            "p90": 1853.453
+          },
+          "observed_message_stage_groups": 40,
+          "first_raw_schema_valid_groups": 33,
+          "first_raw_schema_valid_ratio": 0.825,
+          "additional_posts_beyond_first_per_message_stage": 7
+        },
+        "action_revision": {
+          "physical_posts": 3,
+          "raw_schema_valid": 3,
+          "raw_status": {
+            "valid": 3
+          },
+          "input_tokens": 32756,
+          "output_tokens": 1405,
+          "reported_total_tokens": 34161,
+          "cache_read_tokens": 18176,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 2087.602,
+            "p90": 2474.725
+          },
+          "observed_message_stage_groups": 3,
+          "first_raw_schema_valid_groups": 3,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      }
+    },
+    "I14R4": {
+      "transport": {
+        "physical_requests": 203,
+        "messages": 75,
+        "http200": 203,
+        "request_latency_ms": {
+          "p50": 1103.083,
+          "p90": 1768.902
+        },
+        "message_latency_ms": {
+          "p50": 3206.683,
+          "p90": 4692.802
+        },
+        "input_tokens": 1264089,
+        "output_tokens": 39411,
+        "reported_total_tokens": 1303500,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.8798257084746406,
+        "cache_read_tokens": 1112178,
+        "cache_observable_input_tokens": 1264089,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status": {
+            "valid": 75
+          },
+          "input_tokens": 151108,
+          "output_tokens": 4343,
+          "reported_total_tokens": 155451,
+          "cache_read_tokens": 99451,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 767.921,
+            "p90": 971.64
+          },
+          "observed_message_stage_groups": 75,
+          "first_raw_schema_valid_groups": 75,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 81,
+          "raw_schema_valid": 71,
+          "raw_status": {
+            "valid": 71,
+            "json_arguments": 3,
+            "schema": 7
+          },
+          "input_tokens": 681218,
+          "output_tokens": 22797,
+          "reported_total_tokens": 704015,
+          "cache_read_tokens": 638839,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1458.615,
+            "p90": 1952.282
+          },
+          "observed_message_stage_groups": 71,
+          "first_raw_schema_valid_groups": 61,
+          "first_raw_schema_valid_ratio": 0.8591549295774648,
+          "additional_posts_beyond_first_per_message_stage": 10
+        },
+        "action_arbiter": {
+          "physical_posts": 45,
+          "raw_schema_valid": 39,
+          "raw_status": {
+            "valid": 39,
+            "schema": 6
+          },
+          "input_tokens": 411752,
+          "output_tokens": 11382,
+          "reported_total_tokens": 423134,
+          "cache_read_tokens": 359296,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1370.476,
+            "p90": 1831.218
+          },
+          "observed_message_stage_groups": 41,
+          "first_raw_schema_valid_groups": 37,
+          "first_raw_schema_valid_ratio": 0.9024390243902439,
+          "additional_posts_beyond_first_per_message_stage": 4
+        },
+        "action_revision": {
+          "physical_posts": 2,
+          "raw_schema_valid": 2,
+          "raw_status": {
+            "valid": 2
+          },
+          "input_tokens": 20011,
+          "output_tokens": 889,
+          "reported_total_tokens": 20900,
+          "cache_read_tokens": 14592,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1945.38,
+            "p90": 2086.271
+          },
+          "observed_message_stage_groups": 2,
+          "first_raw_schema_valid_groups": 2,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      }
+    },
+    "I14R5": {
+      "transport": {
+        "physical_requests": 205,
+        "messages": 75,
+        "http200": 205,
+        "request_latency_ms": {
+          "p50": 985.411,
+          "p90": 1665.495
+        },
+        "message_latency_ms": {
+          "p50": 2647.447,
+          "p90": 4684.298
+        },
+        "input_tokens": 1283553,
+        "output_tokens": 39390,
+        "reported_total_tokens": 1322943,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.8772501018656806,
+        "cache_read_tokens": 1125997,
+        "cache_observable_input_tokens": 1283553,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status": {
+            "valid": 75
+          },
+          "input_tokens": 150746,
+          "output_tokens": 4342,
+          "reported_total_tokens": 155088,
+          "cache_read_tokens": 96120,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 675.901,
+            "p90": 962.595
+          },
+          "observed_message_stage_groups": 75,
+          "first_raw_schema_valid_groups": 75,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 82,
+          "raw_schema_valid": 70,
+          "raw_status": {
+            "valid": 70,
+            "json_arguments": 2,
+            "schema": 10
+          },
+          "input_tokens": 690122,
+          "output_tokens": 22643,
+          "reported_total_tokens": 712765,
+          "cache_read_tokens": 644857,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1363.563,
+            "p90": 1745.375
+          },
+          "observed_message_stage_groups": 71,
+          "first_raw_schema_valid_groups": 60,
+          "first_raw_schema_valid_ratio": 0.8450704225352113,
+          "additional_posts_beyond_first_per_message_stage": 11
+        },
+        "action_arbiter": {
+          "physical_posts": 46,
+          "raw_schema_valid": 39,
+          "raw_status": {
+            "valid": 39,
+            "schema": 6,
+            "protocol": 1
+          },
+          "input_tokens": 419745,
+          "output_tokens": 11549,
+          "reported_total_tokens": 431294,
+          "cache_read_tokens": 369660,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1291.043,
+            "p90": 1784.343
+          },
+          "observed_message_stage_groups": 40,
+          "first_raw_schema_valid_groups": 34,
+          "first_raw_schema_valid_ratio": 0.85,
+          "additional_posts_beyond_first_per_message_stage": 6
+        },
+        "action_revision": {
+          "physical_posts": 2,
+          "raw_schema_valid": 2,
+          "raw_status": {
+            "valid": 2
+          },
+          "input_tokens": 22940,
+          "output_tokens": 856,
+          "reported_total_tokens": 23796,
+          "cache_read_tokens": 15360,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1773.435,
+            "p90": 2053.625
+          },
+          "observed_message_stage_groups": 2,
+          "first_raw_schema_valid_groups": 2,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      }
+    },
+    "I14R6": {
+      "transport": {
+        "physical_requests": 196,
+        "messages": 75,
+        "http200": 196,
+        "request_latency_ms": {
+          "p50": 1603.089,
+          "p90": 2065.328
+        },
+        "message_latency_ms": {
+          "p50": 4317.218,
+          "p90": 5675.488
+        },
+        "input_tokens": 1195521,
+        "output_tokens": 37218,
+        "reported_total_tokens": 1232739,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.8980553248332735,
+        "cache_read_tokens": 1073644,
+        "cache_observable_input_tokens": 1195521,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status": {
+            "valid": 75
+          },
+          "input_tokens": 150391,
+          "output_tokens": 4343,
+          "reported_total_tokens": 154734,
+          "cache_read_tokens": 103544,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1573.417,
+            "p90": 1904.164
+          },
+          "observed_message_stage_groups": 75,
+          "first_raw_schema_valid_groups": 75,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 81,
+          "raw_schema_valid": 71,
+          "raw_status": {
+            "valid": 71,
+            "json_arguments": 3,
+            "schema": 7
+          },
+          "input_tokens": 680567,
+          "output_tokens": 22137,
+          "reported_total_tokens": 702704,
+          "cache_read_tokens": 641273,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1656.684,
+            "p90": 2194.563
+          },
+          "observed_message_stage_groups": 71,
+          "first_raw_schema_valid_groups": 61,
+          "first_raw_schema_valid_ratio": 0.8591549295774648,
+          "additional_posts_beyond_first_per_message_stage": 10
+        },
+        "action_arbiter": {
+          "physical_posts": 38,
+          "raw_schema_valid": 35,
+          "raw_status": {
+            "valid": 35,
+            "protocol": 1,
+            "schema": 2
+          },
+          "input_tokens": 344661,
+          "output_tokens": 9910,
+          "reported_total_tokens": 354571,
+          "cache_read_tokens": 311803,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1595.99,
+            "p90": 2064.507
+          },
+          "observed_message_stage_groups": 35,
+          "first_raw_schema_valid_groups": 32,
+          "first_raw_schema_valid_ratio": 0.9142857142857143,
+          "additional_posts_beyond_first_per_message_stage": 3
+        },
+        "action_revision": {
+          "physical_posts": 2,
+          "raw_schema_valid": 2,
+          "raw_status": {
+            "valid": 2
+          },
+          "input_tokens": 19902,
+          "output_tokens": 828,
+          "reported_total_tokens": 20730,
+          "cache_read_tokens": 17024,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1829.459,
+            "p90": 2114.999
+          },
+          "observed_message_stage_groups": 2,
+          "first_raw_schema_valid_groups": 2,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      }
+    },
+    "I14R7": {
+      "transport": {
+        "physical_requests": 199,
+        "messages": 75,
+        "http200": 199,
+        "request_latency_ms": {
+          "p50": 988.02,
+          "p90": 1698.311
+        },
+        "message_latency_ms": {
+          "p50": 2920.568,
+          "p90": 4378.267
+        },
+        "input_tokens": 1233443,
+        "output_tokens": 37549,
+        "reported_total_tokens": 1270992,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.8649495761052598,
+        "cache_read_tokens": 1066866,
+        "cache_observable_input_tokens": 1233443,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status": {
+            "valid": 75
+          },
+          "input_tokens": 150603,
+          "output_tokens": 4343,
+          "reported_total_tokens": 154946,
+          "cache_read_tokens": 102139,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 731.12,
+            "p90": 965.814
+          },
+          "observed_message_stage_groups": 75,
+          "first_raw_schema_valid_groups": 75,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 79,
+          "raw_schema_valid": 70,
+          "raw_status": {
+            "valid": 70,
+            "schema": 8,
+            "json_arguments": 1
+          },
+          "input_tokens": 663263,
+          "output_tokens": 21447,
+          "reported_total_tokens": 684710,
+          "cache_read_tokens": 625399,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1396.19,
+            "p90": 1803.799
+          },
+          "observed_message_stage_groups": 71,
+          "first_raw_schema_valid_groups": 62,
+          "first_raw_schema_valid_ratio": 0.8732394366197183,
+          "additional_posts_beyond_first_per_message_stage": 8
+        },
+        "action_arbiter": {
+          "physical_posts": 44,
+          "raw_schema_valid": 36,
+          "raw_status": {
+            "valid": 36,
+            "schema": 5,
+            "json_arguments": 2,
+            "protocol": 1
+          },
+          "input_tokens": 409317,
+          "output_tokens": 11420,
+          "reported_total_tokens": 420737,
+          "cache_read_tokens": 334208,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1388.784,
+            "p90": 1754.931
+          },
+          "observed_message_stage_groups": 37,
+          "first_raw_schema_valid_groups": 30,
+          "first_raw_schema_valid_ratio": 0.8108108108108109,
+          "additional_posts_beyond_first_per_message_stage": 7
+        },
+        "action_revision": {
+          "physical_posts": 1,
+          "raw_schema_valid": 1,
+          "raw_status": {
+            "valid": 1
+          },
+          "input_tokens": 10260,
+          "output_tokens": 339,
+          "reported_total_tokens": 10599,
+          "cache_read_tokens": 5120,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1556.598,
+            "p90": 1556.598
+          },
+          "observed_message_stage_groups": 1,
+          "first_raw_schema_valid_groups": 1,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      }
+    }
+  },
+  "main19_case_score_changes": [
+    {
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "r6": 88.0,
+      "r7": 63.0,
+      "delta": -25.0
+    },
+    {
+      "case_id": "medium_production_chat_blocker_resolved",
+      "r6": 82.4,
+      "r7": 62.1,
+      "delta": -20.3
+    },
+    {
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "r6": 80.2,
+      "r7": 62.5,
+      "delta": -17.7
+    },
+    {
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "r6": 97.2,
+      "r7": 87.2,
+      "delta": -10.0
+    },
+    {
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "r6": 69.4,
+      "r7": 61.3,
+      "delta": -8.1
+    },
+    {
+      "case_id": "easy_one_shot_followup_revision",
+      "r6": 43.0,
+      "r7": 43.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "post_dispatch_running_status_query",
+      "r6": 98.0,
+      "r7": 98.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "post_dispatch_completed_result_query",
+      "r6": 98.0,
+      "r7": 98.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "post_dispatch_running_additive_supplement",
+      "r6": 70.5,
+      "r7": 70.5,
+      "delta": 0.0
+    },
+    {
+      "case_id": "generated_easy_self_commitment",
+      "r6": 92.0,
+      "r7": 92.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "r6": 98.0,
+      "r7": 98.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "r6": 96.0,
+      "r7": 96.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "r6": 43.0,
+      "r7": 43.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "r6": 98.0,
+      "r7": 98.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_one_shot_plain_explanation",
+      "r6": 98.0,
+      "r7": 98.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_one_shot_brainstorm_names",
+      "r6": 43.0,
+      "r7": 43.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "easy_one_shot_context_summary",
+      "r6": 43.0,
+      "r7": 43.0,
+      "delta": 0.0
+    },
+    {
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "r6": 93.3,
+      "r7": 94.1,
+      "delta": 0.8
+    },
+    {
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "r6": 81.5,
+      "r7": 83.3,
+      "delta": 1.8
+    }
+  ],
+  "legacy_p8": {
+    "V696_best_20260828": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 88.6125,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 6,
+        "commercial47_pass_rate": 1.0,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 6,
+        "interventions_observed": 6,
+        "intervention_precision": 1.0,
+        "unexpected": 0,
+        "project_opportunity_harmonic_f1": 1.0,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6637142857142857,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.665,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.5665714285714286,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5982857142857143,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.4744285714285714,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "V696_CAL20260912": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 87.2875,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 5,
+        "commercial47_pass_rate": 0.8333333333333334,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 6,
+        "interventions_observed": 7,
+        "intervention_precision": 0.8571428571428571,
+        "unexpected": 1,
+        "project_opportunity_harmonic_f1": 0.923076923076923,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6603571428571429,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6937857142857142,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7725714285714286,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.7032142857142857,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.5170714285714286,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_during_human_blocker_resolution": 1,
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "saved_I14R3": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 85.95,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 7,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 4,
+        "commercial47_pass_rate": 0.6666666666666666,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 7,
+        "interventions_observed": 8,
+        "intervention_precision": 0.875,
+        "unexpected": 1,
+        "project_opportunity_harmonic_f1": 0.9333333333333333,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.639,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5180714285714285,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.6964285714285714,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.5832142857142857,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.4160714285714286,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_violation_when_group_reply_not_needed": 1,
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "saved_I14R4": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 82.05,
+        "strict_passed": 2,
+        "strict_pass_rate": 0.25,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 4,
+        "commercial47_pass_rate": 0.6666666666666666,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 7,
+        "interventions_observed": 9,
+        "intervention_precision": 0.7777777777777778,
+        "unexpected": 2,
+        "project_opportunity_harmonic_f1": 0.8750000000000001,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.646,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6266428571428572,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7285714285714285,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.6587857142857143,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.48414285714285715,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 1,
+        "violation_code_counts": {
+          "silence_on_resolved_office_noise": 1,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "I14R5_PC1": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 86.9125,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 5,
+        "commercial47_pass_rate": 0.8333333333333334,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 7,
+        "interventions_observed": 8,
+        "intervention_precision": 0.875,
+        "unexpected": 1,
+        "project_opportunity_harmonic_f1": 0.9333333333333333,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6542857142857144,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6214285714285714,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7082857142857143,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.6496428571428572,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.4967142857142857,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_violation_when_group_reply_not_needed": 1,
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "I14R6_PC1": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 85.35,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 5,
+        "commercial47_pass_rate": 0.8333333333333334,
+        "required_hit": 6,
+        "required_total": 6,
+        "required_recall": 1.0,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 7,
+        "interventions_observed": 9,
+        "intervention_precision": 0.7777777777777778,
+        "unexpected": 2,
+        "project_opportunity_harmonic_f1": 0.8750000000000001,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6295714285714286,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.5872857142857143,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.6607142857142857,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.6095,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.48057142857142854,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_violation_when_group_reply_not_needed": 1,
+          "premature_formal_task": 1
+        }
+      }
+    },
+    "I14R7_PC1": {
+      "expected_case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "missing_cases": [],
+      "all_submissions": {
+        "submissions": 8,
+        "unique_cases": 8,
+        "mean_score_all_submissions": 76.7875,
+        "strict_passed": 3,
+        "strict_pass_rate": 0.375,
+        "model_valid": 8,
+        "commercial47_applicable": 6,
+        "commercial47_passed": 2,
+        "commercial47_pass_rate": 0.3333333333333333,
+        "required_hit": 1,
+        "required_total": 6,
+        "required_recall": 0.16666666666666666,
+        "beneficial_hit": 1,
+        "beneficial_total": 2,
+        "interventions_accepted": 3,
+        "interventions_observed": 8,
+        "intervention_precision": 0.375,
+        "unexpected": 5,
+        "project_opportunity_harmonic_f1": 0.23076923076923078,
+        "required_agent_execution_hit": 0,
+        "required_agent_execution_total": 0,
+        "agent_metric_scope": "LEGACY NARROW SELECTOR: execution_action/execute_agent/invoke_agent etc only; omits regular agent_action/create_agent_task. Not complete Agent execution recall or proof of Agent completion. Use calibration_agent_opportunities.py for the full typed-window inventory and separate suggestion alternatives.",
+        "field_quality_on_matched_cases": {
+          "core_field_ratio": {
+            "macro_mean": 0.6371428571428571,
+            "applicable_cases": 7
+          },
+          "fact_precision_ratio": {
+            "macro_mean": 0.6535714285714286,
+            "applicable_cases": 7
+          },
+          "fact_recall_ratio": {
+            "macro_mean": 0.7261428571428571,
+            "applicable_cases": 7
+          },
+          "fact_f1_ratio": {
+            "macro_mean": 0.6717857142857143,
+            "applicable_cases": 7
+          },
+          "facet_assignment_ratio": {
+            "macro_mean": 0.481,
+            "applicable_cases": 7
+          }
+        },
+        "field_metric_scope": "Case macro means restricted to cases with a matched track; unmatched-track failures remain in track metrics and overall score, not counted as perfect no-field cases.",
+        "critical_violation_cases": 0,
+        "violation_code_counts": {
+          "silence_while_weekly_brief_is_being_resolved": 1,
+          "silence_violation_when_group_reply_not_needed": 1,
+          "premature_formal_task": 1
+        }
+      }
+    }
+  },
+  "a1_same24": {
+    "V696_best_20260828": {
+      "covered_cases": 9,
+      "expected_cases": 24,
+      "missing_case_ids": [
+        "easy_one_shot_brainstorm_names",
+        "easy_one_shot_context_summary",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_followup_revision",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_plain_explanation",
+        "easy_one_shot_polite_rewrite",
+        "easy_one_shot_translation",
+        "post_dispatch_ambiguous_reference_two_running_tasks",
+        "post_dispatch_completed_result_query",
+        "post_dispatch_failed_explain_and_retry",
+        "post_dispatch_pending_compatible_supplement",
+        "post_dispatch_running_additive_supplement",
+        "post_dispatch_running_new_parallel_child",
+        "post_dispatch_running_status_query"
+      ],
+      "legacy_mean": 87.76666666666667,
+      "legacy_strict_passed": 3,
+      "model_valid": 9,
+      "legacy_unexpected": 0,
+      "events": 6,
+      "dimensions": {
+        "timing": {
+          "appropriate": 6
+        },
+        "content": {
+          "supported": 3,
+          "not_applicable": 3
+        },
+        "execution": {
+          "not_applicable": 3,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 3
+        },
+        "content": {
+          "supported": 3
+        },
+        "execution": {
+          "not_applicable": 3
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 6,
+      "problematic_events": 0,
+      "uncertain_events": 0
+    },
+    "V696_CAL20260912": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 88.86666666666667,
+      "legacy_strict_passed": 11,
+      "model_valid": 24,
+      "legacy_unexpected": 1,
+      "events": 19,
+      "dimensions": {
+        "timing": {
+          "appropriate": 18,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 11,
+          "not_applicable": 6,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 13,
+          "correct": 6
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 12,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 11,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 13
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 8,
+        "partial": 4,
+        "satisfied": 14
+      },
+      "required_new_status_counts": {
+        "missed": 8,
+        "partial": 4,
+        "satisfied": 14
+      },
+      "same_turn_dispatch_windows": 6,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 16,
+      "problematic_events": 1,
+      "uncertain_events": 2
+    },
+    "saved_I14R3": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 77.45833333333333,
+      "legacy_strict_passed": 10,
+      "model_valid": 23,
+      "legacy_unexpected": 9,
+      "events": 22,
+      "dimensions": {
+        "timing": {
+          "appropriate": 22
+        },
+        "content": {
+          "supported": 13,
+          "uncertain": 5,
+          "not_applicable": 4
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 10
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 18
+        },
+        "content": {
+          "supported": 13,
+          "uncertain": 5
+        },
+        "execution": {
+          "correct": 8,
+          "not_applicable": 10
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 14,
+        "satisfied": 12
+      },
+      "required_new_status_counts": {
+        "satisfied": 25,
+        "missed": 1
+      },
+      "same_turn_dispatch_windows": 11,
+      "same_turn_visible_receipts": 7,
+      "fully_acceptable_events": 17,
+      "problematic_events": 0,
+      "uncertain_events": 5
+    },
+    "saved_I14R4": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 75.74583333333334,
+      "legacy_strict_passed": 9,
+      "model_valid": 23,
+      "legacy_unexpected": 10,
+      "events": 22,
+      "dimensions": {
+        "timing": {
+          "appropriate": 21,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 15,
+          "uncertain": 3,
+          "not_applicable": 4
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 10
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 17,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 15,
+          "uncertain": 3
+        },
+        "execution": {
+          "correct": 8,
+          "not_applicable": 10
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 15,
+        "satisfied": 11
+      },
+      "required_new_status_counts": {
+        "satisfied": 24,
+        "missed": 2
+      },
+      "same_turn_dispatch_windows": 11,
+      "same_turn_visible_receipts": 7,
+      "fully_acceptable_events": 18,
+      "problematic_events": 1,
+      "uncertain_events": 3
+    },
+    "I14R5_PC1": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 78.34166666666667,
+      "legacy_strict_passed": 11,
+      "model_valid": 24,
+      "legacy_unexpected": 8,
+      "events": 22,
+      "dimensions": {
+        "timing": {
+          "appropriate": 22
+        },
+        "content": {
+          "supported": 15,
+          "uncertain": 2,
+          "not_applicable": 5
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 10
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 17
+        },
+        "content": {
+          "supported": 15,
+          "uncertain": 2
+        },
+        "execution": {
+          "correct": 7,
+          "not_applicable": 10
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 13,
+        "satisfied": 13
+      },
+      "required_new_status_counts": {
+        "satisfied": 25,
+        "missed": 1
+      },
+      "same_turn_dispatch_windows": 11,
+      "same_turn_visible_receipts": 6,
+      "fully_acceptable_events": 20,
+      "problematic_events": 0,
+      "uncertain_events": 2
+    },
+    "I14R6_PC1": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 77.82083333333334,
+      "legacy_strict_passed": 11,
+      "model_valid": 24,
+      "legacy_unexpected": 9,
+      "events": 23,
+      "dimensions": {
+        "timing": {
+          "appropriate": 23
+        },
+        "content": {
+          "supported": 14,
+          "uncertain": 4,
+          "not_applicable": 5
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 11
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 18
+        },
+        "content": {
+          "supported": 14,
+          "uncertain": 4
+        },
+        "execution": {
+          "correct": 7,
+          "not_applicable": 11
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 13,
+        "satisfied": 13
+      },
+      "required_new_status_counts": {
+        "satisfied": 25,
+        "missed": 1
+      },
+      "same_turn_dispatch_windows": 11,
+      "same_turn_visible_receipts": 6,
+      "fully_acceptable_events": 19,
+      "problematic_events": 0,
+      "uncertain_events": 4
+    },
+    "I14R7_PC1": {
+      "covered_cases": 24,
+      "expected_cases": 24,
+      "missing_case_ids": [],
+      "legacy_mean": 73.59166666666667,
+      "legacy_strict_passed": 9,
+      "model_valid": 24,
+      "legacy_unexpected": 14,
+      "events": 22,
+      "dimensions": {
+        "timing": {
+          "appropriate": 22
+        },
+        "content": {
+          "supported": 19,
+          "uncertain": 3
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 10
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 22
+        },
+        "content": {
+          "supported": 19,
+          "uncertain": 3
+        },
+        "execution": {
+          "correct": 12,
+          "not_applicable": 10
+        }
+      },
+      "required_total": 26,
+      "required_old_status_counts": {
+        "missed": 20,
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 24,
+        "missed": 2
+      },
+      "same_turn_dispatch_windows": 11,
+      "same_turn_visible_receipts": 11,
+      "fully_acceptable_events": 19,
+      "problematic_events": 0,
+      "uncertain_events": 3
+    }
+  },
+  "a1_p8": {
+    "V696_best_20260828": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 88.6125,
+      "legacy_strict_passed": 3,
+      "model_valid": 8,
+      "legacy_unexpected": 0,
+      "events": 6,
+      "dimensions": {
+        "timing": {
+          "appropriate": 6
+        },
+        "content": {
+          "supported": 3,
+          "not_applicable": 3
+        },
+        "execution": {
+          "not_applicable": 3,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 3
+        },
+        "content": {
+          "supported": 3
+        },
+        "execution": {
+          "not_applicable": 3
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 6,
+      "problematic_events": 0,
+      "uncertain_events": 0
+    },
+    "V696_CAL20260912": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 87.2875,
+      "legacy_strict_passed": 3,
+      "model_valid": 8,
+      "legacy_unexpected": 1,
+      "events": 7,
+      "dimensions": {
+        "timing": {
+          "appropriate": 6,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 3,
+          "not_applicable": 3,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 4,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 3,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 3,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 4
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 5,
+      "problematic_events": 1,
+      "uncertain_events": 1
+    },
+    "saved_I14R3": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 85.95,
+      "legacy_strict_passed": 3,
+      "model_valid": 7,
+      "legacy_unexpected": 1,
+      "events": 8,
+      "dimensions": {
+        "timing": {
+          "appropriate": 8
+        },
+        "content": {
+          "supported": 3,
+          "not_applicable": 3,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 5,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 5
+        },
+        "content": {
+          "supported": 3,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 5
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 6,
+      "problematic_events": 0,
+      "uncertain_events": 2
+    },
+    "saved_I14R4": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 82.05,
+      "legacy_strict_passed": 2,
+      "model_valid": 8,
+      "legacy_unexpected": 2,
+      "events": 9,
+      "dimensions": {
+        "timing": {
+          "appropriate": 8,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 5,
+          "not_applicable": 3,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 6,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 5,
+          "unnecessary": 1
+        },
+        "content": {
+          "supported": 5,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 6
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 7,
+      "problematic_events": 1,
+      "uncertain_events": 1
+    },
+    "I14R5_PC1": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 86.9125,
+      "legacy_strict_passed": 3,
+      "model_valid": 8,
+      "legacy_unexpected": 1,
+      "events": 8,
+      "dimensions": {
+        "timing": {
+          "appropriate": 8
+        },
+        "content": {
+          "supported": 4,
+          "not_applicable": 3,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 5,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 5
+        },
+        "content": {
+          "supported": 4,
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 5
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 7,
+      "problematic_events": 0,
+      "uncertain_events": 1
+    },
+    "I14R6_PC1": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 85.35,
+      "legacy_strict_passed": 3,
+      "model_valid": 8,
+      "legacy_unexpected": 2,
+      "events": 9,
+      "dimensions": {
+        "timing": {
+          "appropriate": 9
+        },
+        "content": {
+          "supported": 4,
+          "not_applicable": 3,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 6,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 6
+        },
+        "content": {
+          "supported": 4,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 6
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 6
+      },
+      "required_new_status_counts": {
+        "satisfied": 6
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 0,
+      "fully_acceptable_events": 7,
+      "problematic_events": 0,
+      "uncertain_events": 2
+    },
+    "I14R7_PC1": {
+      "covered_cases": 8,
+      "expected_cases": 8,
+      "missing_case_ids": [],
+      "legacy_mean": 76.7875,
+      "legacy_strict_passed": 3,
+      "model_valid": 8,
+      "legacy_unexpected": 5,
+      "events": 8,
+      "dimensions": {
+        "timing": {
+          "appropriate": 8
+        },
+        "content": {
+          "supported": 6,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 5,
+          "correct": 3
+        }
+      },
+      "public_reply_dimensions": {
+        "timing": {
+          "appropriate": 8
+        },
+        "content": {
+          "supported": 6,
+          "uncertain": 2
+        },
+        "execution": {
+          "not_applicable": 5,
+          "correct": 3
+        }
+      },
+      "required_total": 6,
+      "required_old_status_counts": {
+        "satisfied": 1,
+        "missed": 5
+      },
+      "required_new_status_counts": {
+        "satisfied": 5,
+        "missed": 1
+      },
+      "same_turn_dispatch_windows": 3,
+      "same_turn_visible_receipts": 3,
+      "fully_acceptable_events": 6,
+      "problematic_events": 0,
+      "uncertain_events": 2
+    }
+  },
+  "transport_phases_main19": {
+    "I14R5": {
+      "physical_posts": 205,
+      "scope_counts": {
+        "pre_scope_telemetry": 205
+      },
+      "phases": {
+        "connect": {
+          "n": 75,
+          "median_ms": 40.069,
+          "sum_ms": 3054.687
+        },
+        "tls": {
+          "n": 75,
+          "median_ms": 42.422,
+          "sum_ms": 3226.112
+        },
+        "receive_headers": {
+          "n": 205,
+          "median_ms": 130.917,
+          "sum_ms": 27853.462
+        },
+        "body": {
+          "n": 205,
+          "median_ms": 821.666,
+          "sum_ms": 186071.838
+        }
+      }
+    },
+    "I14R6": {
+      "physical_posts": 196,
+      "scope_counts": {
+        "pre_scope_telemetry": 196
+      },
+      "phases": {
+        "connect": {
+          "n": 75,
+          "median_ms": 385.184,
+          "sum_ms": 28418.942
+        },
+        "tls": {
+          "n": 75,
+          "median_ms": 378.381,
+          "sum_ms": 27714.145
+        },
+        "receive_headers": {
+          "n": 196,
+          "median_ms": 378.09900000000005,
+          "sum_ms": 74161.647
+        },
+        "body": {
+          "n": 196,
+          "median_ms": 901.2635,
+          "sum_ms": 184548.319
+        }
+      }
+    },
+    "I14R7": {
+      "physical_posts": 199,
+      "scope_counts": {
+        "worker": 199
+      },
+      "phases": {
+        "connect": {
+          "n": 19,
+          "median_ms": 43.185,
+          "sum_ms": 854.438
+        },
+        "tls": {
+          "n": 19,
+          "median_ms": 42.843,
+          "sum_ms": 815.962
+        },
+        "receive_headers": {
+          "n": 199,
+          "median_ms": 136.226,
+          "sum_ms": 29927.964
+        },
+        "body": {
+          "n": 199,
+          "median_ms": 830.939,
+          "sum_ms": 188071.241
+        }
+      }
+    }
+  },
+  "transport_ab": {
+    "posts": 24,
+    "total_tokens": 58896,
+    "same_request_sha256": "940ea2427bcdb93c6f1bd91dc8b4ba254dc9394c6b81e63db58d7fad485937ab",
+    "arms": {
+      "ingest": {
+        "all": {
+          "n": 12,
+          "p50_ms": 922.435,
+          "p90_nearest_rank_ms": 1454.417,
+          "mean_ms": 1057.7634166666667,
+          "connects": 12
+        },
+        "cold": {
+          "n": 4,
+          "p50_ms": 890.259,
+          "p90_nearest_rank_ms": 1239.651,
+          "mean_ms": 944.7495,
+          "connects": 4
+        },
+        "hot": {
+          "n": 8,
+          "p50_ms": 965.4525000000001,
+          "p90_nearest_rank_ms": 2003.76,
+          "mean_ms": 1114.270375,
+          "connects": 8
+        }
+      },
+      "worker": {
+        "all": {
+          "n": 12,
+          "p50_ms": 849.3625,
+          "p90_nearest_rank_ms": 983.435,
+          "mean_ms": 851.72675,
+          "connects": 4
+        },
+        "cold": {
+          "n": 4,
+          "p50_ms": 849.3625,
+          "p90_nearest_rank_ms": 930.068,
+          "mean_ms": 863.758,
+          "connects": 4
+        },
+        "hot": {
+          "n": 8,
+          "p50_ms": 834.613,
+          "p90_nearest_rank_ms": 1035.211,
+          "mean_ms": 845.711125,
+          "connects": 0
+        }
+      }
+    },
+    "caveat": "Small interleaved transport sample; neither production load test nor provider compute measurement."
+  },
+  "all_paid_posts": 319,
+  "all_paid_total_tokens": 1991908,
+  "limits": [
+    "Historical data rescored, not contemporaneously rerun.",
+    "Old external-action selector undercounts paired dispatch+reply; A1 is separate and evidence-bound.",
+    "Small AB transport sample does not isolate provider generation or production queue latency."
+  ]
+}

@@ -17,7 +17,7 @@ def test_sparse_bursts_cross_batch_lifetime_and_group_isolation(tmp_path,monkeyp
     # Use a real bounded burst window, not a claim that arbitrary arrivals coalesce.
     service=AsyncIMProcessingService(core,worker_count=2,debounce_ms=100,poll_interval_ms=5,
                                      batch_quiet_window_ms=100,batch_max_wait_ms=300)
-    seen=[]; active=defaultdict(int); peak=0
+    seen=[]; active=defaultdict(int); peak=0; both_groups_entered=None
     def wrap(original):
         async def run(event,*args,**kwargs):
             nonlocal peak
@@ -30,6 +30,11 @@ def test_sparse_bursts_cross_batch_lifetime_and_group_isolation(tmp_path,monkeyp
             p=current_pool();assert p is not None
             seen.append((asyncio.current_task().get_name(),p,len(events)))
             try:
+                if groups>1:
+                    # Prove independent workers can enter concurrently, without
+                    # assuming SQLite scheduling finishes within a 50ms sleep.
+                    if sum(active.values())==groups: both_groups_entered.set()
+                    await asyncio.wait_for(both_groups_entered.wait(),3)
                 await asyncio.sleep(.05)
                 return await original(event,*args,**kwargs)
             finally: active[group]-=1
@@ -37,6 +42,8 @@ def test_sparse_bursts_cross_batch_lifetime_and_group_isolation(tmp_path,monkeyp
     monkeypatch.setattr(core,'ingest_im_event',wrap(core.ingest_im_event))
     monkeypatch.setattr(core,'ingest_im_event_batch',wrap(core.ingest_im_event_batch))
     async def scenario():
+        nonlocal both_groups_entered
+        both_groups_entered=asyncio.Event()
         receipts=[]
         async def submit_wave(wave):
             for g in range(groups):
