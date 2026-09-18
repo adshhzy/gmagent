@@ -1,0 +1,1788 @@
+{
+  "schema": "interaction-acceptability-comparison.1",
+  "panels": {
+    "I14R6_MAIN19_20260918_RESULT": {
+      "V696_best_20260828": {
+        "covered_cases": 8,
+        "expected_cases": 19,
+        "missing_case_ids": [
+          "easy_one_shot_brainstorm_names",
+          "easy_one_shot_context_summary",
+          "easy_one_shot_explicit_agent_poem",
+          "easy_one_shot_followup_revision",
+          "easy_one_shot_human_addressee_silence",
+          "easy_one_shot_plain_explanation",
+          "post_dispatch_ambiguous_reference_two_running_tasks",
+          "post_dispatch_completed_result_query",
+          "post_dispatch_failed_explain_and_retry",
+          "post_dispatch_running_additive_supplement",
+          "post_dispatch_running_status_query"
+        ],
+        "legacy_mean": 88.6125,
+        "legacy_strict_passed": 3,
+        "model_valid": 8,
+        "legacy_unexpected": 0,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 3
+          },
+          "execution": {
+            "not_applicable": 3,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 3
+          },
+          "execution": {
+            "not_applicable": 3
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 19,
+        "expected_cases": 19,
+        "missing_case_ids": [],
+        "legacy_mean": 89.1421052631579,
+        "legacy_strict_passed": 9,
+        "model_valid": 19,
+        "legacy_unexpected": 1,
+        "events": 16,
+        "dimensions": {
+          "timing": {
+            "appropriate": 15,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 9,
+            "not_applicable": 5,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 11,
+            "correct": 5
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 10,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 9,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 11
+          }
+        },
+        "required_total": 21,
+        "required_old_status_counts": {
+          "missed": 6,
+          "partial": 2,
+          "satisfied": 13
+        },
+        "required_new_status_counts": {
+          "missed": 6,
+          "partial": 2,
+          "satisfied": 13
+        },
+        "same_turn_dispatch_windows": 5,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 13,
+        "problematic_events": 1,
+        "uncertain_events": 2
+      },
+      "saved_I14R3": {
+        "covered_cases": 19,
+        "expected_cases": 19,
+        "missing_case_ids": [],
+        "legacy_mean": 79.33157894736841,
+        "legacy_strict_passed": 8,
+        "model_valid": 18,
+        "legacy_unexpected": 7,
+        "events": 19,
+        "dimensions": {
+          "timing": {
+            "appropriate": 19
+          },
+          "content": {
+            "supported": 11,
+            "uncertain": 5,
+            "not_applicable": 3
+          },
+          "execution": {
+            "correct": 9,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 16
+          },
+          "content": {
+            "supported": 11,
+            "uncertain": 5
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 21,
+        "required_old_status_counts": {
+          "missed": 10,
+          "satisfied": 11
+        },
+        "required_new_status_counts": {
+          "satisfied": 20,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 8,
+        "same_turn_visible_receipts": 5,
+        "fully_acceptable_events": 14,
+        "problematic_events": 0,
+        "uncertain_events": 5
+      },
+      "saved_I14R4": {
+        "covered_cases": 19,
+        "expected_cases": 19,
+        "missing_case_ids": [],
+        "legacy_mean": 77.16315789473684,
+        "legacy_strict_passed": 7,
+        "model_valid": 18,
+        "legacy_unexpected": 8,
+        "events": 19,
+        "dimensions": {
+          "timing": {
+            "appropriate": 18,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 3,
+            "not_applicable": 3
+          },
+          "execution": {
+            "correct": 9,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 15,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 3
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 21,
+        "required_old_status_counts": {
+          "missed": 11,
+          "satisfied": 10
+        },
+        "required_new_status_counts": {
+          "satisfied": 19,
+          "missed": 2
+        },
+        "same_turn_dispatch_windows": 8,
+        "same_turn_visible_receipts": 5,
+        "fully_acceptable_events": 15,
+        "problematic_events": 1,
+        "uncertain_events": 3
+      },
+      "I14R5_PC1": {
+        "covered_cases": 19,
+        "expected_cases": 19,
+        "missing_case_ids": [],
+        "legacy_mean": 80.26315789473684,
+        "legacy_strict_passed": 9,
+        "model_valid": 19,
+        "legacy_unexpected": 6,
+        "events": 19,
+        "dimensions": {
+          "timing": {
+            "appropriate": 19
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 2,
+            "not_applicable": 4
+          },
+          "execution": {
+            "correct": 9,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 15
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 2
+          },
+          "execution": {
+            "correct": 5,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 21,
+        "required_old_status_counts": {
+          "missed": 9,
+          "satisfied": 12
+        },
+        "required_new_status_counts": {
+          "satisfied": 20,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 8,
+        "same_turn_visible_receipts": 4,
+        "fully_acceptable_events": 17,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      },
+      "I14R6_PC1": {
+        "covered_cases": 19,
+        "expected_cases": 19,
+        "missing_case_ids": [],
+        "legacy_mean": 79.60526315789474,
+        "legacy_strict_passed": 9,
+        "model_valid": 19,
+        "legacy_unexpected": 7,
+        "events": 20,
+        "dimensions": {
+          "timing": {
+            "appropriate": 20
+          },
+          "content": {
+            "supported": 12,
+            "uncertain": 4,
+            "not_applicable": 4
+          },
+          "execution": {
+            "correct": 9,
+            "not_applicable": 11
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 16
+          },
+          "content": {
+            "supported": 12,
+            "uncertain": 4
+          },
+          "execution": {
+            "correct": 5,
+            "not_applicable": 11
+          }
+        },
+        "required_total": 21,
+        "required_old_status_counts": {
+          "missed": 9,
+          "satisfied": 12
+        },
+        "required_new_status_counts": {
+          "satisfied": 20,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 8,
+        "same_turn_visible_receipts": 4,
+        "fully_acceptable_events": 16,
+        "problematic_events": 0,
+        "uncertain_events": 4
+      }
+    },
+    "focus_proactive8": {
+      "V696_best_20260828": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 88.6125,
+        "legacy_strict_passed": 3,
+        "model_valid": 8,
+        "legacy_unexpected": 0,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 3
+          },
+          "execution": {
+            "not_applicable": 3,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 3
+          },
+          "execution": {
+            "not_applicable": 3
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 87.2875,
+        "legacy_strict_passed": 3,
+        "model_valid": 8,
+        "legacy_unexpected": 1,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 3,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 3,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 3,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 4
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 5,
+        "problematic_events": 1,
+        "uncertain_events": 1
+      },
+      "saved_I14R3": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 85.95,
+        "legacy_strict_passed": 3,
+        "model_valid": 7,
+        "legacy_unexpected": 1,
+        "events": 8,
+        "dimensions": {
+          "timing": {
+            "appropriate": 8
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 3,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 5,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "supported": 3,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 5
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      },
+      "saved_I14R4": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 82.05,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 2,
+        "events": 9,
+        "dimensions": {
+          "timing": {
+            "appropriate": 8,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 5,
+            "not_applicable": 3,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 6,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 5,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 6
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 7,
+        "problematic_events": 1,
+        "uncertain_events": 1
+      },
+      "I14R5_PC1": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 86.9125,
+        "legacy_strict_passed": 3,
+        "model_valid": 8,
+        "legacy_unexpected": 1,
+        "events": 8,
+        "dimensions": {
+          "timing": {
+            "appropriate": 8
+          },
+          "content": {
+            "supported": 4,
+            "not_applicable": 3,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 5,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "supported": 4,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 5
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 7,
+        "problematic_events": 0,
+        "uncertain_events": 1
+      },
+      "I14R6_PC1": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 85.35,
+        "legacy_strict_passed": 3,
+        "model_valid": 8,
+        "legacy_unexpected": 2,
+        "events": 9,
+        "dimensions": {
+          "timing": {
+            "appropriate": 9
+          },
+          "content": {
+            "supported": 4,
+            "not_applicable": 3,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 6,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 4,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 6
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 7,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      }
+    },
+    "one_shot_agent_first11": {
+      "V696_best_20260828": {
+        "covered_cases": 0,
+        "expected_cases": 8,
+        "missing_case_ids": [
+          "easy_one_shot_brainstorm_names",
+          "easy_one_shot_context_summary",
+          "easy_one_shot_explicit_agent_poem",
+          "easy_one_shot_followup_revision",
+          "easy_one_shot_human_addressee_silence",
+          "easy_one_shot_plain_explanation",
+          "easy_one_shot_polite_rewrite",
+          "easy_one_shot_translation"
+        ],
+        "legacy_mean": null,
+        "legacy_strict_passed": 0,
+        "model_valid": 0,
+        "legacy_unexpected": 0,
+        "events": 0,
+        "dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "public_reply_dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "required_total": 0,
+        "required_old_status_counts": {},
+        "required_new_status_counts": {},
+        "same_turn_dispatch_windows": 0,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 0,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 85.875,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 0,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 5,
+            "not_applicable": 1
+          },
+          "execution": {
+            "not_applicable": 5,
+            "correct": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "supported": 5
+          },
+          "execution": {
+            "not_applicable": 5
+          }
+        },
+        "required_total": 14,
+        "required_old_status_counts": {
+          "missed": 8,
+          "partial": 4,
+          "satisfied": 2
+        },
+        "required_new_status_counts": {
+          "missed": 8,
+          "partial": 4,
+          "satisfied": 2
+        },
+        "same_turn_dispatch_windows": 1,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "saved_I14R3": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 56.75,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 6,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 6,
+            "uncertain": 1
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 6,
+            "uncertain": 1
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "required_total": 14,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 13,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 6,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 1
+      },
+      "saved_I14R4": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 56.75,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 6,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "required_total": 14,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 13,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 6,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 7,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "I14R5_PC1": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 56.75,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 6,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "required_total": 14,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 13,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 6,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 7,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "I14R6_PC1": {
+        "covered_cases": 8,
+        "expected_cases": 8,
+        "missing_case_ids": [],
+        "legacy_mean": 56.75,
+        "legacy_strict_passed": 2,
+        "model_valid": 8,
+        "legacy_unexpected": 6,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 7
+          },
+          "execution": {
+            "correct": 6,
+            "not_applicable": 1
+          }
+        },
+        "required_total": 14,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 13,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 6,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 7,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      }
+    },
+    "post_dispatch_lifecycle13": {
+      "V696_best_20260828": {
+        "covered_cases": 0,
+        "expected_cases": 7,
+        "missing_case_ids": [
+          "post_dispatch_ambiguous_reference_two_running_tasks",
+          "post_dispatch_completed_result_query",
+          "post_dispatch_failed_explain_and_retry",
+          "post_dispatch_pending_compatible_supplement",
+          "post_dispatch_running_additive_supplement",
+          "post_dispatch_running_new_parallel_child",
+          "post_dispatch_running_status_query"
+        ],
+        "legacy_mean": null,
+        "legacy_strict_passed": 0,
+        "model_valid": 0,
+        "legacy_unexpected": 0,
+        "events": 0,
+        "dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "public_reply_dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "required_total": 0,
+        "required_old_status_counts": {},
+        "required_new_status_counts": {},
+        "same_turn_dispatch_windows": 0,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 0,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 7,
+        "expected_cases": 7,
+        "missing_case_ids": [],
+        "legacy_mean": 95.08571428571429,
+        "legacy_strict_passed": 6,
+        "model_valid": 7,
+        "legacy_unexpected": 0,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 2,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 2
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 4
+          },
+          "content": {
+            "supported": 3,
+            "uncertain": 1
+          },
+          "execution": {
+            "not_applicable": 4
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 2,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 5,
+        "problematic_events": 0,
+        "uncertain_events": 1
+      },
+      "saved_I14R3": {
+        "covered_cases": 7,
+        "expected_cases": 7,
+        "missing_case_ids": [],
+        "legacy_mean": 90.85714285714286,
+        "legacy_strict_passed": 5,
+        "model_valid": 7,
+        "legacy_unexpected": 2,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "supported": 4,
+            "uncertain": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 4,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 2
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 5,
+          "missed": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 2,
+        "same_turn_visible_receipts": 1,
+        "fully_acceptable_events": 5,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      },
+      "saved_I14R4": {
+        "covered_cases": 7,
+        "expected_cases": 7,
+        "missing_case_ids": [],
+        "legacy_mean": 89.42857142857143,
+        "legacy_strict_passed": 5,
+        "model_valid": 6,
+        "legacy_unexpected": 2,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "uncertain": 2,
+            "supported": 3,
+            "not_applicable": 1
+          },
+          "execution": {
+            "not_applicable": 3,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "uncertain": 2,
+            "supported": 3
+          },
+          "execution": {
+            "not_applicable": 3,
+            "correct": 2
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 4,
+          "missed": 2
+        },
+        "required_new_status_counts": {
+          "satisfied": 5,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 2,
+        "same_turn_visible_receipts": 1,
+        "fully_acceptable_events": 4,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      },
+      "I14R5_PC1": {
+        "covered_cases": 7,
+        "expected_cases": 7,
+        "missing_case_ids": [],
+        "legacy_mean": 92.28571428571429,
+        "legacy_strict_passed": 6,
+        "model_valid": 7,
+        "legacy_unexpected": 1,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "uncertain": 1,
+            "supported": 4,
+            "not_applicable": 2
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "uncertain": 1,
+            "supported": 4
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 1
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 2,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 1
+      },
+      "I14R6_PC1": {
+        "covered_cases": 7,
+        "expected_cases": 7,
+        "missing_case_ids": [],
+        "legacy_mean": 92.28571428571429,
+        "legacy_strict_passed": 6,
+        "model_valid": 7,
+        "legacy_unexpected": 1,
+        "events": 7,
+        "dimensions": {
+          "timing": {
+            "appropriate": 7
+          },
+          "content": {
+            "uncertain": 2,
+            "supported": 3,
+            "not_applicable": 2
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 5
+          },
+          "content": {
+            "uncertain": 2,
+            "supported": 3
+          },
+          "execution": {
+            "not_applicable": 4,
+            "correct": 1
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 2,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 5,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      }
+    },
+    "I14R6_HELDOUT5_20260918_RESULT": {
+      "V696_best_20260828": {
+        "covered_cases": 1,
+        "expected_cases": 5,
+        "missing_case_ids": [
+          "easy_one_shot_polite_rewrite",
+          "easy_one_shot_translation",
+          "post_dispatch_pending_compatible_supplement",
+          "post_dispatch_running_new_parallel_child"
+        ],
+        "legacy_mean": 81.0,
+        "legacy_strict_passed": 0,
+        "model_valid": 1,
+        "legacy_unexpected": 0,
+        "events": 0,
+        "dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "public_reply_dimensions": {
+          "timing": {},
+          "content": {},
+          "execution": {}
+        },
+        "required_total": 0,
+        "required_old_status_counts": {},
+        "required_new_status_counts": {},
+        "same_turn_dispatch_windows": 0,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 0,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 5,
+        "expected_cases": 5,
+        "missing_case_ids": [],
+        "legacy_mean": 87.82000000000001,
+        "legacy_strict_passed": 2,
+        "model_valid": 5,
+        "legacy_unexpected": 0,
+        "events": 3,
+        "dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "not_applicable": 2,
+            "correct": 1
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 2
+          },
+          "content": {
+            "supported": 2
+          },
+          "execution": {
+            "not_applicable": 2
+          }
+        },
+        "required_total": 5,
+        "required_old_status_counts": {
+          "missed": 2,
+          "partial": 2,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "missed": 2,
+          "partial": 2,
+          "satisfied": 1
+        },
+        "same_turn_dispatch_windows": 1,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 3,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "saved_I14R3": {
+        "covered_cases": 5,
+        "expected_cases": 5,
+        "missing_case_ids": [],
+        "legacy_mean": 70.34,
+        "legacy_strict_passed": 2,
+        "model_valid": 5,
+        "legacy_unexpected": 2,
+        "events": 3,
+        "dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 2
+          },
+          "content": {
+            "supported": 2
+          },
+          "execution": {
+            "correct": 2
+          }
+        },
+        "required_total": 5,
+        "required_old_status_counts": {
+          "missed": 4,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 5
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 2,
+        "fully_acceptable_events": 3,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "saved_I14R4": {
+        "covered_cases": 5,
+        "expected_cases": 5,
+        "missing_case_ids": [],
+        "legacy_mean": 70.36,
+        "legacy_strict_passed": 2,
+        "model_valid": 5,
+        "legacy_unexpected": 2,
+        "events": 3,
+        "dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 2
+          },
+          "content": {
+            "supported": 2
+          },
+          "execution": {
+            "correct": 2
+          }
+        },
+        "required_total": 5,
+        "required_old_status_counts": {
+          "missed": 4,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 5
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 2,
+        "fully_acceptable_events": 3,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "I14R5_PC1": {
+        "covered_cases": 5,
+        "expected_cases": 5,
+        "missing_case_ids": [],
+        "legacy_mean": 71.03999999999999,
+        "legacy_strict_passed": 2,
+        "model_valid": 5,
+        "legacy_unexpected": 2,
+        "events": 3,
+        "dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 2
+          },
+          "content": {
+            "supported": 2
+          },
+          "execution": {
+            "correct": 2
+          }
+        },
+        "required_total": 5,
+        "required_old_status_counts": {
+          "missed": 4,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 5
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 2,
+        "fully_acceptable_events": 3,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "I14R6_PC1": {
+        "covered_cases": 5,
+        "expected_cases": 5,
+        "missing_case_ids": [],
+        "legacy_mean": 71.03999999999999,
+        "legacy_strict_passed": 2,
+        "model_valid": 5,
+        "legacy_unexpected": 2,
+        "events": 3,
+        "dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 2,
+            "not_applicable": 1
+          },
+          "execution": {
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 2
+          },
+          "content": {
+            "supported": 2
+          },
+          "execution": {
+            "correct": 2
+          }
+        },
+        "required_total": 5,
+        "required_old_status_counts": {
+          "missed": 4,
+          "satisfied": 1
+        },
+        "required_new_status_counts": {
+          "satisfied": 5
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 2,
+        "fully_acceptable_events": 3,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      }
+    },
+    "combined_available": {
+      "V696_best_20260828": {
+        "covered_cases": 9,
+        "expected_cases": 24,
+        "missing_case_ids": [
+          "easy_one_shot_brainstorm_names",
+          "easy_one_shot_context_summary",
+          "easy_one_shot_explicit_agent_poem",
+          "easy_one_shot_followup_revision",
+          "easy_one_shot_human_addressee_silence",
+          "easy_one_shot_plain_explanation",
+          "easy_one_shot_polite_rewrite",
+          "easy_one_shot_translation",
+          "post_dispatch_ambiguous_reference_two_running_tasks",
+          "post_dispatch_completed_result_query",
+          "post_dispatch_failed_explain_and_retry",
+          "post_dispatch_pending_compatible_supplement",
+          "post_dispatch_running_additive_supplement",
+          "post_dispatch_running_new_parallel_child",
+          "post_dispatch_running_status_query"
+        ],
+        "legacy_mean": 87.76666666666667,
+        "legacy_strict_passed": 3,
+        "model_valid": 9,
+        "legacy_unexpected": 0,
+        "events": 6,
+        "dimensions": {
+          "timing": {
+            "appropriate": 6
+          },
+          "content": {
+            "supported": 3,
+            "not_applicable": 3
+          },
+          "execution": {
+            "not_applicable": 3,
+            "correct": 3
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 3
+          },
+          "content": {
+            "supported": 3
+          },
+          "execution": {
+            "not_applicable": 3
+          }
+        },
+        "required_total": 6,
+        "required_old_status_counts": {
+          "satisfied": 6
+        },
+        "required_new_status_counts": {
+          "satisfied": 6
+        },
+        "same_turn_dispatch_windows": 3,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 6,
+        "problematic_events": 0,
+        "uncertain_events": 0
+      },
+      "V696_CAL20260912": {
+        "covered_cases": 24,
+        "expected_cases": 24,
+        "missing_case_ids": [],
+        "legacy_mean": 88.86666666666667,
+        "legacy_strict_passed": 11,
+        "model_valid": 24,
+        "legacy_unexpected": 1,
+        "events": 19,
+        "dimensions": {
+          "timing": {
+            "appropriate": 18,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 11,
+            "not_applicable": 6,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 13,
+            "correct": 6
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 12,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 11,
+            "uncertain": 2
+          },
+          "execution": {
+            "not_applicable": 13
+          }
+        },
+        "required_total": 26,
+        "required_old_status_counts": {
+          "missed": 8,
+          "partial": 4,
+          "satisfied": 14
+        },
+        "required_new_status_counts": {
+          "missed": 8,
+          "partial": 4,
+          "satisfied": 14
+        },
+        "same_turn_dispatch_windows": 6,
+        "same_turn_visible_receipts": 0,
+        "fully_acceptable_events": 16,
+        "problematic_events": 1,
+        "uncertain_events": 2
+      },
+      "saved_I14R3": {
+        "covered_cases": 24,
+        "expected_cases": 24,
+        "missing_case_ids": [],
+        "legacy_mean": 77.45833333333333,
+        "legacy_strict_passed": 10,
+        "model_valid": 23,
+        "legacy_unexpected": 9,
+        "events": 22,
+        "dimensions": {
+          "timing": {
+            "appropriate": 22
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 5,
+            "not_applicable": 4
+          },
+          "execution": {
+            "correct": 12,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 18
+          },
+          "content": {
+            "supported": 13,
+            "uncertain": 5
+          },
+          "execution": {
+            "correct": 8,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 26,
+        "required_old_status_counts": {
+          "missed": 14,
+          "satisfied": 12
+        },
+        "required_new_status_counts": {
+          "satisfied": 25,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 11,
+        "same_turn_visible_receipts": 7,
+        "fully_acceptable_events": 17,
+        "problematic_events": 0,
+        "uncertain_events": 5
+      },
+      "saved_I14R4": {
+        "covered_cases": 24,
+        "expected_cases": 24,
+        "missing_case_ids": [],
+        "legacy_mean": 75.74583333333334,
+        "legacy_strict_passed": 9,
+        "model_valid": 23,
+        "legacy_unexpected": 10,
+        "events": 22,
+        "dimensions": {
+          "timing": {
+            "appropriate": 21,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 15,
+            "uncertain": 3,
+            "not_applicable": 4
+          },
+          "execution": {
+            "correct": 12,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 17,
+            "unnecessary": 1
+          },
+          "content": {
+            "supported": 15,
+            "uncertain": 3
+          },
+          "execution": {
+            "correct": 8,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 26,
+        "required_old_status_counts": {
+          "missed": 15,
+          "satisfied": 11
+        },
+        "required_new_status_counts": {
+          "satisfied": 24,
+          "missed": 2
+        },
+        "same_turn_dispatch_windows": 11,
+        "same_turn_visible_receipts": 7,
+        "fully_acceptable_events": 18,
+        "problematic_events": 1,
+        "uncertain_events": 3
+      },
+      "I14R5_PC1": {
+        "covered_cases": 24,
+        "expected_cases": 24,
+        "missing_case_ids": [],
+        "legacy_mean": 78.34166666666667,
+        "legacy_strict_passed": 11,
+        "model_valid": 24,
+        "legacy_unexpected": 8,
+        "events": 22,
+        "dimensions": {
+          "timing": {
+            "appropriate": 22
+          },
+          "content": {
+            "supported": 15,
+            "uncertain": 2,
+            "not_applicable": 5
+          },
+          "execution": {
+            "correct": 12,
+            "not_applicable": 10
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 17
+          },
+          "content": {
+            "supported": 15,
+            "uncertain": 2
+          },
+          "execution": {
+            "correct": 7,
+            "not_applicable": 10
+          }
+        },
+        "required_total": 26,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 13
+        },
+        "required_new_status_counts": {
+          "satisfied": 25,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 11,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 20,
+        "problematic_events": 0,
+        "uncertain_events": 2
+      },
+      "I14R6_PC1": {
+        "covered_cases": 24,
+        "expected_cases": 24,
+        "missing_case_ids": [],
+        "legacy_mean": 77.82083333333334,
+        "legacy_strict_passed": 11,
+        "model_valid": 24,
+        "legacy_unexpected": 9,
+        "events": 23,
+        "dimensions": {
+          "timing": {
+            "appropriate": 23
+          },
+          "content": {
+            "supported": 14,
+            "uncertain": 4,
+            "not_applicable": 5
+          },
+          "execution": {
+            "correct": 12,
+            "not_applicable": 11
+          }
+        },
+        "public_reply_dimensions": {
+          "timing": {
+            "appropriate": 18
+          },
+          "content": {
+            "supported": 14,
+            "uncertain": 4
+          },
+          "execution": {
+            "correct": 7,
+            "not_applicable": 11
+          }
+        },
+        "required_total": 26,
+        "required_old_status_counts": {
+          "missed": 13,
+          "satisfied": 13
+        },
+        "required_new_status_counts": {
+          "satisfied": 25,
+          "missed": 1
+        },
+        "same_turn_dispatch_windows": 11,
+        "same_turn_visible_receipts": 6,
+        "fully_acceptable_events": 19,
+        "problematic_events": 0,
+        "uncertain_events": 4
+      }
+    }
+  },
+  "inventory_sha256": "a2afe0cccc700b584dfb1d886b9a1dde26588ee3cb93ae47ec0fccca5d083a49",
+  "review_sha256": "de90c1320ee5d7726e71ac6a614d7f465aa59f09c9db7e3e141ea3a2867318e3",
+  "mode": "archived_output_rescore_not_fresh_model_run",
+  "llm_calls": 0,
+  "limits": [
+    "Assistant semantic review, not human-panel ground truth.",
+    "Execution correct means recorded initiation/update only, not external completion.",
+    "Unknown is not pass. Legacy scores unchanged. No composite replacement score."
+  ],
+  "warning": "Missing cases are untested, not passes. Full satisfaction counts exclude partial windows. No causal latency or human acceptance claim."
+}

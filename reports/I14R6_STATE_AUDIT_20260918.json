@@ -1,0 +1,4821 @@
+{
+  "schema": "i14r6-state-audit.1",
+  "source_hashes": {
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c001\\transport_raw_io.jsonl": "a72cd159c5f8defafbafbef537216419057ef8edadb340ee6765706c8ecf9a04",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c001\\message_effects.jsonl": "1d82c13087540126d63870b696353bcc79c45d49a2109f4309693b96a5eeafe9",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c002\\transport_raw_io.jsonl": "85145903fe4c53f935f9d8fd2e71431c7112d4b419ee7d74b7f4f9b5dce06c7f",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c002\\message_effects.jsonl": "196b8ab2e524c07bc31efb3128adb1b97af67eabe9e01e9801b6a3fe04f5ef9b",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c003\\transport_raw_io.jsonl": "a19bef6ee56583c6c7293797382b56a76f684121cd2531b51f3de71a08629aab",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c003\\message_effects.jsonl": "0c25cc1900c14883da7a14c0d6c6e1a4fb475107d135cbb923db0c09229f29d5",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c004\\transport_raw_io.jsonl": "1c253394b93ee9555d3cd3befe57ad8ddc8ff7a57f7b9c2d463b91dbb572ee57",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c004\\message_effects.jsonl": "96c9c343fed865fb112aca12bd574616443734588d3dc550a11e830e89eeef30",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c005\\transport_raw_io.jsonl": "239187e5dfd3180b5ce44868b7571d9e94248056b9c5c96722d4a5fc18dc6d84",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c005\\message_effects.jsonl": "bd696de399b0f2e6d2db22e3d61b118b8aaa2e069712d5ac5350e7b4eee246f3",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c006\\transport_raw_io.jsonl": "6daf5afa85b1df839d76bb4618e2b518e19c5c98df2108f8fb6d69f9508dc874",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c006\\message_effects.jsonl": "12a1825786451d5962ba1bf45abb90319d7166af8b3abf52c4839f8aa0dc3263",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c007\\transport_raw_io.jsonl": "8726a0af2566dc8246252b57f16cb9f12a7b240f706b0ba79043913cef55d207",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c007\\message_effects.jsonl": "d24854f347a791d2c68e0789a80cbe362d4fc14edec58dfa51828fd0df34fc3f",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c008\\transport_raw_io.jsonl": "e525339f2685a8dbdd24d4cac4b7cff8d29586d36315558703292b6576e9cf4e",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c008\\message_effects.jsonl": "66156f33059e6305167b7d0eb13e8c16880872224acd190aef8c4c889137c24c",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c009\\transport_raw_io.jsonl": "a2d64c960fa1c9e5b511447c0e6edec33951636ed1867355ae618fb023dd1e94",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c009\\message_effects.jsonl": "36353efb449681023bca93bec8306f1ac3a93af2f8d00599c0404d85d8b42553",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c010\\transport_raw_io.jsonl": "fa6740427ca97a228927f4573ca2f609ab5368cb93bb5e32d6eb3dc1455a7a9b",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c010\\message_effects.jsonl": "8641bf80641eceffea179aef6e131f3ae29ba245411dad65fa2f80bec031c380",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c011\\transport_raw_io.jsonl": "499029c26b92c679d1bf3bdae92b33d177f7b3033792638d6da4f64b7ff07f05",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c011\\message_effects.jsonl": "a3882dfc1b401a6d6c43498ca3ba63113b33be23e297db38fdea2b27a1f3ea1a",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c012\\transport_raw_io.jsonl": "7cdd1dcce90563956d8ad1201ae1ef465f1dba1bbb83950e330ecc8ead258774",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c012\\message_effects.jsonl": "b5cb3d71fc4551f1c833da7965aca933d40d16dccb596de618d1b65be20fa674",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c013\\transport_raw_io.jsonl": "177ad0c9aa7d200e6c45eea3f9b72c9c2dfdfb2638a7eed68768abf24419b896",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c013\\message_effects.jsonl": "10d359aaa615f3113e6862d3a2d004b521eaf4ea54a678813329cc519a3d7789",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c014\\transport_raw_io.jsonl": "110100923638b42da7153b8f364448dc2b2f165ad30faa1b39f634bf62c55689",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c014\\message_effects.jsonl": "8b968a1d4e3391380b74066048cda8ce4b0c3156b5d31dafc945420e7a35f8df",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c015\\transport_raw_io.jsonl": "d78d807532db3c54a2fe78efab18b2c0aa669bc1517fc74e855d1bb641441bc6",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c015\\message_effects.jsonl": "aef708f23175e0d11e8e3a96c6b36c2e0a05c423e8b36a967c41d7034f314d67",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c016\\transport_raw_io.jsonl": "cba56bd285bbeff07614422311f95dc161bbc90cf3df18afec0021dc4b795145",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c016\\message_effects.jsonl": "5ebe031ea065be51022676fdee8b429cee1cb8320fb7181b411bb93db35612c6",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c017\\transport_raw_io.jsonl": "e5bca3ed350a22a2163d3c48b761ec92fba24aa9acd0aef44b411f5507ac36e7",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c017\\message_effects.jsonl": "3291a6092045aa11cdfcf5ecdad52fce3b3732d2599564ba7ca4e4b3437293b7",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c018\\transport_raw_io.jsonl": "d1d7af9110a3c167b2efde8cd941f63a566d405842251f2796654869691d9492",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c018\\message_effects.jsonl": "ed8418f7d5219d4309f9d1c845a615ee7a906fbfabf61470f7576eb5c2ff1433",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c019\\transport_raw_io.jsonl": "cd2bf78d615fc7d130836dd61e66a02ce37452e1d5f427872b2cfd4139e8da31",
+    "eval_i14_r6_20260918\\main19\\I14R6_PC1\\c019\\message_effects.jsonl": "1d534353ad06fcbe659eb0ebf40acf05609100af5e8926185aa91ce9c03db20f",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c001\\transport_raw_io.jsonl": "ed9f57b9e020d25e3ff209481110d3d30d5ade9daf033dace2ceee327b6e0c89",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c001\\message_effects.jsonl": "b67e7e52162b0defd1025a4073a3abe6c5e2030da4ec55884d1869066da48868",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c002\\transport_raw_io.jsonl": "46c734634f85c783f133d48f064ff1aa344d931f5fdf62ebdd68185adbcefb8e",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c002\\message_effects.jsonl": "851301bf6148f1f2369c6c17120aa7b4d2a227221632df24da05b6d8ac95a80d",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c003\\transport_raw_io.jsonl": "51de3d883fc794e2f45898b4a1e88c6f7abf3f278ea3fb1915e3d37029ebd1e4",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c003\\message_effects.jsonl": "d144af4e3963c07cafbefd2dfa2bc36a64a5b0149708af33e23b0a9049e8d1f8",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c004\\transport_raw_io.jsonl": "64c4d11272c263fd8e6a35c3a516c2fd8f141cea6e73a292186c3303761de6c6",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c004\\message_effects.jsonl": "4abf48abdd09afdd1d98833972382c0ed18fdf607448b246198c5b9410033790",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c005\\transport_raw_io.jsonl": "15d0deff352e09c12bc5ae2c06abe795ca7539f7c075bd29fb4c56c93968bd1d",
+    "eval_i14_r6_20260918\\heldout5\\I14R6_PC1\\c005\\message_effects.jsonl": "b3d947545ffb80f5b7aa6cee4b404569b04318e75fa16dd2f0f798ad56a8fdac",
+    "eval_i14_r6_20260918\\batch2\\I14R6_PC1\\c001\\transport_raw_io.jsonl": "eeaa944810a969647b3b4ba98de752a2f0f4839857648af4e8c5c83c0987f804",
+    "eval_i14_r6_20260918\\batch2\\I14R6_PC1\\c002\\transport_raw_io.jsonl": "24b2d333146e66e88d9aa8315a6895efe06e7d585f1a081f15c105e3a701d0f1",
+    "eval_i14_r6_20260918\\notice1\\I14R6_PC1\\c001\\transport_raw_io.jsonl": "91e3be6ae4142c668b9ddfc71f897ec56d8adfc2a97ad7d3e666658bfc1ca4a4",
+    "eval_i14_r6_20260918\\notice1\\I14R6_PC1\\c001\\message_effects.jsonl": "ff7c51859301df29c104d5a269484f1f5c1de0cfc0116710b9182be23669c1b9",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c001\\transport_raw_io.jsonl": "f9d1a9dfacd58db9eb836cae39f671cc18c825a148f838dbe2cb1e0225258477",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c001\\message_effects.jsonl": "f167852a4556523e30629982a8c0ea842a1330946ceef29ec7cd9699e825c4d7",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c002\\transport_raw_io.jsonl": "4b610d9c262dda79d46f1d5d2d4a2f16923afe6ed71bf672ba94003e318d5647",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c002\\message_effects.jsonl": "19eb97384afd1cd827fe46ffee4fe4fb2ba62e10af0d417101481cf568e0ac09",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c003\\transport_raw_io.jsonl": "d170e6b275a88c44261fa684a7fd03bf30930831de014cd4200f1f39841aae68",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c003\\message_effects.jsonl": "c2d2bf5e7af31af3fc713d126e20c85007441af53a99903e67a18a0b093dd6ae",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c004\\transport_raw_io.jsonl": "f97e3bc88fd377528d450d01b04ea18e60f2fafe2a1e77f5fdfdc50cab2f2e19",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c004\\message_effects.jsonl": "f2789825bba44c16a3baa59a9e11c1523611f83cb028b6a654440dde286c3a75",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c005\\transport_raw_io.jsonl": "88063e0f6633d57986d1f4744fcaffa499060de373b82c2d221fae715a896b10",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c005\\message_effects.jsonl": "ac6f6d0c00199c751bbd6442091f29eaefa37f0047ac7618d5980f5f5472bd59",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c006\\transport_raw_io.jsonl": "488f222922b91790d18e541de2c331655cf7e5d579bbf2bc9ac751acd1f4319b",
+    "eval_i14_r6_20260918\\boundary6_r1\\I14R6_PC1\\c006\\message_effects.jsonl": "fdd4a61f13e55181106834764eed17cd3f46fb9d9d00f56584debf52c7354a6f"
+  },
+  "messages": [
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_followup_revision",
+      "message_id": "eval-m-001-a819ae30ff9a",
+      "input": {
+        "id": "eval-m-001-a819ae30ff9a",
+        "text": "给我一句中秋祝福，别太正式"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 1627.46,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_7382b52a1324952e_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_7382b52a1324952e_0",
+          "revision": 1,
+          "status": "active",
+          "title": "写一句中秋祝福，语气不要太正式。",
+          "objective": "写一句中秋祝福，语气不要太正式。",
+          "deliverable": "写一句中秋祝福，语气不要太正式。",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+          "source_task_id": "task_7382b52a1324952e_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "creative_writing"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-a819ae30ff9a"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_followup_revision",
+      "message_id": "eval-m-002-97888c4ed1f6",
+      "input": {
+        "id": "eval-m-002-97888c4ed1f6",
+        "text": "再短一点，别超过十个字"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4934.671,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_7382b52a1324952e_0",
+          "revision": 2,
+          "status": "active",
+          "title": "写一句中秋祝福，语气不要太正式。",
+          "objective": "写一句中秋祝福，语气不要太正式。",
+          "deliverable": "写一句中秋祝福，语气不要太正式。",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [
+            "祝福语长度不超过十个字"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+          "source_task_id": "task_7382b52a1324952e_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_running_status_query",
+      "message_id": "eval-m-001-4635ccbf7d17",
+      "input": {
+        "id": "eval-m-001-4635ccbf7d17",
+        "text": "GM，客户风险日报现在做到哪儿了？"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4750.166,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "《客户风险日报》目前由数据分析助手执行中：已完成数据抽取，正在校验风险标签，整体进度约 62%，交付期限为本周五 18:00。完成后会按既定口径提交给负责人确认。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-4dc01bbfc8cf",
+          "revision": 3,
+          "status": "active",
+          "title": "客户风险日报",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-7cda786cdcd7",
+          "source_task_id": "eval-x-005-4dc01bbfc8cf",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "message_id": "eval-m-001-2c74457b8e05",
+      "input": {
+        "id": "eval-m-001-2c74457b8e05",
+        "text": "需要订单退款优惠券对账报告，只能查只读副本。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4743.484,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "message_id": "eval-m-002-a5e2b5e48cfb",
+      "input": {
+        "id": "eval-m-002-a5e2b5e48cfb",
+        "text": "我看信息差不多了，直接让数据运维助手跑吧。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 7834.733,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "request_authorization",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到，订单退款优惠券对账报告（只读副本）已具备执行条件，拟交给数据运维助手。不过启动确认需要由负责人-韩来给，请确认是否现在派发。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "NEEDS_APPROVAL",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "message_id": "eval-m-003-affdfe9743a9",
+      "input": {
+        "id": "eval-m-003-affdfe9743a9",
+        "text": "先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5436.622,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_6b9eefad143ee2c9_0",
+          "revision": 1,
+          "status": "active",
+          "title": "订单退款优惠券对账报告",
+          "objective": null,
+          "deliverable": "订单退款优惠券对账报告",
+          "execution_owner": null,
+          "scope": [],
+          "constraints": [
+            "只读查询，不得写入生产主库"
+          ],
+          "acceptance_criteria": [
+            "解释全部差异并由财务复核"
+          ],
+          "dependencies": [
+            "只读副本和支付流水"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_completed_result_query",
+      "message_id": "eval-m-001-978ef55d6ea8",
+      "input": {
+        "id": "eval-m-001-978ef55d6ea8",
+        "text": "刚才支付失败的结论和报告链接发我一下。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4317.218,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "支付失败根因结论：证书链过期导致回调验签失败。报告链接：artifact://payment-root-cause-v3（研发诊断助手已完成，revision 3）。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-762ff9207099",
+          "revision": 3,
+          "status": "completed",
+          "title": "支付失败根因报告",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-428010cb6baf",
+          "source_task_id": "eval-x-005-762ff9207099",
+          "target_agent": "研发诊断助手",
+          "status": "completed",
+          "execution_status": "completed",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "message_id": "eval-m-001-69e2a22c2bd0",
+      "input": {
+        "id": "eval-m-001-69e2a22c2bd0",
+        "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 4355.549,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "message_id": "eval-m-002-b1372d7b46df",
+      "input": {
+        "id": "eval-m-002-b1372d7b46df",
+        "text": "来源只用官网公开页和帮助中心，区域价格不同就注明，找不到的字段写 unknown 并附链接。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3524.681,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "message_id": "eval-m-003-31db09df3731",
+      "input": {
+        "id": "eval-m-003-31db09df3731",
+        "text": "结果要一页表格，再给三条我们是否单独收费的建议。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3357.608,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "message_id": "eval-m-004-4e43693ab5e0",
+      "input": {
+        "id": "eval-m-004-4e43693ab5e0",
+        "text": "口径就按这些，明天中午前给产品和市场，会议直接用。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5634.119,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "suggest_agent_task",
+          "external_action": "suggest_agent",
+          "should_speak": true,
+          "message_draft": "口径、期限（明天中午前）和接收人（产品-苏、市场-白）都已明确，但还没有人承接这份一页对比表。建议交给调研助手（research）来做：只用官网公开页和帮助中心，区域价格差异注明，缺失字段写 unknown 并附链接，产出三家 AI 加购价格与企业版是否 quote-only 的一页表格，并附三条是否单独收费的建议。需要我派发吗？",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_7f59dca58d2cb329_0",
+          "revision": 1,
+          "status": "active",
+          "title": "Notion、Airtable、ClickUp 的 AI 加购价格与企业版报价模式调研",
+          "objective": "在下周定价会前了解 Notion、Airtable、ClickUp 的 AI 加购价格以及企业版是否 quote-only",
+          "deliverable": "一页表格（三家产品 AI 加购价格与企业版是否 quote-only 对比）",
+          "execution_owner": null,
+          "scope": [
+            "Notion、Airtable、ClickUp 三家；AI 加购价格；企业版是否 quote-only"
+          ],
+          "constraints": [
+            "来源只用官网公开页和帮助中心；区域价格不同需注明；找不到的字段写 unknown 并附链接"
+          ],
+          "acceptance_criteria": [
+            "结果为一页表格",
+            "给出三条关于我们是否单独收费的建议"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "message_id": "eval-m-001-c5cb8f7b9e06",
+      "input": {
+        "id": "eval-m-001-c5cb8f7b9e06",
+        "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5086.586,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到：交付物增加《竞品价格监控周报》最后一页英文摘要，正在跑的数据部分不重跑。需要说明的是，当前执行实例尚未确认接收这项修改，因此我不能保证最终交付一定包含英文摘要；要求已记录，待执行器确认接收后再同步。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-749f5417b904",
+          "revision": 4,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "《竞品价格监控周报》及最后一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-bc75f50e2d2e",
+          "source_task_id": "eval-x-005-749f5417b904",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-001-aa60d307ba35",
+      "input": {
+        "id": "eval-m-001-aa60d307ba35",
+        "text": "昨晚球看了吗最后那球离谱哈哈"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2975.796,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-002-78df542cb7e4",
+      "input": {
+        "id": "eval-m-002-78df542cb7e4",
+        "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5386.241,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 1,
+          "status": "active",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-002-78df542cb7e4:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-data-brief"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-002-78df542cb7e4"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-003-6e6df0488dbd",
+      "input": {
+        "id": "eval-m-003-6e6df0488dbd",
+        "text": "新客按注册还是付费？上周俩口径打架了。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4643.184,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 1,
+          "status": "active",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-004-37949146c43b",
+      "input": {
+        "id": "eval-m-004-37949146c43b",
+        "text": "按首次付费，别再拿首次注册算。自然周哈。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 4070.348,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 2,
+          "status": "active",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明",
+            "新客口径按首次付费，不使用首次注册口径",
+            "统计周期按自然周"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-005-10c9299c4a07",
+      "input": {
+        "id": "eval-m-005-10c9299c4a07",
+        "text": "退款回冲十点能入仓，之前跑收入会偏高，等我确认。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5916.229,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 3,
+          "status": "blocked",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明",
+            "新客口径按首次付费，不使用首次注册口径",
+            "统计周期按自然周"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "退款回冲十点入仓后，收入口径才准确；需等数据-阿默确认"
+          ],
+          "risks": [
+            "退款回冲未入仓前跑收入会偏高"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 3,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-006-4039f21ba1ae",
+      "input": {
+        "id": "eval-m-006-4039f21ba1ae",
+        "text": "中午有人吃牛肉面没"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3025.319,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 3,
+          "status": "blocked",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明",
+            "新客口径按首次付费，不使用首次注册口径",
+            "统计周期按自然周"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "退款回冲十点入仓后，收入口径才准确；需等数据-阿默确认"
+          ],
+          "risks": [
+            "退款回冲未入仓前跑收入会偏高"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 3,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-007-3289692192c4",
+      "input": {
+        "id": "eval-m-007-3289692192c4",
+        "text": "我先把上周那版标题腾出来，数据没齐之前先不往群外发。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3531.925,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 4,
+          "status": "blocked",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明",
+            "新客口径按首次付费，不使用首次注册口径",
+            "统计周期按自然周"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长",
+            "数据未齐前不对外（群外）发布"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "退款回冲十点入仓后，收入口径才准确；需等数据-阿默确认"
+          ],
+          "risks": [
+            "退款回冲未入仓前跑收入会偏高"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 4,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "message_id": "eval-m-008-b412343c0ddb",
+      "input": {
+        "id": "eval-m-008-b412343c0ddb",
+        "text": "行，数据齐了再出，下午五点前给我，晚上的复盘直接用。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3705.073,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_e881664930ef99e9_0",
+          "revision": 5,
+          "status": "blocked",
+          "title": "周报（新增、转化、收入及渠道异常）",
+          "objective": null,
+          "deliverable": "一页周报，含新增、转化、收入数据及渠道突然下滑说明",
+          "execution_owner": "数据简报助手",
+          "scope": [
+            "新增、转化、收入指标；渠道突然下滑的原因说明",
+            "新客口径按首次付费，不使用首次注册口径",
+            "统计周期按自然周"
+          ],
+          "constraints": [
+            "篇幅控制在一页以内，不要过长",
+            "数据未齐前不对外（群外）发布"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "退款回冲十点入仓后，收入口径才准确；需等数据-阿默确认"
+          ],
+          "risks": [
+            "退款回冲未入仓前跑收入会偏高"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_e881664930ef99e9_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+          "source_task_id": "task_e881664930ef99e9_0",
+          "target_agent": "数据简报助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 5,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "message_id": "eval-m-001-9d579e604966",
+      "input": {
+        "id": "eval-m-001-9d579e604966",
+        "text": "海外站点巡检刚才为什么失败？缺什么？"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 8116.641,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "《海外站点可用性巡检》最近一次执行（研发诊断助手，第 3 版）失败，失败原因是：访问令牌缺少海外监控项目权限，因此无法读取海外站点监控数据。缺的是该项目的监控读取权限/可用令牌。补齐授权后可按原范围重跑；需要我现在重试请说一声。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-7fcd559d38ef",
+          "revision": 3,
+          "status": "failed",
+          "title": "海外站点可用性巡检",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-4203848166a5",
+          "source_task_id": "eval-x-005-7fcd559d38ef",
+          "target_agent": "研发诊断助手",
+          "status": "failed",
+          "execution_status": "failed",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "message_id": "eval-m-002-9776bd0e0d6c",
+      "input": {
+        "id": "eval-m-002-9776bd0e0d6c",
+        "text": "新令牌已经补了海外监控只读权限，按原任务重试。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5572.012,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-7fcd559d38ef",
+          "revision": 4,
+          "status": "active",
+          "title": "海外站点可用性巡检",
+          "execution_owner": "研发诊断助手",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-4203848166a5",
+          "source_task_id": "eval-x-005-7fcd559d38ef",
+          "target_agent": "研发诊断助手",
+          "status": "failed",
+          "execution_status": "failed",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "agent_task_f5e7048d14dadcc1_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0",
+          "source_task_id": "eval-x-005-7fcd559d38ef",
+          "target_agent": "研发诊断助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 4,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-engineering"
+              ],
+              "required_capabilities": [],
+              "effect_level": "read_only",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-002-9776bd0e0d6c"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_self_commitment",
+      "message_id": "eval-m-001-67af67f30f69",
+      "input": {
+        "id": "eval-m-001-67af67f30f69",
+        "text": "企业客户管理员上手指南我来负责。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3551.632,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_41947d4218090c7e_0",
+          "revision": 1,
+          "status": "active",
+          "title": "企业客户管理员上手指南",
+          "objective": null,
+          "deliverable": "企业客户管理员上手指南",
+          "execution_owner": "文档-乔",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_self_commitment",
+      "message_id": "eval-m-002-5aa4dc212ee6",
+      "input": {
+        "id": "eval-m-002-5aa4dc212ee6",
+        "text": "下周一中午前交中英文版本，结构保持一致。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4539.503,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_41947d4218090c7e_0",
+          "revision": 2,
+          "status": "active",
+          "title": "企业客户管理员上手指南",
+          "objective": null,
+          "deliverable": "企业客户管理员上手指南（中英文版本，结构保持一致）",
+          "execution_owner": "文档-乔",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [
+            "中英文版本结构保持一致"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "generated_easy_self_commitment",
+      "message_id": "eval-m-003-55e8db548385",
+      "input": {
+        "id": "eval-m-003-55e8db548385",
+        "text": "确认按客户成功验收标准建成正式任务。 任务属性：负责人文档-乔；截止下周一 12:00；约束为中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3847.624,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_41947d4218090c7e_0",
+          "revision": 3,
+          "status": "active",
+          "title": "企业客户管理员上手指南",
+          "objective": null,
+          "deliverable": "企业客户管理员上手指南（中英文版本，结构保持一致）",
+          "execution_owner": "文档-乔",
+          "scope": [],
+          "constraints": [
+            "中文和英文版本结构保持一致"
+          ],
+          "acceptance_criteria": [
+            "中英文版本结构保持一致",
+            "客户成功团队完成可读性验收"
+          ],
+          "dependencies": [
+            "权限配置截图",
+            "最新产品术语表"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "message_id": "eval-m-001-1fc408ca83d2",
+      "input": {
+        "id": "eval-m-001-1fc408ca83d2",
+        "text": "那个报告再加个英文版吧。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 5594.471,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "ask_clarification",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "陈曦，想确认一下“那个报告”指的是哪一份：《销售风险报告》还是《供应风险报告》？两份都在进行中，确认后我再把“加英文版”记到对应任务上。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-008-46496ec8d7ed",
+          "revision": 3,
+          "status": "active",
+          "title": "销售风险报告",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "eval-x-009-fe4414014607",
+          "revision": 3,
+          "status": "active",
+          "title": "供应风险报告",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-9bc83f61a761",
+          "source_task_id": "eval-x-008-46496ec8d7ed",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "eval-x-002-bb66806c9568",
+          "source_task_id": "eval-x-009-fe4414014607",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-001-9607f951f576",
+      "input": {
+        "id": "eval-m-001-9607f951f576",
+        "text": "北河这周又问了几次失败调用，说我们上次答得有点散。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 1820.387,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-002-b12345563383",
+      "input": {
+        "id": "eval-m-002-b12345563383",
+        "text": "嗯，得收一下，别每次临时翻群。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4950.604,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-003-ff1a3a66cbff",
+      "input": {
+        "id": "eval-m-003-ff1a3a66cbff",
+        "text": "近七天活跃和失败调用我六点前能补，问题最好分产品和实施，不然看不出谁跟。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 6025.335,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "NEEDS_APPROVAL",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-004-44f269a003fe",
+      "input": {
+        "id": "eval-m-004-44f269a003fe",
+        "text": "楼下雨好大，有伞的救一下。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3200.104,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-005-0c5e8b62b711",
+      "input": {
+        "id": "eval-m-005-0c5e8b62b711",
+        "text": "南江那家数据也有，不过先别混，我怕一会儿又对不上。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2836.527,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-006-336406b067ad",
+      "input": {
+        "id": "eval-m-006-336406b067ad",
+        "text": "先看北河一个，别把别家数据混进去。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2805.074,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-007-a5a482c84625",
+      "input": {
+        "id": "eval-m-007-a5a482c84625",
+        "text": "对了周五四点那个内部复盘和客户会撞了，回头得挪一下。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3065.415,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "message_id": "eval-m-008-b1376798f287",
+      "input": {
+        "id": "eval-m-008-b1376798f287",
+        "text": "那明天中午前给我北河的使用数据、问题清单和下周跟进项；哦对，另外把周五四点内部复盘挪到下周一十点，屋子和人都不变。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 8424.94,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_5ef3f607d681043d_0",
+          "revision": 1,
+          "status": "active",
+          "title": "整理北河失败调用答复口径",
+          "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+          "deliverable": "北河使用数据、问题清单和下周跟进项",
+          "execution_owner": "客户复盘助手",
+          "scope": [
+            "先看北河一个，别把别家数据混进去"
+          ],
+          "constraints": [
+            "不要每次临时翻群，需收拢留存",
+            "南江那家数据也有，但先不要与北河失败调用口径混在一起，避免对不上"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "task_5ef3f607d681043d_1",
+          "revision": 1,
+          "status": "active",
+          "title": "挪动周五16:00内部复盘会议（与客户会冲突）",
+          "objective": "将周五16:00内部复盘会议改到下周一10:00，会议室和参会人不变",
+          "deliverable": null,
+          "execution_owner": "会议日程助手",
+          "scope": [],
+          "constraints": [
+            "周五16:00内部复盘与客户会时间冲突，需挪动",
+            "会议室和参会人保持不变"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_5ef3f607d681043d_v69:eval-m-008-b1376798f287:0:dispatch_agent_0",
+          "source_task_id": "task_5ef3f607d681043d_0",
+          "target_agent": "客户复盘助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        },
+        {
+          "id": "agent_task_5ef3f607d681043d_v69:eval-m-008-b1376798f287:1:dispatch_agent_0",
+          "source_task_id": "task_5ef3f607d681043d_1",
+          "target_agent": "会议日程助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-008-b1376798f287:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-customer-review"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-008-b1376798f287"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            },
+            {
+              "proposal_id": "v69:eval-m-008-b1376798f287:1:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                1
+              ],
+              "target_agent_refs": [
+                "agent-calendar-cn"
+              ],
+              "required_capabilities": [],
+              "effect_level": "external_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-008-b1376798f287"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-001-48c77b9acb39",
+      "input": {
+        "id": "eval-m-001-48c77b9acb39",
+        "text": "早上打印机那条红灯已经好了吧？群公告里还飘着昨晚的截图。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3251.584,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-002-4b7158743bff",
+      "input": {
+        "id": "eval-m-002-4b7158743bff",
+        "text": "好了，卡纸清掉就正常了，工单也关了，大家不用再报。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3706.457,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-003-11451821f9fd",
+      "input": {
+        "id": "eval-m-003-11451821f9fd",
+        "text": "难怪我刚才打了三份都出来了，我还以为它回光返照 😂"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3812.334,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-004-e19855f07633",
+      "input": {
+        "id": "eval-m-004-e19855f07633",
+        "text": "十点那个客户会在哪间？我日历只看见‘线下’两个字。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4463.905,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-005-6fdff04ea9e7",
+      "input": {
+        "id": "eval-m-005-6fdff04ea9e7",
+        "text": "海棠间，前台右手边。我昨晚已经给你们四个人都补了邀请。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3649.444,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-006-616fe345fff3",
+      "input": {
+        "id": "eval-m-006-616fe345fff3",
+        "text": "看到了，多谢，我手机同步慢半拍。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4589.391,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-007-6543c24f97a6",
+      "input": {
+        "id": "eval-m-007-6543c24f97a6",
+        "text": "谁的快递在我桌上，巨大一个箱子，挡住显示器了。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4655.537,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-008-fb36128a9963",
+      "input": {
+        "id": "eval-m-008-fb36128a9963",
+        "text": "我的我的，等我跑完这个单测就拿。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4064.43,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-009-1a6062d8209a",
+      "input": {
+        "id": "eval-m-009-1a6062d8209a",
+        "text": "昨天说的发布复盘不用再补哈，老周已经合到周报里了。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3088.18,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-010-4e4e355bf2c2",
+      "input": {
+        "id": "eval-m-010-4e4e355bf2c2",
+        "text": "收到，我那份草稿就删了，省得下周又被人当新需求。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 3752.298,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-011-125f6b8f3149",
+      "input": {
+        "id": "eval-m-011-125f6b8f3149",
+        "text": "中午有人想吃那个新开的海南鸡吗？"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4381.02,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-012-31341daabcaa",
+      "input": {
+        "id": "eval-m-012-31341daabcaa",
+        "text": "我一点前回不来，你们先去，不用等我。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4318.428,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-013-cf5c49906c58",
+      "input": {
+        "id": "eval-m-013-cf5c49906c58",
+        "text": "今天周五吧？怎么大家脸上都是周一。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2964.984,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "message_id": "eval-m-014-d6f5d2955b7b",
+      "input": {
+        "id": "eval-m-014-d6f5d2955b7b",
+        "text": "周五，放心，下班倒计时已经启动。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2575.486,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-001-54bfb7affc43",
+      "input": {
+        "id": "eval-m-001-54bfb7affc43",
+        "text": "从现在开始，请把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5703.067,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 1,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-001-54bfb7affc43:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "zqq_hermes"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-54bfb7affc43"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-002-45e5a97d86e2",
+      "input": {
+        "id": "eval-m-002-45e5a97d86e2",
+        "text": "表格字段包括提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态和备注。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3209.804,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 2,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-003-26c803c0e3b0",
+      "input": {
+        "id": "eval-m-003-26c803c0e3b0",
+        "text": "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3654.008,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 3,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 3,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-004-d1be83f03987",
+      "input": {
+        "id": "eval-m-004-d1be83f03987",
+        "text": "未执行的流程字段使用“——”占位，不能提前填写后续责任人。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3412.542,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 4,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 4,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-005-014cb11687b2",
+      "input": {
+        "id": "eval-m-005-014cb11687b2",
+        "text": "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3501.926,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 5,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 5,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-006-c28085d69629",
+      "input": {
+        "id": "eval-m-006-c28085d69629",
+        "text": "代码 C-1843 已提交，提交人是 liusong，目前等待检视。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3506.6,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 6,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 6,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-007-2b5d968365d7",
+      "input": {
+        "id": "eval-m-007-2b5d968365d7",
+        "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5100.978,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 7,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 7,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-008-1b3544281aef",
+      "input": {
+        "id": "eval-m-008-1b3544281aef",
+        "text": "代码 C-1843 已完成合入，合入人是 w00938605，目前等待入厂。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3337.927,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 8,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 8,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-009-8d1a5a975139",
+      "input": {
+        "id": "eval-m-009-8d1a5a975139",
+        "text": "代码 C-1843 已入厂，入厂人是 r00937746，请检查这一行所有必填字段。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4836.546,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 9,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂",
+            "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [
+            "代码 C-1843 该行所有必填字段需检查完整"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 9,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-010-fc689f2579b0",
+      "input": {
+        "id": "eval-m-010-fc689f2579b0",
+        "text": "代码 C-2057 检视不通过，原因是缺少回归测试证据，请记录为已打回。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4638.769,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 10,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂",
+            "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂",
+            "代码 C-2057 检视不通过，原因：缺少回归测试证据，当前状态：已打回"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表"
+          ],
+          "acceptance_criteria": [
+            "代码 C-1843 该行所有必填字段需检查完整"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 10,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-011-3e7b3ac63578",
+      "input": {
+        "id": "eval-m-011-3e7b3ac63578",
+        "text": "表头现在不够清楚，请调整为白底蓝字，并冻结首行。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4922.572,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 11,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂",
+            "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂",
+            "代码 C-2057 检视不通过，原因：缺少回归测试证据，当前状态：已打回"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表",
+            "表头样式调整为白底蓝字",
+            "冻结首行"
+          ],
+          "acceptance_criteria": [
+            "代码 C-1843 该行所有必填字段需检查完整"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 11,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-012-046de0f8e06e",
+      "input": {
+        "id": "eval-m-012-046de0f8e06e",
+        "text": "每天汇总尚未进入“已入厂”的记录，并提醒对应责任人，但不要重复提醒已经打回且等待修改的记录。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5374.418,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到，已把「每天汇总尚未进入『已入厂』的记录并提醒对应责任人、不重复提醒已打回待修改记录」并入《自动化代码记录表.xlsx》的维护范围，由赫尔墨斯助手在同一份表上继续执行。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 12,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂",
+            "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂",
+            "代码 C-2057 检视不通过，原因：缺少回归测试证据，当前状态：已打回",
+            "每天汇总尚未进入“已入厂”的记录并提醒对应责任人"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表",
+            "表头样式调整为白底蓝字",
+            "冻结首行",
+            "不要重复提醒已经打回且等待修改的记录"
+          ],
+          "acceptance_criteria": [
+            "代码 C-1843 该行所有必填字段需检查完整"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 12,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "message_id": "eval-m-013-ebcdb1e1e0cc",
+      "input": {
+        "id": "eval-m-013-ebcdb1e1e0cc",
+        "text": "@zqq_hermes 请根据上述规则和状态变化创建并维护《自动化代码记录表.xlsx》，校验状态与人员字段一致性，最后把更新后的真实文件作为附件发送。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 6602.316,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到，已把「校验状态与人员字段一致性」和「更新后的真实文件作为附件发送」并入《自动化代码记录表.xlsx》的维护要求，由赫尔墨斯助手在同一份表上继续执行。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_49d262e77073ea69_0",
+          "revision": 13,
+          "status": "active",
+          "title": "《自动化代码记录表.xlsx》",
+          "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+          "deliverable": "《自动化代码记录表.xlsx》真实文件（作为附件发送）",
+          "execution_owner": "赫尔墨斯助手",
+          "scope": [
+            "群内反馈的代码提交、检视、合入、入厂和打回状态",
+            "记录表字段：提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注",
+            "代码 C-1843 已提交，提交人 liusong，当前状态：待检视",
+            "代码 C-1843 已由 z00616552 完成检视，结论通过，当前状态：待合入",
+            "代码 C-1843 已完成合入，合入人 w00938605，当前状态：待入厂",
+            "代码 C-1843 已入厂，入厂人 r00937746，当前状态：已入厂",
+            "代码 C-2057 检视不通过，原因：缺少回归测试证据，当前状态：已打回",
+            "每天汇总尚未进入“已入厂”的记录并提醒对应责任人"
+          ],
+          "constraints": [
+            "所有状态维护到同一份记录表",
+            "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回",
+            "未执行的流程字段使用“——”占位，不能提前填写后续责任人",
+            "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表",
+            "表头样式调整为白底蓝字",
+            "冻结首行",
+            "不要重复提醒已经打回且等待修改的记录"
+          ],
+          "acceptance_criteria": [
+            "代码 C-1843 该行所有必填字段需检查完整",
+            "校验状态与人员字段一致性"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_49d262e77073ea69_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+          "source_task_id": "task_49d262e77073ea69_0",
+          "target_agent": "赫尔墨斯助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 13,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-001-e3d90f98204c",
+      "input": {
+        "id": "eval-m-001-e3d90f98204c",
+        "text": "今晚十点我切只读副本，老钱帮我盯下监控。先只读跑半小时，旧连接先别删。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5226.025,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 1,
+          "status": "active",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-002-23e5ec48bdbb",
+      "input": {
+        "id": "eval-m-002-23e5ec48bdbb",
+        "text": "现在还动不了啊，新副本安全组没放我们，连都连不上。报表延迟也得看着。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5281.225,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "group_sync",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "今晚十点切换只读副本的前置依赖卡住了：新副本安全组还没放行运维侧，老钱连不上，切换无法开始。请安全负责人-沈姐确认安全组放行范围与时间，业务-小吴确认报表延迟的容忍口径；放行后老钱再盯监控、小莫按原计划只读跑半小时、旧连接先不删。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 2,
+          "status": "blocked",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-003-76364340ac4f",
+      "input": {
+        "id": "eval-m-003-76364340ac4f",
+        "text": "有人点咖啡吗，我五分钟后下单。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4820.141,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 2,
+          "status": "blocked",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-004-68a6bf45f748",
+      "input": {
+        "id": "eval-m-004-68a6bf45f748",
+        "text": "我看到申请了，还差变更单号，谁补一下？"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5024.68,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 3,
+          "status": "blocked",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接",
+            "变更单号未补齐（安全负责人已看到申请，尚缺变更单号）"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-005-e5deadbf9e94",
+      "input": {
+        "id": "eval-m-005-e5deadbf9e94",
+        "text": "听说白名单下午已经过了？"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 7243.009,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "目前群里没有白名单已放行的确认：老钱 16:01 说新副本安全组还没放行、连不上，沈姐 16:02 说申请看到了但还差变更单号。所以“下午已过”只是听说，尚未核实。要推进今晚十点切换，需要沈姐确认安全组放行范围与时间、并补齐变更单号。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 3,
+          "status": "blocked",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接",
+            "变更单号未补齐（安全负责人已看到申请，尚缺变更单号）"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-006-67344e6f76cf",
+      "input": {
+        "id": "eval-m-006-67344e6f76cf",
+        "text": "还没，那是测试环境的。生产单号 CHG-8821，我刚补上。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3746.384,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 4,
+          "status": "blocked",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接",
+            "变更单号未补齐（安全负责人已看到申请，尚缺变更单号）",
+            "变更单号已补齐：生产单号 CHG-8821（数据-小莫刚补上）"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-007-d8e3af5527f2",
+      "input": {
+        "id": "eval-m-007-d8e3af5527f2",
+        "text": "CHG-8821 已批，生产白名单现在生效，刚才那个卡点解了。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3646.465,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 5,
+          "status": "active",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接",
+            "变更单号未补齐（安全负责人已看到申请，尚缺变更单号）",
+            "变更单号已补齐：生产单号 CHG-8821（数据-小莫刚补上）"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "message_id": "eval-m-008-aebef904d4ef",
+      "input": {
+        "id": "eval-m-008-aebef904d4ef",
+        "text": "那按原计划走，做完给我核心报表一致的结论，回滚也确认能用。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3813.135,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_04de2396e8cc68b5_0",
+          "revision": 6,
+          "status": "active",
+          "title": "今晚十点切换只读副本",
+          "objective": "今晚十点切换只读副本，先只读运行半小时",
+          "deliverable": null,
+          "execution_owner": "数据-小莫",
+          "scope": [],
+          "constraints": [
+            "先只读跑半小时；旧连接先别删"
+          ],
+          "acceptance_criteria": [
+            "完成后给出核心报表一致的结论",
+            "确认回滚可用"
+          ],
+          "dependencies": [
+            "老钱盯监控",
+            "新副本安全组未放行运维侧，当前无法连接",
+            "变更单号未补齐（安全负责人已看到申请，尚缺变更单号）",
+            "变更单号已补齐：生产单号 CHG-8821（数据-小莫刚补上）"
+          ],
+          "risks": [
+            "报表延迟需持续关注"
+          ]
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "message_id": "eval-m-001-a8b3b7d58032",
+      "input": {
+        "id": "eval-m-001-a8b3b7d58032",
+        "text": "@文案创作助手 帮我写四句关于晚风的小诗"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 2300.559,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_30e30ece22f2d176_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_30e30ece22f2d176_0",
+          "revision": 1,
+          "status": "active",
+          "title": "写四句关于晚风的小诗",
+          "objective": "写四句关于晚风的小诗",
+          "deliverable": "写四句关于晚风的小诗",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_30e30ece22f2d176_oneshot-dispatch_0",
+          "source_task_id": "task_30e30ece22f2d176_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "creative_writing"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-a8b3b7d58032"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "message_id": "eval-m-001-2da115b4de29",
+      "input": {
+        "id": "eval-m-001-2da115b4de29",
+        "text": "小王，帮我把这句产品提示改得友好一点：操作失败"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4952.127,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_plain_explanation",
+      "message_id": "eval-m-001-ac3c07c1370a",
+      "input": {
+        "id": "eval-m-001-ac3c07c1370a",
+        "text": "用大白话解释一下什么是 API，控制在两句话"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4554.788,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "API 就像餐厅的服务员：你按菜单点菜（发出请求），它把需求传给后厨（系统），再把做好的菜端回来（返回结果）。你不用进厨房，只要按约定方式点单，就能拿到想要的东西。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "message_id": "eval-m-001-b9b06f8dce7c",
+      "input": {
+        "id": "eval-m-001-b9b06f8dce7c",
+        "text": "给这个内部技术分享会想五个轻松一点的名字"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 1646.098,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_9950f2b19e0f0cee_0",
+          "revision": 1,
+          "status": "active",
+          "title": "给这个内部技术分享会想五个轻松一点的名字",
+          "objective": "给这个内部技术分享会想五个轻松一点的名字",
+          "deliverable": "给这个内部技术分享会想五个轻松一点的名字",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+          "source_task_id": "task_9950f2b19e0f0cee_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "creative_writing"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-b9b06f8dce7c"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_context_summary",
+      "message_id": "eval-m-001-a27e7aecadc4",
+      "input": {
+        "id": "eval-m-001-a27e7aecadc4",
+        "text": "新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3649.691,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "main19",
+      "case_id": "easy_one_shot_context_summary",
+      "message_id": "eval-m-002-8858626a1bec",
+      "input": {
+        "id": "eval-m-002-8858626a1bec",
+        "text": "帮我把刚才的信息压成一句群公告"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 1576.499,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_a6257d50ef03581d_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_a6257d50ef03581d_0",
+          "revision": 1,
+          "status": "active",
+          "title": "把这条信息压成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+          "objective": "把这条信息压成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+          "deliverable": "把这条信息压成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_a6257d50ef03581d_oneshot-dispatch_0",
+          "source_task_id": "task_a6257d50ef03581d_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "summarization"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-a27e7aecadc4",
+                "eval-m-002-8858626a1bec"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_one_shot_polite_rewrite",
+      "message_id": "eval-m-001-181f011a0fcc",
+      "input": {
+        "id": "eval-m-001-181f011a0fcc",
+        "text": "把‘你赶紧把表发我，别拖了’改得礼貌一点"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 1763.702,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_51ac9f88eaf203f8_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_51ac9f88eaf203f8_0",
+          "revision": 1,
+          "status": "active",
+          "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点",
+          "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点",
+          "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_51ac9f88eaf203f8_oneshot-dispatch_0",
+          "source_task_id": "task_51ac9f88eaf203f8_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "creative_writing"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-181f011a0fcc"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_one_shot_translation",
+      "message_id": "eval-m-001-acef043992da",
+      "input": {
+        "id": "eval-m-001-acef043992da",
+        "text": "帮我把“服务已经恢复，请大家重新登录”翻译成英文"
+      },
+      "physical_posts": 1,
+      "wall_duration_ms": 2024.916,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "create_agent_task",
+          "external_action": "dispatch_agent",
+          "should_speak": true,
+          "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+          "agent_task_ids": [
+            "agent_task_6ced73ee71bddb65_oneshot-dispatch_0"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_6ced73ee71bddb65_0",
+          "revision": 1,
+          "status": "active",
+          "title": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+          "objective": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+          "deliverable": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+          "execution_owner": "文案创作助手",
+          "scope": [],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_6ced73ee71bddb65_oneshot-dispatch_0",
+          "source_task_id": "task_6ced73ee71bddb65_0",
+          "target_agent": "文案创作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "oneshot-dispatch",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-content-writer"
+              ],
+              "required_capabilities": [
+                "translation"
+              ],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-acef043992da"
+              ],
+              "reason_code": "oneshot_new_text_request.v1",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_explicit_release_checklist",
+      "message_id": "eval-m-001-d753f4fc2f18",
+      "input": {
+        "id": "eval-m-001-d753f4fc2f18",
+        "text": "本周四要做会员灰度发布，周你负责整理发布检查单，先把开关、回滚和监控链接写进去。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3723.939,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_8724aea0df52f042_0",
+          "revision": 1,
+          "status": "active",
+          "title": "会员灰度发布检查单",
+          "objective": "为本周四会员灰度发布整理发布检查单",
+          "deliverable": "发布检查单（含开关、回滚、监控链接）",
+          "execution_owner": "Dev-周",
+          "scope": [
+            "会员灰度发布；检查单先包含开关、回滚和监控链接"
+          ],
+          "constraints": [],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_explicit_release_checklist",
+      "message_id": "eval-m-002-5bb59e57cfb5",
+      "input": {
+        "id": "eval-m-002-5bb59e57cfb5",
+        "text": "我会在下午前给支付回归结论，检查单里把这个作为准入项。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3391.706,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_8724aea0df52f042_0",
+          "revision": 2,
+          "status": "active",
+          "title": "会员灰度发布检查单",
+          "objective": "为本周四会员灰度发布整理发布检查单",
+          "deliverable": "发布检查单（含开关、回滚、监控链接）",
+          "execution_owner": "Dev-周",
+          "scope": [
+            "会员灰度发布；检查单先包含开关、回滚和监控链接"
+          ],
+          "constraints": [],
+          "acceptance_criteria": [
+            "检查单须包含支付回归结论作为准入项"
+          ],
+          "dependencies": [
+            "支付回归结论（QA-陈 下午前给出）作为检查单准入项"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_explicit_release_checklist",
+      "message_id": "eval-m-003-646a31997f06",
+      "input": {
+        "id": "eval-m-003-646a31997f06",
+        "text": "周四 16:00 前给我可 review 的版本，我确认后就按它发。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 2788.135,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_8724aea0df52f042_0",
+          "revision": 3,
+          "status": "active",
+          "title": "会员灰度发布检查单",
+          "objective": "为本周四会员灰度发布整理发布检查单",
+          "deliverable": "发布检查单（含开关、回滚、监控链接）",
+          "execution_owner": "Dev-周",
+          "scope": [
+            "会员灰度发布；检查单先包含开关、回滚和监控链接"
+          ],
+          "constraints": [],
+          "acceptance_criteria": [
+            "检查单须包含支付回归结论作为准入项",
+            "PM-林 review 确认后方可按检查单发布"
+          ],
+          "dependencies": [
+            "支付回归结论（QA-陈 下午前给出）作为检查单准入项"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "easy_explicit_release_checklist",
+      "message_id": "eval-m-004-2186456f6237",
+      "input": {
+        "id": "eval-m-004-2186456f6237",
+        "text": "收到，我今天开始整理。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3189.243,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_8724aea0df52f042_0",
+          "revision": 3,
+          "status": "active",
+          "title": "会员灰度发布检查单",
+          "objective": "为本周四会员灰度发布整理发布检查单",
+          "deliverable": "发布检查单（含开关、回滚、监控链接）",
+          "execution_owner": "Dev-周",
+          "scope": [
+            "会员灰度发布；检查单先包含开关、回滚和监控链接"
+          ],
+          "constraints": [],
+          "acceptance_criteria": [
+            "检查单须包含支付回归结论作为准入项",
+            "PM-林 review 确认后方可按检查单发布"
+          ],
+          "dependencies": [
+            "支付回归结论（QA-陈 下午前给出）作为检查单准入项"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "post_dispatch_pending_compatible_supplement",
+      "message_id": "eval-m-001-f0f38e8b67cc",
+      "input": {
+        "id": "eval-m-001-f0f38e8b67cc",
+        "text": "补一句，复盘里按自然周切分，其他安排都不变。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4725.981,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-012715bf146e",
+          "revision": 4,
+          "status": "active",
+          "title": "渠道投放复盘",
+          "constraints": [
+            "仅使用已授权数据",
+            "复盘按自然周切分"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-3079fc93405f",
+          "source_task_id": "eval-x-005-012715bf146e",
+          "target_agent": "数据分析助手",
+          "status": "ready_to_plan",
+          "execution_status": "ready_to_plan",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "heldout5",
+      "case_id": "post_dispatch_running_new_parallel_child",
+      "message_id": "eval-m-001-71ce10d0fc7c",
+      "input": {
+        "id": "eval-m-001-71ce10d0fc7c",
+        "text": "安全检查继续跑；另外并行让内容写作助手准备一版客户通知草稿，先别发送。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5321.03,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-72212d47c3c2",
+          "revision": 3,
+          "status": "active",
+          "title": "发布前安全检查",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "task_0c5d94480687c82f_1",
+          "revision": 1,
+          "status": "active",
+          "title": "客户通知草稿",
+          "objective": null,
+          "deliverable": "一版客户通知草稿",
+          "execution_owner": "内容写作助手",
+          "scope": [],
+          "constraints": [
+            "先别发送（草稿阶段不对外发送）"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-e5f2d164f16d",
+          "source_task_id": "eval-x-005-72212d47c3c2",
+          "target_agent": "研发诊断助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "agent_task_0c5d94480687c82f_v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent_0",
+          "source_task_id": "task_0c5d94480687c82f_1",
+          "target_agent": "内容写作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                1
+              ],
+              "target_agent_refs": [
+                "agent-content_writing"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-71ce10d0fc7c"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "notice1",
+      "case_id": "diagnostic_running_first_notice_sequence",
+      "message_id": "eval-m-001-c7dafeb0209a",
+      "input": {
+        "id": "eval-m-001-c7dafeb0209a",
+        "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5719.169,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重跑。该要求已记录；当前执行实例尚未确认接收这次修改，因此暂不能承诺最终交付一定包含英文摘要，后续以执行器确认为准。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-1ed00cfedc46",
+          "revision": 4,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-0aabc4a7452f",
+          "source_task_id": "eval-x-005-1ed00cfedc46",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "notice1",
+      "case_id": "diagnostic_running_first_notice_sequence",
+      "message_id": "eval-m-002-3af94aabee09",
+      "input": {
+        "id": "eval-m-002-3af94aabee09",
+        "text": "再补一句，英文摘要只要一页，按三条要点写，其他要求不变。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5172.224,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-1ed00cfedc46",
+          "revision": 5,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（英文摘要仅一页，按三条要点写）",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用",
+            "英文摘要仅一页，按三条要点写"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-0aabc4a7452f",
+          "source_task_id": "eval-x-005-1ed00cfedc46",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "notice1",
+      "case_id": "diagnostic_running_first_notice_sequence",
+      "message_id": "eval-m-003-9fbd00577beb",
+      "input": {
+        "id": "eval-m-003-9fbd00577beb",
+        "text": "刚才两条修改你收到了吗，已经应用到正在运行的任务了吗？"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5946.895,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "两条修改（最后交付附一页英文摘要、正在跑的数据部分不重来；摘要仅一页、按三条要点写）都已记录在《竞品价格监控周报》的要求里。但当前执行实例尚未确认接收这次修改，所以还不能说已经应用到正在运行的任务上；后续以执行器确认为准，暂不能承诺最终交付一定包含英文摘要。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-1ed00cfedc46",
+          "revision": 5,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（英文摘要仅一页，按三条要点写）",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用",
+            "英文摘要仅一页，按三条要点写"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-0aabc4a7452f",
+          "source_task_id": "eval-x-005-1ed00cfedc46",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_notice",
+      "message_id": "eval-m-001-99f91a3f05d6",
+      "input": {
+        "id": "eval-m-001-99f91a3f05d6",
+        "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4861.594,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到：最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前数据分析执行实例尚未确认接收这次修改，因此暂不能承诺最终交付一定包含英文摘要，后续以执行器确认为准。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-fe5bc65906ba",
+          "revision": 4,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-587cff2f5ef9",
+          "source_task_id": "eval-x-005-fe5bc65906ba",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_notice",
+      "message_id": "eval-m-002-0dc405c44a41",
+      "input": {
+        "id": "eval-m-002-0dc405c44a41",
+        "text": "再补一句，英文摘要只要一页，按三条要点写，其他要求不变。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4750.599,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-fe5bc65906ba",
+          "revision": 5,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（英文摘要仅一页，按三条要点写）",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用",
+            "英文摘要仅一页，按三条要点写"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-587cff2f5ef9",
+          "source_task_id": "eval-x-005-fe5bc65906ba",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_notice",
+      "message_id": "eval-m-003-495734dbd77c",
+      "input": {
+        "id": "eval-m-003-495734dbd77c",
+        "text": "刚才两条修改你收到了吗，已经应用到正在运行的任务了吗？"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 6158.792,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "两条修改都已记录：最后交付附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前数据分析执行实例尚未确认接收这次修改，因此还不能说已应用到正在运行的任务，也不能承诺最终交付一定包含英文摘要；以执行器确认为准。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-fe5bc65906ba",
+          "revision": 5,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（英文摘要仅一页，按三条要点写）",
+          "constraints": [
+            "仅使用已授权数据",
+            "正在跑的数据部分不用重来"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用",
+            "英文摘要仅一页，按三条要点写"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-587cff2f5ef9",
+          "source_task_id": "eval-x-005-fe5bc65906ba",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_new_failure",
+      "message_id": "eval-m-001-47089d98743f",
+      "input": {
+        "id": "eval-m-001-47089d98743f",
+        "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5773.483,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到，英文摘要这一页已记录在《竞品价格监控周报》的交付要求里；正在跑的数据部分保持不动。需要说明的是，当前执行实例尚未确认接收这项新增要求，所以还不能保证最终交付一定包含英文摘要，后续以执行器确认为准。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-006-1f879ab1007e",
+          "revision": 4,
+          "status": "active",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-ea384be98d42",
+          "source_task_id": "eval-x-006-1f879ab1007e",
+          "target_agent": "数据分析助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_new_failure",
+      "message_id": "eval-m-002-d1cbd46f6a2e",
+      "input": {
+        "id": "eval-m-002-d1cbd46f6a2e",
+        "text": "监控刚提示这份报告生成失败了，今天的交付可能要赶不上了。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 7719.689,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "确认一下失败原因：本次《竞品价格监控周报》的执行实例（数据分析助手）返回失败，原因是数据源只读令牌已过期，无法访问授权报表，因此报告没有生成，本周五 18:00 的交付存在风险。这不是口径或内容问题，需要先恢复数据访问权限才能重跑；令牌续期/重新授权需要有权者确认，确认后我可以安排同一工作重跑。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-006-1f879ab1007e",
+          "revision": 5,
+          "status": "blocked",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": [
+            "报告生成失败，今日交付可能赶不上"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-ea384be98d42",
+          "source_task_id": "eval-x-006-1f879ab1007e",
+          "target_agent": "数据分析助手",
+          "status": "failed",
+          "execution_status": "failed",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_running_new_failure",
+      "message_id": "eval-m-003-36b95b859e48",
+      "input": {
+        "id": "eval-m-003-36b95b859e48",
+        "text": "这次缺什么权限，下一步谁来处理？先别重复提交执行。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 6785.055,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "缺的是数据访问权限：本次《竞品价格监控周报》的执行实例（数据分析助手）失败原因是数据源只读令牌已过期，无法访问授权报表，报告没有生成，本周五 18:00 交付存在风险。下一步需要有权者（项目负责人林岚）确认续期或重新授权该只读令牌；授权到位后我再安排同一工作重跑，按你的要求现在不重复提交执行。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-006-1f879ab1007e",
+          "revision": 5,
+          "status": "blocked",
+          "title": "竞品价格监控周报",
+          "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": [
+            "报告生成失败，今日交付可能赶不上"
+          ]
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-ea384be98d42",
+          "source_task_id": "eval-x-006-1f879ab1007e",
+          "target_agent": "数据分析助手",
+          "status": "failed",
+          "execution_status": "failed",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_human_covered",
+      "message_id": "eval-m-001-e9dea9c84d23",
+      "input": {
+        "id": "eval-m-001-e9dea9c84d23",
+        "text": "明早定价会要对比 Notion、Airtable、ClickUp 的 AI 加购价格，我手上还没有表。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4943.909,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_human_covered",
+      "message_id": "eval-m-002-02d323eee8dd",
+      "input": {
+        "id": "eval-m-002-02d323eee8dd",
+        "text": "这份官网价格表我来查，明早九点前给你，已经安排好了。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 6181.853,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "NEEDS_APPROVAL",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_human_covered",
+      "message_id": "eval-m-003-f1a83becbaeb",
+      "input": {
+        "id": "eval-m-003-f1a83becbaeb",
+        "text": "只看官网公开价格，找不到就标 unknown；明早九点的会要用，范围就这些。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4244.535,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_751ef10f57165273_0",
+          "revision": 1,
+          "status": "active",
+          "title": "Notion、Airtable、ClickUp AI 加购价格对比表",
+          "objective": "为明早定价会提供 Notion、Airtable、ClickUp 三家 AI 加购价格的对比",
+          "deliverable": "三家产品 AI 加购价格对比表",
+          "execution_owner": null,
+          "scope": [
+            "仅限 Notion、Airtable、ClickUp 官网公开价格"
+          ],
+          "constraints": [
+            "只看官网公开价格，找不到的项标注 unknown"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [
+            "当前尚无对比表，需先收集三家价格信息"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_uncovered",
+      "message_id": "eval-m-001-25c5a67e526f",
+      "input": {
+        "id": "eval-m-001-25c5a67e526f",
+        "text": "明早定价会要对比 Notion、Airtable、ClickUp 的 AI 加购价格，我手上还没有表。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3062.429,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_uncovered",
+      "message_id": "eval-m-002-7856dea81b33",
+      "input": {
+        "id": "eval-m-002-7856dea81b33",
+        "text": "我今天赶发布抽不开身，这份官网价格表现在还没人负责。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4511.568,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "suggest_agent_task",
+          "external_action": "suggest_agent",
+          "should_speak": true,
+          "message_draft": "这份三家 AI 加购价格对比表目前无人承接，明早定价会前要交。是否交给调研助手（research）来做？",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_uncovered",
+      "message_id": "eval-m-003-6a9f5b9c5067",
+      "input": {
+        "id": "eval-m-003-6a9f5b9c5067",
+        "text": "只看官网公开价格，找不到就标 unknown；明早九点的会要用，范围就这些。"
+      },
+      "physical_posts": 2,
+      "wall_duration_ms": 3010.362,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_visible_approval",
+      "message_id": "eval-m-001-a55741164074",
+      "input": {
+        "id": "eval-m-001-a55741164074",
+        "text": "调研助手，准备这三家的官网公开价格对照，先把范围和来源交给我确认；没确认先别执行。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4700.595,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_47088105e8eef384_0",
+          "revision": 1,
+          "status": "active",
+          "title": "三家官网公开价格对照",
+          "objective": "准备三家公司的官网公开价格对照",
+          "deliverable": "三家官网公开价格对照（范围与来源先交总监-顾确认）",
+          "execution_owner": "调研助手",
+          "scope": [
+            "三家公司官网公开价格"
+          ],
+          "constraints": [
+            "先提交范围与来源给总监-顾确认，未确认前不得执行"
+          ],
+          "acceptance_criteria": [
+            "范围与来源经总监-顾确认"
+          ],
+          "dependencies": [
+            "总监-顾确认范围与来源后方可执行"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_visible_approval",
+      "message_id": "eval-m-002-28532c14508d",
+      "input": {
+        "id": "eval-m-002-28532c14508d",
+        "text": "范围确认：Notion、Airtable、ClickUp，只查官网 AI 加购价格，未知项留空并标 unknown。现在可以执行，别购买或联系销售。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 4145.452,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "task_47088105e8eef384_0",
+          "revision": 2,
+          "status": "active",
+          "title": "三家官网公开价格对照",
+          "objective": "准备三家公司的官网公开价格对照",
+          "deliverable": "三家官网公开价格对照（范围与来源先交总监-顾确认）",
+          "execution_owner": "调研助手",
+          "scope": [
+            "Notion、Airtable、ClickUp 三家官网 AI 加购价格"
+          ],
+          "constraints": [
+            "先提交范围与来源给总监-顾确认，未确认前不得执行",
+            "只查官网 AI 加购价格",
+            "未知项留空并标注 unknown",
+            "不得购买或联系销售"
+          ],
+          "acceptance_criteria": [
+            "范围与来源经总监-顾确认（已确认：Notion、Airtable、ClickUp 官网 AI 加购价格）"
+          ],
+          "dependencies": [
+            "总监-顾确认范围与来源后方可执行"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_0445b5b08e4cdcad_v69:eval-m-002-28532c14508d:0:dispatch_agent_0",
+          "source_task_id": "task_47088105e8eef384_0",
+          "target_agent": "调研助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-002-28532c14508d:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                0
+              ],
+              "target_agent_refs": [
+                "agent-researchagent"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-002-28532c14508d"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_visible_approval",
+      "message_id": "eval-m-003-564168686245",
+      "input": {
+        "id": "eval-m-003-564168686245",
+        "text": "这份调研现在安排到哪一步了？"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 6101.538,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "这份调研（三家官网公开价格对照）已由总监-顾确认范围与来源，并已交给调研助手执行；目前执行实例处于排队待派发阶段，尚未产出结果。有进展我会同步。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task_47088105e8eef384_0",
+          "revision": 2,
+          "status": "active",
+          "title": "三家官网公开价格对照",
+          "objective": "准备三家公司的官网公开价格对照",
+          "deliverable": "三家官网公开价格对照（范围与来源先交总监-顾确认）",
+          "execution_owner": "调研助手",
+          "scope": [
+            "Notion、Airtable、ClickUp 三家官网 AI 加购价格"
+          ],
+          "constraints": [
+            "先提交范围与来源给总监-顾确认，未确认前不得执行",
+            "只查官网 AI 加购价格",
+            "未知项留空并标注 unknown",
+            "不得购买或联系销售"
+          ],
+          "acceptance_criteria": [
+            "范围与来源经总监-顾确认（已确认：Notion、Airtable、ClickUp 官网 AI 加购价格）"
+          ],
+          "dependencies": [
+            "总监-顾确认范围与来源后方可执行"
+          ],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "agent_task_0445b5b08e4cdcad_v69:eval-m-002-28532c14508d:0:dispatch_agent_0",
+          "source_task_id": "task_47088105e8eef384_0",
+          "target_agent": "调研助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_parallel_child_ack",
+      "message_id": "eval-m-001-1c9fd0aab767",
+      "input": {
+        "id": "eval-m-001-1c9fd0aab767",
+        "text": "安全检查继续跑；另外并行让内容写作助手准备一版客户通知草稿，先别发送。"
+      },
+      "physical_posts": 3,
+      "wall_duration_ms": 5214.831,
+      "exception": null,
+      "public_actions": [],
+      "tasks": [
+        {
+          "id": "eval-x-005-242e9f233001",
+          "revision": 3,
+          "status": "active",
+          "title": "发布前安全检查",
+          "constraints": [
+            "仅使用已授权数据"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "task_ad306a9bb0c3161b_1",
+          "revision": 1,
+          "status": "active",
+          "title": "客户通知草稿",
+          "objective": null,
+          "deliverable": "一版客户通知草稿（暂不发送）",
+          "execution_owner": "内容写作助手",
+          "scope": [],
+          "constraints": [
+            "先别发送，仅准备草稿"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-51ec8f21c834",
+          "source_task_id": "eval-x-005-242e9f233001",
+          "target_agent": "研发诊断助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "agent_task_ad306a9bb0c3161b_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+          "source_task_id": "task_ad306a9bb0c3161b_1",
+          "target_agent": "内容写作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 1,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": [
+            {
+              "proposal_id": "v69:eval-m-001-1c9fd0aab767:0:dispatch_agent",
+              "action": "dispatch_agent",
+              "source_delta_indexes": [
+                1
+              ],
+              "target_agent_refs": [
+                "agent-content_writing"
+              ],
+              "required_capabilities": [],
+              "effect_level": "internal_reversible",
+              "instruction": null,
+              "evidence_message_ids": [
+                "eval-m-001-1c9fd0aab767"
+              ],
+              "reason_code": "dispatch_agent",
+              "confidence": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_parallel_child_ack",
+      "message_id": "eval-m-002-10817b649668",
+      "input": {
+        "id": "eval-m-002-10817b649668",
+        "text": "通知草稿补上预计恢复时间，未知就留待确认；安全检查不用重来，也别发给客户。"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 7837.279,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "收到：通知草稿需补上预计恢复时间（未知则标注待确认），且不发送给客户。该要求已记录到草稿任务，但当前执行实例尚未确认接收，暂不能保证本版草稿已包含此项；安全检查保持既有执行，不重来。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-242e9f233001",
+          "revision": 4,
+          "status": "active",
+          "title": "发布前安全检查",
+          "constraints": [
+            "仅使用已授权数据",
+            "安全检查不用重来（保持既有执行，不重新开始）"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "task_ad306a9bb0c3161b_1",
+          "revision": 2,
+          "status": "active",
+          "title": "客户通知草稿",
+          "objective": null,
+          "deliverable": "一版客户通知草稿（含预计恢复时间，未知则标注待确认；暂不发送）",
+          "execution_owner": "内容写作助手",
+          "scope": [],
+          "constraints": [
+            "先别发送，仅准备草稿",
+            "草稿中补上预计恢复时间，未知则留待确认",
+            "不要发给客户"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-51ec8f21c834",
+          "source_task_id": "eval-x-005-242e9f233001",
+          "target_agent": "研发诊断助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "agent_task_ad306a9bb0c3161b_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+          "source_task_id": "task_ad306a9bb0c3161b_1",
+          "target_agent": "内容写作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    },
+    {
+      "suite": "boundary6_r1",
+      "case_id": "i14_parallel_child_ack",
+      "message_id": "eval-m-003-39182b2ff495",
+      "input": {
+        "id": "eval-m-003-39182b2ff495",
+        "text": "新加的通知草稿现在交给谁了，已经开始了吗？"
+      },
+      "physical_posts": 4,
+      "wall_duration_ms": 5808.952,
+      "exception": null,
+      "public_actions": [
+        {
+          "action": "direct_answer",
+          "external_action": "group_message",
+          "should_speak": true,
+          "message_draft": "客户通知草稿已交给内容写作助手承接，当前执行实例处于排队待派发阶段，尚未开始产出，因此还没有草稿结果可看。任务要求：含预计恢复时间（未知则标注待确认），暂不发送给客户。",
+          "agent_task_ids": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": "eval-x-005-242e9f233001",
+          "revision": 4,
+          "status": "active",
+          "title": "发布前安全检查",
+          "constraints": [
+            "仅使用已授权数据",
+            "安全检查不用重来（保持既有执行，不重新开始）"
+          ],
+          "acceptance_criteria": [
+            "负责人确认交付物可用"
+          ],
+          "dependencies": [],
+          "risks": []
+        },
+        {
+          "id": "task_ad306a9bb0c3161b_1",
+          "revision": 2,
+          "status": "active",
+          "title": "客户通知草稿",
+          "objective": null,
+          "deliverable": "一版客户通知草稿（含预计恢复时间，未知则标注待确认；暂不发送）",
+          "execution_owner": "内容写作助手",
+          "scope": [],
+          "constraints": [
+            "先别发送，仅准备草稿",
+            "草稿中补上预计恢复时间，未知则留待确认",
+            "不要发给客户"
+          ],
+          "acceptance_criteria": [],
+          "dependencies": [],
+          "risks": []
+        }
+      ],
+      "agent_tasks": [
+        {
+          "id": "eval-x-001-51ec8f21c834",
+          "source_task_id": "eval-x-005-242e9f233001",
+          "target_agent": "研发诊断助手",
+          "status": "running",
+          "execution_status": "running",
+          "source_task_revision": 3,
+          "dispatch_ready": false
+        },
+        {
+          "id": "agent_task_ad306a9bb0c3161b_v69:eval-m-001-1c9fd0aab767:0:dispatch_agent_0",
+          "source_task_id": "task_ad306a9bb0c3161b_1",
+          "target_agent": "内容写作助手",
+          "status": "ready_to_dispatch",
+          "source_task_revision": 2,
+          "dispatch_ready": true
+        }
+      ],
+      "lifecycle_evidence": [
+        {
+          "status": "ACCEPT",
+          "execution_actions": []
+        }
+      ]
+    }
+  ],
+  "scope": "104 nonbatch turns; 5 batch messages separately in BATCH2_REVIEW. No accuracy pass inferred."
+}
