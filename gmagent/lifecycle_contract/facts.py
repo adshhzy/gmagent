@@ -55,6 +55,10 @@ def attach_lifecycle_facts(payload, observation):
 
 def acknowledgement_delta_indexes(observation, payload):
     """Allow a reply beside an exact lifecycle effect, not a new work action."""
+    from .receipt_contract import enabled as receipt_enabled
+    if receipt_enabled():
+        # Only permits an accompanying model-authored answer, never an execution.
+        return frozenset(range(len(observation.task_deltas)))
     if observation.execution_followup not in {"retry", "reassign", "destructive_change"}:
         return frozenset()
     scope = lifecycle_action_scope(observation, payload)

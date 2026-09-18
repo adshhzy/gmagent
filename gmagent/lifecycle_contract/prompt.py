@@ -65,7 +65,9 @@ def lifecycle_instructions(base, observation, payload):
         from ..intent_v65.context_answer_contract import instructions as answer_instructions
         from .prompt_v14 import instructions
         base = answer_instructions(base, observation, payload)
-        return instructions(collaboration_instructions(start_instructions(base), observation), observation, payload)
+        from .receipt_contract import instructions as receipt_instructions
+        result = instructions(collaboration_instructions(start_instructions(base), observation), observation, payload)
+        return receipt_instructions(result, observation, payload)
     if selected_version() == "i13":
         from .prompt_v13 import instructions
         return instructions(base, observation, payload)

@@ -7,6 +7,7 @@ from .contracts import SemanticObservation
 from ..lifecycle_contract import selected_version
 from ..lifecycle_contract.answer_scope import permits_lifecycle_answer
 from .context_answer_contract import permits_context_answer
+from ..lifecycle_contract.receipt_contract import accompanies_dispatch
 
 def validate_answer_grounding(
     decision: ActionDecisionEnvelope,
@@ -38,6 +39,7 @@ def validate_answer_grounding(
         and not permits_lifecycle_answer(
             observation, payload or {}, interaction.source_delta_indexes, explicit_target=True,
         )
+        and not accompanies_dispatch(decision)
     ):
         raise ValueError("direct_answer_cannot_replace_explicit_agent_invocation")
 

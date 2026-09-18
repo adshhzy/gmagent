@@ -15,7 +15,7 @@ class TimingCircuit(DiagnosticCircuit):
             if self.state["physical_requests"] >= sequence:
                 observed = request.extensions.get("gmagent_transport_timing") or {}
                 timing = {key: deepcopy(observed[key]) for key in (
-                    "schema", "connection_reuse_enabled", "scoped_client", "phase_ms",
+                    "schema", "connection_reuse_enabled", "scoped_client", "connection_scope", "pool_acquire_ms", "phase_ms",
                     "observed_phase_events", "trace_observed", "request_elapsed_ms", "measurement") if key in observed}
                 append(self.output / "transport_phases.jsonl", {"sequence": sequence,
                     "request_sha256": hashlib.sha256(request.content).hexdigest(), "timing": timing,

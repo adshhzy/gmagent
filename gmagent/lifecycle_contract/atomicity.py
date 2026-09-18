@@ -1,6 +1,7 @@
 """Atomic validation of an acknowledgement and its typed lifecycle effects."""
 from ..action_protocol.contracts import Violation
 from .facts import lifecycle_action_scope
+from .receipt_contract import accompanies_dispatch
 
 
 ATOMIC_REJECTION = "LIFECYCLE_ACK_DEPENDENCY_REJECTED"
@@ -14,8 +15,11 @@ def reject_incomplete_lifecycle_action(observation, decision, context, verdicts)
     scope = lifecycle_action_scope(observation, {"trusted_action_facts": {
         "execution_envelopes": context.execution_envelopes,
     }})
-    if scope is None:
+    dispatch_receipt = accompanies_dispatch(decision)
+    if scope is None and not dispatch_receipt:
         return None
+    if dispatch_receipt:
+        scope = {"source_work_refs": [f"{d.link_type}:{d.link_id}" for d in observation.task_deltas]}
     scoped_indexes = {
         index for index, delta in enumerate(observation.task_deltas)
         if f"{delta.link_type}:{delta.link_id}" in scope["source_work_refs"]
@@ -32,7 +36,7 @@ def reject_incomplete_lifecycle_action(observation, decision, context, verdicts)
         if related.intersection(proposal.source_delta_indexes)
     }
     failed = [item for item in verdicts
-              if (item.proposal_kind, item.proposal_id) in dependencies
+              if (dispatch_receipt or (item.proposal_kind, item.proposal_id) in dependencies)
               and item.verdict != "ACCEPT"]
     if not failed:
         return None

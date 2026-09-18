@@ -105,7 +105,9 @@ async def post_chat(endpoint, *, headers, json, timeout_seconds):
                    extensions={"trace": timing, "gmagent_transport_timing": timing.data})
     try:
         if pool is not None:
+            acquiring = time.perf_counter()
             async with pool.client(endpoint, headers) as client:
+                timing.data['pool_acquire_ms'] = round((time.perf_counter() - acquiring) * 1000, 3)
                 response = await client.post(endpoint, **options)
         elif scoped:
             # Old per-request clients never carried provider cookies forward.
