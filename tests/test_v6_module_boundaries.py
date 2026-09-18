@@ -207,6 +207,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         "lifecycle_contract/facts.py": 99,
         "lifecycle_contract/receipt_contract.py": 55,
         "llm_http_pool.py": 135,
+        "lifecycle_contract/receipt_v2.py": 45,
     })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {

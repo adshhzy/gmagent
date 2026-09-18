@@ -6,7 +6,7 @@ DISPATCH_ACTIONS = frozenset({'dispatch_agent', 'decompose_task', 'dispatch_exec
 
 def enabled():
     from . import selected_version
-    return selected_version() == 'i14' and os.getenv('GM_AGENT_RECEIPT_CONTRACT', '0') == '1'
+    return selected_version() == 'i14' and os.getenv('GM_AGENT_RECEIPT_CONTRACT', '0') in {'1', '2'}
 
 
 INSTRUCTIONS = """## 执行与回执是同一受理结果的两个部分
@@ -28,6 +28,9 @@ EVIDENCE = """回复只表达当前有证据的阶段：queued是待派发，不
 def instructions(base, observation, payload):
     if not enabled():
         return base
+    if os.getenv('GM_AGENT_RECEIPT_CONTRACT') == '2':
+        from .receipt_v2 import instructions as scoped_instructions
+        return scoped_instructions(base, observation, payload)
     from .facts import lifecycle_action_scope
     if observation.task_deltas:
         base += '\n\n' + INSTRUCTIONS
