@@ -201,6 +201,13 @@ def test_split_orchestrators_remain_bounded() -> None:
         "intent_v65/answer_grounding.py": 48,
         "lifecycle_contract/prompt.py": 84,
     })
+    # I14r7: reviewed typed receipt permission only; no semantic classification.
+    # See docs/v696-lifecycle-i14r7.md. Keep previous limits above for audit.
+    reviewed_limits.update({
+        "lifecycle_contract/facts.py": 99,
+        "lifecycle_contract/receipt_contract.py": 55,
+        "llm_http_pool.py": 135,
+    })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {
         str(path.relative_to(ROOT)): len(path.read_text(encoding="utf-8").splitlines())
