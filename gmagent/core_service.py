@@ -2144,6 +2144,14 @@ class GMAgentCoreService:
             if is_unapplied_source_metadata_only_change(old, agent_task):
                 continue
             status = str(agent_task.get("status") or "")
+            control = agent_task.get('execution_control') or {}
+            if control.get('status') == 'requested' and control != (old or {}).get('execution_control'):
+                items.append({
+                    'channel': 'task', 'event_type': 'gm.agent-task.cancel-requested',
+                    'payload': {'schemaVersion': '1.0', 'group': self._public_runtime(runtime),
+                        'sourceMessageId': event.message_id if event else None,
+                        'agentTask': copy.deepcopy(agent_task)},
+                })
             event_type = (
                 "gm.agent-task.dispatch-requested"
                 if status in {"dispatched", "dispatch_ready", "ready", "ready_to_dispatch"}
@@ -2358,8 +2366,14 @@ class GMAgentCoreService:
             "updated_at": now,
         }
         changed: dict[str, Any] = {}
+        agent_task = next((item for item in runtime.engine.store.agent_tasks
+            if str(item.get('id')) == str(event.agent_task_id)), None) if event.agent_task_id else None
+        from .execution_control.receipts import rejection, may_update_source
+        rejected = rejection(agent_task, event)
+        if rejected:
+            return {'agentTask': copy.deepcopy(agent_task), 'stale': True, 'staleReason': rejected}
         task = runtime.engine.store.tasks.get(str(event.task_id)) if event.task_id else None
-        if task:
+        if task and may_update_source(agent_task, task):
             task["execution"] = execution
             task["execution_status"] = event.status
             if event.status in {"blocked", "completed", "failed", "cancelled"}:
@@ -2372,13 +2386,6 @@ class GMAgentCoreService:
                 "status": event.status,
             })
             changed["task"] = copy.deepcopy(task)
-        agent_task = next(
-            (
-                item for item in runtime.engine.store.agent_tasks
-                if str(item.get("id")) == str(event.agent_task_id)
-            ),
-            None,
-        ) if event.agent_task_id else None
         if agent_task:
             expected_revision = str(
                 event.metadata.get("sourceRevision") or ""
@@ -2396,10 +2403,12 @@ class GMAgentCoreService:
             agent_task["execution_id"] = event.execution_id
             agent_task["status"] = event.status
             agent_task["updated_at"] = now
+            from .execution_control.projection import apply_terminal_control
+            apply_terminal_control(agent_task, event)
             changed["agentTask"] = copy.deepcopy(agent_task)
             source_task_id = agent_task.get("source_task_id")
             linked_task = runtime.engine.store.tasks.get(str(source_task_id)) if source_task_id else None
-            if linked_task and "task" not in changed:
+            if linked_task and "task" not in changed and may_update_source(agent_task, linked_task):
                 linked_task["execution"] = execution
                 linked_task["execution_status"] = event.status
                 if event.status in {"blocked", "completed", "failed", "cancelled"}:

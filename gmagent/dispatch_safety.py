@@ -43,6 +43,14 @@ def validate_dispatch_context(
     if agent_task_revision(envelope) != item.get("source_revision"):
         raise DispatchSafetyError("dispatch_agent_task_revision_changed", superseded=True)
     status = str(envelope.get("status") or "")
+    if (envelope.get('execution_control') or {}).get('status') == 'requested':
+        raise DispatchSafetyError('dispatch_stop_requested')
+    for predecessor in envelope.get('wait_for_stop_agent_task_ids', []):
+        from .execution_control import TERMINAL
+        original = next((a for a in envelopes if a.get('id') == predecessor), None)
+        if (original is None or (original.get('execution_control') or {}).get('status') != 'confirmed_terminal'
+                or original.get('status') not in TERMINAL):
+            raise DispatchSafetyError('dispatch_waiting_predecessor_stop')
     if status in _STOPPED and not (
         not submitting and status == "planning_blocked" and envelope.get("planning_ready") is True
     ):

@@ -53,7 +53,7 @@ def reject_incomplete_lifecycle_action(observation, decision, context, verdicts)
 
 
 def is_atomic_lifecycle_rejection(plan):
-    return any(issue.code == ATOMIC_REJECTION
+    return any(issue.code in {ATOMIC_REJECTION, 'EXECUTION_CONTROL_ATOMIC_REJECTED'}
                for item in plan.verdicts for issue in item.violations)
 
 

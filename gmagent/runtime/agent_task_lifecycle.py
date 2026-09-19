@@ -26,6 +26,10 @@ def cancel_linked_agent_tasks(
             or str(item.get("status") or "").casefold() in _TERMINAL
         ):
             continue
+        from ..execution_control import enabled
+        if enabled() and item.get('execution_control'):
+            # An accepted explicit control owns stopping; await executor ACK.
+            continue
         item["status"] = "cancelled"
         item["execution_status"] = "cancelled"
         item["dispatch_ready"] = False

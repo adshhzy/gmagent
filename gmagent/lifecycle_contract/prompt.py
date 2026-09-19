@@ -67,7 +67,8 @@ def lifecycle_instructions(base, observation, payload):
         base = answer_instructions(base, observation, payload)
         from .receipt_contract import instructions as receipt_instructions
         result = instructions(collaboration_instructions(start_instructions(base), observation), observation, payload)
-        return receipt_instructions(result, observation, payload)
+        from ..execution_control.prompt import instructions as control_instructions
+        return control_instructions(receipt_instructions(result, observation, payload), observation)
     if selected_version() == "i13":
         from .prompt_v13 import instructions
         return instructions(base, observation, payload)

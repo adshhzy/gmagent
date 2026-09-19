@@ -20,7 +20,9 @@ def constrain_execution_followup(schema: dict[str, Any], observation: Any) -> No
     elif intent == "cancel":
         allowed.intersection_update({"stop_execution", "request_approval"})
     elif intent in {"reassign", "retry"}:
-        allowed.intersection_update({"dispatch_agent", "decompose_task"})
+        from ..execution_control import enabled
+        allowed.intersection_update({"dispatch_agent", "decompose_task"} | (
+            {"stop_execution", "request_approval"} if enabled() and intent == 'reassign' else set()))
     elif intent == "destructive_change":
         # An incompatible revision must end/supersede the current envelope and
         # re-enter planning.  Directly dispatching the old single-Agent shape

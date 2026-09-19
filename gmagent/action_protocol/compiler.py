@@ -70,6 +70,10 @@ def compile_action_plan(
     atomic_rejection = reject_incomplete_lifecycle_action(
         effective_observation, effective_decision, context, verdicts,
     )
+    from ..execution_control.validation import reject_incomplete
+    atomic_rejection = atomic_rejection or reject_incomplete(
+        effective_observation, effective_decision, context, verdicts,
+    )
     if atomic_rejection is not None:
         verdicts = atomic_rejection
         accepted_interaction, accepted_state, accepted_execution = None, [], []

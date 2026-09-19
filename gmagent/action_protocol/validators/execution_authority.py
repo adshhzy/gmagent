@@ -73,10 +73,12 @@ def validate_execution_authority(
             return ()
         return (_approval("AGENT_INVOCATION_REQUIRES_EXPLICIT_ADDRESSEE"),)
     if proposal.action == "stop_execution":
+        from ...execution_control import enabled as control_enabled
         lifecycle_stop = bool(
-            execution_followup == "destructive_change"
+            (execution_followup == "destructive_change"
+                or (control_enabled() and execution_followup == "reassign"))
             and _envelope_allows(
-                context, resolved_work_ref, "destructive_change",
+                context, resolved_work_ref, execution_followup,
             )
         )
         if authority and (

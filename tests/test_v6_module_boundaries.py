@@ -209,6 +209,17 @@ def test_split_orchestrators_remain_bounded() -> None:
         "llm_http_pool.py": 135,
         "lifecycle_contract/receipt_v2.py": 45,
     })
+    # I14r9: explicit small protocol hooks, not natural-language classifiers.
+    # Original bounds/blobs retained; see docs/v696-lifecycle-i14r9.md.
+    reviewed_limits.update({
+        "action_protocol/compiler.py": 165,
+        "application/execution_envelope.py": 117,
+        "intent_v65/action_lifecycle_schema.py": 36,
+        "intent_v65/action_schema_scope.py": 154,
+        **{f"execution_control/{name}.py": limit for name, limit in {
+            '__init__': 15, 'validation': 60, 'projection': 70, 'dispatcher': 60,
+            'receipts': 35, 'prompt': 25}.items()},
+    })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {
         str(path.relative_to(ROOT)): len(path.read_text(encoding="utf-8").splitlines())

@@ -63,6 +63,10 @@ def _project(
         "updated_at": str(item.get("updated_at") or ""),
     }
     _put(projected, "progress", item.get("execution_progress"))
+    if item.get('execution_control'):
+        projected['execution_control'] = dict(item['execution_control'])
+    if item.get('wait_for_stop_agent_task_ids'):
+        projected['wait_for_stop_agent_task_ids'] = list(item['wait_for_stop_agent_task_ids'])
     _put(projected, "summary", _bounded(item.get("execution_summary"), 360))
     _put(projected, "failure", _bounded(
         item.get("execution_error") or item.get("planning_error"), 500,

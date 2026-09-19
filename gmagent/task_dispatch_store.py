@@ -950,6 +950,12 @@ def _dispatch_fields(item: dict[str, Any]) -> dict[str, Any]:
     else:
         source_revision = agent_task_revision(agent_task)
     dispatch_key = f"{group_key}:{agent_task_id}:{source_revision}"
+    if event_type == 'gm.agent-task.cancel-requested':
+        control = agent_task.get('execution_control') or {}
+        if not control.get('id') or control.get('action') != 'stop_execution':
+            raise ValueError('invalid_execution_control_outbox')
+        source_revision = 'control-' + str(control['id'])
+        dispatch_key = f"{group_key}:{agent_task_id}:{source_revision}"
     digest = hashlib.sha256(dispatch_key.encode("utf-8")).hexdigest()[:24]
     return {
         "dispatch_id": f"dispatch_{digest}",

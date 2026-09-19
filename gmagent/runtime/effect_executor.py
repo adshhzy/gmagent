@@ -51,6 +51,8 @@ def execute_action_plan(
         }
     before = store.snapshot()
     try:
+        from ..execution_control.projection import bind_controls, bind_replacements
+        controls = bind_controls(store, message, plan)
         merge_actions = (
             []
             if plan.status in {"STALE", "REJECT"}
@@ -72,6 +74,7 @@ def execute_action_plan(
                 merge_actions,
             )
         )
+        bind_replacements(agent_tasks, controls)
         decision = record_decision(
             store, message, observation, plan, agent_tasks,
             action_decision=effective_decision,

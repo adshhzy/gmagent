@@ -80,9 +80,11 @@ def scoped_action_schema(
     active_refs = (
         payload.get("trusted_action_facts") or {}
     ).get("active_execution_work_refs") or []
+    from ..execution_control import enabled as controls_enabled
     if not active_refs or not (
         has_explicit_execution_stop(observation)
         or observation.execution_followup in {"cancel", "destructive_change"}
+        or (controls_enabled() and observation.execution_followup == 'reassign')
     ):
         allowed_execution.discard("stop_execution")
     if (

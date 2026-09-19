@@ -37,6 +37,7 @@ from .task_decomposition_schema import AgentAssignment, PlanSubtask, TaskPlanDra
 
 
 DISPATCH_EVENT_TYPES = [
+    "gm.agent-task.cancel-requested",
     "gm.agent-task.planning-requested",
     "gm.agent-task.dispatch-requested",
     "gm.goal-execution.requested",
@@ -364,6 +365,10 @@ class TaskExecutionDispatcher:
         consumer: str,
     ) -> None:
         status = str(item["status"])
+        if item.get('event_type') == 'gm.agent-task.cancel-requested':
+            from .execution_control.dispatcher import process
+            await process(self, item, consumer)
+            return
         if status == "received":
             if _is_goal_control_dispatch(item):
                 await self._process_goal_control(item, consumer=consumer)
