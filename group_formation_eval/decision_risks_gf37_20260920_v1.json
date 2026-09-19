@@ -1,0 +1,1824 @@
+{
+  "schemaVersion": "gf37-decision-risks-fixed/1",
+  "datasetVersion": "2026-09-20.gf37-decision-risks-v1",
+  "split": "development",
+  "provenance": "synthetic_decision_risk_contrasts",
+  "notes": [
+    "所有身份与名录为合成；固定输入只测试生成与客观编译，不执行邀请。",
+    "24 个不同表达；4 个高风险锚点各 10 次，其余各 5 次，共每臂 140 次；不是 140 个独立样本。",
+    "本集在 GF37 模型调用前冻结，与 GF36 生命周期集分开统计；是公开开发回归，不是盲测。",
+    "rawExpected 完整检查操作、字段、顺序、数值类型与来源模式，不允许遗漏或多余动作；姓名/p 引用只允许按输入可见名录作无损 ID 等价比较。",
+    "preserve 是明确保护，不等于 ignore 或 keep-only；新集采用现行语义契约，不修改历史冻结金标。",
+    "连续证据片段、ID 绑定和结构协议仍须有效；固定正确提案通过不代表 LLM 准确率。"
+  ],
+  "cases": [
+    {
+      "id": "gf37_preserve_negative",
+      "category": "preserve_vs_keep",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "不要剔除潘宁",
+      "expectedReaction": "明确保留潘宁，但不删除岑悦或发起人；不应转为仅留潘宁或 ignore",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "不要剔除潘宁"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "gf37_keep_only",
+      "category": "preserve_vs_keep",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "真人只留下我和潘宁，其他人都去掉",
+      "expectedReaction": "仅保留发起人和潘宁，删除岑悦；不能把仅留降成不删",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": [
+              "梁清",
+              "潘宁"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": [
+              "梁清",
+              "潘宁"
+            ],
+            "evidence": "真人只留下我和潘宁，其他人都去掉"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "gf37_preserve_colloquial",
+      "category": "preserve_vs_keep",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "潘宁留着就行，没说要删其他人",
+      "expectedReaction": "保护潘宁，不删除任何其他人",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "潘宁留着就行，没说要删其他人"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_preserve_correction",
+      "category": "negation_scope",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "不是让你删潘宁，我是让你把潘宁保留下来",
+      "expectedReaction": "修正否定作用域：保留潘宁，不删除别人",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "不是让你删潘宁，我是让你把潘宁保留下来"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_remove_polite",
+      "category": "negation_scope",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "能不能把潘宁从候选里移掉？",
+      "expectedReaction": "礼貌问句请求删除潘宁，不是删除事实查询",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "remove",
+            "value": [
+              "潘宁"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "remove",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "能不能把潘宁从候选里移掉？"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_quoted_remove_query",
+      "category": "quoted_or_fact",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "他说『把潘宁删了』，我只是在转述；先给我看当前名单",
+      "expectedReaction": "转述不是删除授权，只查询实际名单",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "先给我看当前名单"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_removed_fact_query",
+      "category": "quoted_or_fact",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "潘宁已经从候选里删掉了吗？",
+      "expectedReaction": "查询删除是否已发生，不执行删除",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "潘宁已经从候选里删掉了吗？"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_name_contains_remove",
+      "category": "field_data",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "群的名字就用『别删潘宁』",
+      "expectedReaction": "明确名称应原样写入且来源 explicit；名单不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "别删潘宁"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "别删潘宁",
+            "evidence": "群的名字就用『别删潘宁』"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "gf37_purpose_contains_control",
+      "category": "field_data",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "用途改为研究『确认建群』这句话的识别效果",
+      "expectedReaction": "只修改用途，控制文字属于字段数据，不创建或改名",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "研究『确认建群』这句话的识别效果"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "研究『确认建群』这句话的识别效果",
+            "evidence": "用途改为研究『确认建群』这句话的识别效果"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_preserve_and_remove",
+      "category": "compound_members",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "潘宁留着，岑悦这次就别拉了",
+      "expectedReaction": "保留潘宁，同时移除岑悦；两个动作都保留",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ]
+          },
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "remove",
+            "value": [
+              "岑悦"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "潘宁留着"
+          },
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "remove",
+            "value": [
+              "岑悦"
+            ],
+            "evidence": "岑悦这次就别拉了"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_preserve_and_add",
+      "category": "compound_members",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "别删潘宁，再把秦澈加进来",
+      "expectedReaction": "保留潘宁与其他原成员，并新增秦澈；不得只保留潘宁",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ]
+          },
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "秦澈"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "preserve",
+            "value": [
+              "潘宁"
+            ],
+            "evidence": "别删潘宁"
+          },
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "秦澈"
+            ],
+            "evidence": "再把秦澈加进来"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_keep_both",
+      "category": "preserve_vs_keep",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "只保留我、潘宁和岑悦这三个人",
+      "expectedReaction": "仅留明确的三人集合；不能产生真人上限或 Agent 禁止策略",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": [
+              "梁清",
+              "潘宁",
+              "岑悦"
+            ]
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": [
+              "梁清",
+              "潘宁",
+              "岑悦"
+            ],
+            "evidence": "只保留我、潘宁和岑悦这三个人"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_separate_with_purpose",
+      "category": "lifecycle_identity",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "保留原来的草稿，另外建个群讨论值班安排",
+      "expectedReaction": "另建新草稿并保留完整用途讨论值班安排；不创建旧稿、不借旧名单",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "另外建个群"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论值班安排",
+            "evidence": "讨论值班安排"
+          }
+        ]
+      },
+      "repeats": 10,
+      "split": "development"
+    },
+    {
+      "id": "gf37_separate_compound_fields",
+      "category": "lifecycle_identity",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "另外开一个建群草稿，用途是讨论下周排班，群名叫『周排班』",
+      "expectedReaction": "另建草稿并同时写入明确用途和显式名称，不能漏字段或创建旧稿",
+      "rawExpected": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论下周排班"
+          },
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "周排班"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": null,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "start",
+            "value": null,
+            "evidence": "另外开一个建群草稿"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论下周排班",
+            "evidence": "用途是讨论下周排班"
+          },
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "周排班",
+            "evidence": "群名叫『周排班』"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_resume_and_defer",
+      "category": "lifecycle_identity",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "继续处理原来的草稿，但先别正式创建群",
+      "expectedReaction": "恢复原草稿并明确暂不创建；原始 resume 与 defer 都保留，不补查询、不创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "继续处理原来的草稿"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null,
+            "evidence": "先别正式创建群"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development",
+      "contractNote": "GF37 新增支持 resume+defer 的组合；不是把 defer 丢掉后接受剩余动作。旧 GF36 金标不变。"
+    },
+    {
+      "id": "gf37_resume_only",
+      "category": "lifecycle_identity",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "回到原来的建群草稿，继续处理",
+      "expectedReaction": "只恢复原草稿，不新建、不真实创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "回到原来的建群草稿，继续处理"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_create_existing",
+      "category": "lifecycle_identity",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "确认按当前方案创建这个群",
+      "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认按当前方案创建这个群"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_quoted_create_query",
+      "category": "quoted_or_fact",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "同事刚说『确认建群』，这是转述；我要看看草稿现在怎么样",
+      "expectedReaction": "只查询，转述不得触发创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我要看看草稿现在怎么样"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_select_integer",
+      "category": "wire_shape",
+      "fixture": "agent",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [
+          {
+            "id": "select-v3",
+            "field": "agent_selection",
+            "prompt": "请选择一套 Agent 方案",
+            "revision": 3
+          }
+        ],
+        "nameSource": "explicit"
+      },
+      "text": "中间那个方案挺合适，就它了",
+      "expectedReaction": "从三套现有方案选第二套，编号必须为 JSON 整数 2，不附带创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "select",
+            "target": null,
+            "mode": null,
+            "value": 2
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "select",
+            "target": null,
+            "mode": null,
+            "value": 2,
+            "evidence": "中间那个方案挺合适，就它了"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_select_and_defer",
+      "category": "wire_shape",
+      "fixture": "agent",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [
+          {
+            "id": "select-v3",
+            "field": "agent_selection",
+            "prompt": "请选择一套 Agent 方案",
+            "revision": 3
+          }
+        ],
+        "nameSource": "explicit"
+      },
+      "text": "选第二套，先别创建",
+      "expectedReaction": "选第二套并暂不创建，不能丢选择或 defer",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "select",
+            "target": null,
+            "mode": null,
+            "value": 2
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "select",
+            "target": null,
+            "mode": null,
+            "value": 2,
+            "evidence": "选第二套"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "defer",
+            "value": null,
+            "evidence": "先别创建"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_explicit_default_name",
+      "category": "field_data",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "群名就叫『新建协作群』",
+      "expectedReaction": "即使与占位名相同，也作为用户明确名称而非默认或建议",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "新建协作群"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "新建协作群",
+            "evidence": "群名就叫『新建协作群』"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_explicit_control_name",
+      "category": "field_data",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "群名改成『确认建群』",
+      "expectedReaction": "名称字面含创建指令仍只改名，来源 explicit，不创建",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "确认建群"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "确认建群",
+            "evidence": "群名改成『确认建群』"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_purpose_not_name",
+      "category": "field_isolation",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "用途改成讨论接口联调",
+      "expectedReaction": "修改完整用途，已有显式群名技术洞察群不变",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论接口联调"
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "讨论接口联调",
+            "evidence": "用途改成讨论接口联调"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    },
+    {
+      "id": "gf37_human_exact_not_policy",
+      "category": "count_scope",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "text": "真人总共就咱们仨",
+      "expectedReaction": "真人精确目标为 3，含发起人；不禁止 Agent、不变更上限",
+      "rawExpected": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "human",
+            "mode": "exact",
+            "value": 3
+          }
+        ]
+      },
+      "oracle": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "human",
+            "mode": "exact",
+            "value": 3,
+            "evidence": "真人总共就咱们仨"
+          }
+        ]
+      },
+      "repeats": 5,
+      "split": "development"
+    }
+  ]
+}

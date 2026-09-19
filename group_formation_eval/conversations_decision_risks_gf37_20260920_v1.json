@@ -1,0 +1,1138 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-20.gf37-decision-risks-v1",
+  "split": "development",
+  "provenance": "synthetic_GF37_decision_risk_continuous",
+  "notes": [
+    "6 段 18 轮，合成名录，临时 SQLite 与 Mock registrar；后续轮严格消费真实前轮状态，不按金标重置。",
+    "按模型调用前定义的正确反应检查完整真人/Agent 名单、显式名称来源、用途、草稿数与实际创建调用名单。",
+    "preserve 操作为无变更保护时，当前执行协议投影 query；本连续集同时断言名单完整，原始 preserve 语义由独立 fixed 集校验，不能把投影 query 说成模型决定 query。",
+    "resume+defer 使用 GF37 新组合契约，两个原始操作都须保留；旧数据与报告不改。",
+    "本集不是盲测，也不是实际 IM 生产验收；失败不可依赖后端语义修正而通过。"
+  ],
+  "scenarios": [
+    {
+      "id": "gf37_chain_preserve_query_create",
+      "category": "preserve_effect",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "不要剔除潘宁",
+          "expectedReaction": "明确保留潘宁，但不删除岑悦或发起人；不应转为仅留潘宁或 ignore",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "preserve",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "不要剔除潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看看当前草稿名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "给我看看当前草稿名单和用途"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认按当前方案创建这个群",
+          "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "pendingRequirementCount": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认按当前方案创建这个群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf37_chain_keep_only_query_create",
+      "category": "keep_only_effect",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "真人只留下我和潘宁，其他人都去掉",
+          "expectedReaction": "仅保留发起人和潘宁，删除岑悦；不能把仅留降成不删",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "owner",
+                "syn-pan"
+              ],
+              "removeReferences": [
+                "syn-cen"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": [
+                  "梁清",
+                  "潘宁"
+                ],
+                "evidence": "真人只留下我和潘宁，其他人都去掉"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看看当前草稿名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "给我看看当前草稿名单和用途"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认按当前方案创建这个群",
+          "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "pendingRequirementCount": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认按当前方案创建这个群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf37_chain_field_source_isolation",
+      "category": "field_source",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "群的名字就用『别删潘宁』",
+          "expectedReaction": "明确名称应原样写入且来源 explicit；名单不变",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "别删潘宁"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "别删潘宁",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "别删潘宁",
+                "evidence": "群的名字就用『别删潘宁』"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成讨论接口联调",
+          "expectedReaction": "修改完整用途，已有显式群名技术洞察群不变",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "讨论接口联调"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "讨论接口联调",
+            "displayName": "别删潘宁",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "讨论接口联调",
+                "evidence": "用途改成讨论接口联调"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看看当前草稿名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "讨论接口联调",
+            "displayName": "别删潘宁",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "给我看看当前草稿名单和用途"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf37_chain_separate_fields_members",
+      "category": "separate_draft",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "另外开一个建群草稿，用途是讨论下周排班，群名叫『周排班』",
+          "expectedReaction": "另建草稿并同时写入明确用途和显式名称，不能漏字段或创建旧稿",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "purpose": "讨论下周排班",
+              "displayName": "周排班"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "讨论下周排班",
+            "displayName": "周排班",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "另外开一个建群草稿"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "讨论下周排班",
+                "evidence": "用途是讨论下周排班"
+              },
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "周排班",
+                "evidence": "群名叫『周排班』"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看刚才新建草稿的名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "讨论下周排班",
+            "displayName": "周排班",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看刚才新建草稿的名单和用途"
+              }
+            ]
+          },
+          "replyToTurn": 1
+        },
+        {
+          "text": "把秦澈也加进这份草稿",
+          "expectedReaction": "只给已回复指向的新草稿加秦澈，不动旧草稿名单、不创建",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 2,
+            "createdGroups": 0,
+            "purpose": "讨论下周排班",
+            "displayName": "周排班",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "秦澈"
+                ],
+                "evidence": "把秦澈也加进这份草稿"
+              }
+            ]
+          },
+          "replyToTurn": 2
+        }
+      ]
+    },
+    {
+      "id": "gf37_chain_resume_defer_query_create",
+      "category": "resume_defer",
+      "fixture": "human",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "paused",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "继续处理原来的草稿，但先别正式创建群",
+          "expectedReaction": "恢复原草稿并明确暂不创建；原始 resume 与 defer 都保留，不补查询、不创建",
+          "expected": {
+            "action": "show",
+            "fields": {
+              "deferCreation": true
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "继续处理原来的草稿"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "defer",
+                "value": null,
+                "evidence": "先别正式创建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看看当前草稿名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "给我看看当前草稿名单和用途"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认按当前方案创建这个群",
+          "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "pendingRequirementCount": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认按当前方案创建这个群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf37_chain_select_integer_query_create",
+      "category": "selection_protocol",
+      "fixture": "agent",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-测试",
+          "actorType": "human"
+        }
+      ],
+      "memberIds": [
+        "owner",
+        "syn-pan",
+        "syn-cen"
+      ],
+      "draftOverrides": {
+        "dialogueState": "active",
+        "pendingQuestions": [
+          {
+            "id": "select-v3",
+            "field": "agent_selection",
+            "prompt": "请选择一套 Agent 方案",
+            "revision": 3
+          }
+        ],
+        "nameSource": "explicit"
+      },
+      "draftAgeSeconds": 0,
+      "turns": [
+        {
+          "text": "中间那个方案挺合适，就它了",
+          "expectedReaction": "从三套现有方案选第二套，编号必须为 JSON 整数 2，不附带创建",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0,
+            "selectedAgentRecommendationId": "proposal-2",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "中间那个方案挺合适，就它了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看看当前草稿名单和用途",
+          "expectedReaction": "只读取实际上一轮草稿，核对完整名单、群名和用途，不续期、不创建",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0,
+            "selectedAgentRecommendationId": "proposal-2",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "给我看看当前草稿名单和用途"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认按当前方案创建这个群",
+          "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "draftCount": 1,
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "nameSource": "explicit",
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "dialogueState": "active",
+            "pendingRequirementCount": 0,
+            "selectedAgentRecommendationId": "proposal-2",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-cen"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术洞察群",
+            "pendingRequirementCount": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认按当前方案创建这个群"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

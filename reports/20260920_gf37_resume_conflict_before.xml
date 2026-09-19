@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="8" time="1.979" timestamp="2026-09-20T06:00:55.568644+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-created]" time="0.235"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'created', with_edit = False
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026866693440&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-cancelled]" time="0.152"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'cancelled', with_edit = False
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026866B15910&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-blocked]" time="0.151"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'blocked', with_edit = False
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026867D46840&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-created]" time="0.151"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'created', with_edit = True
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026867E9C140&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-cancelled]" time="0.151"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'cancelled', with_edit = True
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002686813A390&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-blocked]" time="0.189"><failure message="AssertionError: Internal Server Error&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">terminal_status = 'blocked', with_edit = True
+tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2723/test_real_async_http_entry_ren5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002686824FDD0&gt;
+
+    @pytest.mark.parametrize("terminal_status", ["created", "cancelled", "blocked"])
+    @pytest.mark.parametrize("with_edit", [False, True])
+    def test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes(
+            terminal_status, with_edit, tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        service = core.participant_formation_service
+        monkeypatch.setenv("GM_AGENT_ORCHESTRATION_TOKEN", "synthetic-resume-conflict-token")
+        app = FastAPI()
+        app.include_router(create_integration_router(core))
+        url = "/api/v1/special-scenarios/group-formation/events?wait=true"
+        headers = {"Authorization": "Bearer synthetic-resume-conflict-token"}
+        calls, registrations, originals = [], [], []
+        monkeypatch.setattr(service, "registrar", lambda draft: registrations.append(draft.model_dump()))
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start = client.post(url, headers=headers,
+                json=event(1, "拉韩舟、何嘉建一个销售复盘群").model_dump(by_alias=True))
+            assert start.status_code == 200, start.text
+            runtime = core.get_runtime(start.json()["group"]["groupKey"])
+            text = "继续处理原来的草稿，但先别正式创建群"
+            if with_edit:
+                text += "，群名叫新名字"
+            request = event(2, text)
+            context = core._scenario_dispatch_context(runtime, request)
+            before = service.repository.load(context)
+            terminal_snapshot = []
+    
+            async def interpreted(actual_context, draft, **kwargs):
+                calls.append(actual_context.message_id)
+                operations = [
+                    {"op": "control", "target": None, "mode": mode,
+                     "value": None, "evidence": actual_context.text}
+                    for mode in ("resume", "defer")
+                ]
+                if with_edit:
+                    operations.append({"op": "set", "target": "name", "mode": None,
+                                       "value": "新名字", "evidence": actual_context.text})
+                payload = {"route": "related", "draft": 1, "ask": None, "ops": operations}
+                original_payload = deepcopy(payload)
+                edit, mode = compile_operations(payload, actual_context, [draft], service.resolver)
+                assert edit.action == ("edit" if with_edit else "show")
+                assert edit.defer_creation and edit.semantic_operations == operations
+                assert payload == original_payload
+                # The real interpreter exports these transport observations after
+                # compilation. Preserve the same metadata in this model-free stub.
+                edit.semantic_metrics.update(proposedRoute="related", proposedOperations=deepcopy(operations))
+                originals.append((edit, deepcopy(edit.model_dump()), operations))
+                terminal = draft.model_copy(deep=True)
+                terminal.status = terminal_status
+                competing = replace(actual_context, message_id="synthetic-unversioned-terminal")
+                service.repository.mutate(competing, lambda _: terminal, draft_id=draft.id,
+                                          expected_revision=draft.revision)
+                terminal_snapshot.append(service.repository.load(context, draft.id).model_dump())
+                return edit, mode
+    
+            monkeypatch.setattr(service, "interpret", interpreted)
+            response = client.post(url, headers=headers, json=request.model_dump(by_alias=True))
+&gt;           assert response.status_code == 200, response.text
+E           AssertionError: Internal Server Error
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\test_participant_resume_conflict_gf37.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_resume_conflict_mapping_does_not_swallow_unrelated_value_errors[other_objective_error]" time="0.149" /><testcase classname="tests.test_participant_resume_conflict_gf37" name="test_resume_conflict_mapping_does_not_swallow_unrelated_value_errors[draft_not_resumable_extended]" time="0.146" /></testsuite></testsuites>

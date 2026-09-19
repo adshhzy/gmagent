@@ -158,7 +158,7 @@ def _edit_shape_valid(edit):
         return False
     if edit.query_after_edit and (edit.action != "edit" or edit.confirm_after_edit):
         return False
-    if edit.defer_creation and (edit.action not in {"edit", "query"} or edit.confirm_after_edit):
+    if edit.defer_creation and (edit.action not in {"edit", "query", "show"} or edit.confirm_after_edit):
         return False
     if edit.discard_pending_requirement and (changed != {"discard_pending_requirement"}
                                             or edit.confirm_after_edit or edit.query_after_edit):
@@ -932,6 +932,8 @@ class ParticipantFormationService:
         self.continuation_metrics["llmCalls"] += 1
         try:
             payload = build_operation_context(context, candidates, self.resolver)
+            from .participant_generation_profiles import requester_context
+            payload = requester_context(payload, os.getenv("GM_PARTICIPANT_REQUESTER_CONTEXT", "baseline"))
             # GF-33: compound proposals need headroom; this is a ceiling, not
             # a request to pad short decisions. Explicit host overrides remain.
             budget = setting("GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS", 1024, 128, 1024)
@@ -940,7 +942,9 @@ class ParticipantFormationService:
                 raise ValueError("unsupported_participant_operation_protocol")
             typed = protocol in {"typed", "typed_repair"}
             lifecycle_profile = os.getenv("GM_PARTICIPANT_LIFECYCLE_GUIDANCE", "baseline")
-            instructions, schema, parser = operation_instructions(payload, lifecycle_profile=lifecycle_profile), operation_output_schema(), parse_operation_result
+            decision_profile = os.getenv("GM_PARTICIPANT_GENERATION_PROFILE", "baseline")
+            instructions, schema, parser = operation_instructions(payload, lifecycle_profile=lifecycle_profile,
+                decision_profile=decision_profile), operation_output_schema(), parse_operation_result
             if typed:
                 from .participant_semantic_retry import bounded_typed_proposal
                 parsed, meta = await bounded_typed_proposal(payload, caller=run_structured_skill,
@@ -1100,6 +1104,14 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            # GF37: resuming preparation cannot create an absent draft or
+            # reopen a terminal one, including through the structured API.
+            resumes_preparation = edit.action == "show" or any(
+                op.get("op") == "control" and op.get("mode") == "resume"
+                for op in edit.semantic_operations)
+            if edit.defer_creation and resumes_preparation and (prior is None
+                    or prior.status in {"created", "cancelled", "blocked"}):
+                raise ValueError("draft_not_resumable")
             resolution_originals = validate_pending_resolutions(context, prior, edit, self.resolver)
             # Rebind only the model's explicit assertions, including no-effect
             # operations. Never infer an omitted protection from current text.

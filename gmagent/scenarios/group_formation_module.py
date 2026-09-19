@@ -624,6 +624,13 @@ class GroupFormationScenarioModule:
                     preceding_agent_session_id=claim.parameters.get("precedingAgentSessionId"),
                     agent_recommendation=agent_recommendation)
             except ValueError as exc:
+                if str(exc) == "draft_not_resumable":
+                    # The transaction rejected a now-missing/terminal draft.
+                    # Preserve the model proposal and render an unexecuted
+                    # refusal; never reopen, retry, or edit the terminal state.
+                    return self._participant_ambiguity(context, replace(claim, parameters={
+                        "reason": "这份建群草稿已结束或当前不可恢复，本条恢复及同批修改均未执行；请核对最新状态。",
+                        "preparedEdit": edit, "rejectionCode": "draft_not_resumable"}))
                 if str(exc) != "draft_revision_conflict":
                     raise
                 draft = service.repository.load(context, prior.id if prior else None).model_copy(deep=True)

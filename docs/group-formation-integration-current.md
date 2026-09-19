@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-20 **GF-37 完整控制组合与高风险决策对照**：[设计与接入增量](group-formation-decision-risks-gf37.md)。显式 resume+defer 完整执行为恢复筹备但不创建；终态拒绝返回可审计未执行响应，不改写或删减模型动作。补首次『』群名识别，增加 control/members 生成实验、发言者引用实验及四格退化归因。生成提示与 requesterRef 实验均默认关闭；专项收益不能抵消连续误创建。原始提案、编译投影和实际状态分层记录，全部成绩与欠账见[本轮验证](../reports/20260920_gf37_validation.md)，同步不等于部署。
+
 2026-09-18 **GF-36 生命周期入口与独立生成实验**：[设计与接入增量](group-formation-lifecycle-gf36.md)。单一草稿的词法新建冲突复用一次小模型理解；保留多草稿、卡片归属/版本和容量检查，旧适配器也不得补 start 或改 start→edit。生成候选 `GM_PARTICIPANT_LIFECYCLE_GUIDANCE=gf36_candidate` 默认关闭。无 HTTP/SQL 迁移；未执行响应可附带 `participantDecisionRejection` 审计。40 例固定输入及 10 段连续集、分离对照、逐轮退化与历史欠账见[验证报告](../reports/20260918_gf36_validation.md)。不代表已部署或商用验收。
 
 2026-09-18 **GF-35 首次建群与暂停续接提示**：[接入增量](group-formation-lifecycle-guidance-gf35.md)。仅无草稿或存在暂停草稿时增加生成前说明，区分 start/resume/query；不新增模型调用、不改变普通活跃草稿提示、基础 schema 或 HTTP/SQL，不后处理改写模型决策。仍有模型前入口问题；真实对照、逐轮退化和历史欠账见[本轮验证](../reports/20260918_gf35_validation.md)。开发候选同步不代表已部署或验收通过。

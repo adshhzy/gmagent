@@ -71,12 +71,16 @@ LIFECYCLE_CANDIDATE_PROMPT = (
 )
 
 
-def operation_instructions(payload, *, lifecycle_profile="baseline"):
+def operation_instructions(payload, *, lifecycle_profile="baseline", decision_profile="baseline"):
     """Local generation hints use context state/length, never classify prose.
 
     No hints repair, reject, or change a proposal after model generation.
     Experimental generation guidance is opt-in; baseline bytes stay unchanged.
     """
+    from .participant_generation_profiles import generation_instructions
+    if lifecycle_profile != "baseline" and decision_profile != "baseline":
+        raise ValueError("conflicting_participant_generation_profiles")
+    base = generation_instructions(OPERATION_PROMPT, decision_profile)
     lifecycle = ""
     if payload.get("draftCount") == 0 and not payload.get("drafts"):
         lifecycle = EMPTY_DRAFT_PROMPT
@@ -86,7 +90,7 @@ def operation_instructions(payload, *, lifecycle_profile="baseline"):
         lifecycle = LIFECYCLE_CANDIDATE_PROMPT
     elif lifecycle_profile not in {"baseline", "gf36_candidate"}:
         raise ValueError("unsupported_lifecycle_guidance_profile")
-    return (OPERATION_PROMPT + (PENDING_RESOLUTION_PROMPT if any(
+    return (base + (PENDING_RESOLUTION_PROMPT if any(
         draft.get("pendingAmendments") for draft in payload.get("drafts", [])) else "")
         + (LONG_EVIDENCE_PROMPT if len(payload.get("text", "")) > 120 else "") + lifecycle)
 
@@ -364,6 +368,10 @@ def build_operation_context(context, drafts, resolver):
     return {"drafts": projected, "draftCount": len(drafts),
         "people": [_person_projection(p, ref, full) for ref, p in refs.items()],
         "peopleCount": len(full), "peopleOmitted": len(full) > len(visible),
+        # The current speaker is trusted event metadata, not a name guessed
+        # from "I" in prose or from the first directory/draft participant.
+        # Missing/hidden/cropped identity stays unknown; no directory bypass.
+        "requesterRef": by_id.get(str(context.requester_id)),
         "recentReferent": by_id.get(next(iter(referents))) if len(referents) == 1 else None,
         "recent": historical, "textTruncated": len(context.text) > 1600, "text": context.text[:1600]}
 
@@ -842,10 +850,19 @@ def _compile_operations(result, context, drafts, resolver):
                     if exact is None or (target == "agent" and exact != original):
                         _fail("count")
         if "defer" in controls:
-            if any(c != "defer" for c in controls) or not (mutation_indices or queries):
-                _fail("mixed")
+            if len(controls) == 2 and set(controls) == {"resume", "defer"}:
+                # GF37: explicitly resume preparation while forbidding creation.
+                # Only dispatch flags are projected here: both model operations
+                # remain in semantic_operations and decisionAudit, in original
+                # order. Never infer this pair from the user's words.
+                if draft is None:
+                    _fail("draft")
+                controls = ["resume"]
+            else:
+                if any(c != "defer" for c in controls) or not (mutation_indices or queries):
+                    _fail("mixed")
+                controls = []
             edit["defer_creation"] = True
-            controls = []
         if edit.get("withdraw_requirement_ids") and (controls or queries or len(mutation_indices) != 1):
             _fail("mixed")
         if edit.get("pending_resolutions") and (controls or edit.get("defer_creation")

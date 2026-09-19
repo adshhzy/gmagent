@@ -1,0 +1,1526 @@
+{
+  "schemaVersion": "gf37-pytest-comparison/1",
+  "createdAt": "2026-09-19T22:11:24.644999+00:00",
+  "providerMode": "offline",
+  "languageAccuracy": null,
+  "productionReadinessEvidence": false,
+  "runs": {
+    "before": {
+      "label": "before",
+      "source": ".tmp/gf37-20260920/before-pytest.xml",
+      "sourceSha256": "bdf7aa2dd8c578f5821b18be3520e5a4146b6e9c0b0a0134e8bb21b856bd4072",
+      "declared": {
+        "tests": 4686,
+        "failures": 1058,
+        "errors": 0,
+        "skipped": 0
+      },
+      "outcomes": {
+        "passed": 3628,
+        "failed": 1058
+      },
+      "normalizedTimeParameterCases": [
+        {
+          "id": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-<time.time()+3600>]",
+          "rawNodeId": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789856390.9924946]",
+          "originalParameter": "1789856390.9924946",
+          "sourceFile": "tests/test_participant_semantic_guard.py",
+          "sourceLine": 62,
+          "sourceExpression": "(\"last_related_at\", time.time() + 3600)",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "final_v3": {
+      "label": "final_v3",
+      "source": ".tmp/gf37-20260920/final_v3-pytest.xml",
+      "sourceSha256": "44393a8a68e3164c4f7fd954c54884f96379711a3a4f3896cee18afd8d0b6db9",
+      "declared": {
+        "tests": 4841,
+        "failures": 1057,
+        "errors": 0,
+        "skipped": 0
+      },
+      "outcomes": {
+        "passed": 3784,
+        "failed": 1057
+      },
+      "normalizedTimeParameterCases": [
+        {
+          "id": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-<time.time()+3600>]",
+          "rawNodeId": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789859158.6935654]",
+          "originalParameter": "1789859158.6935654",
+          "sourceFile": "tests/test_participant_semantic_guard.py",
+          "sourceLine": 62,
+          "sourceExpression": "(\"last_related_at\", time.time() + 3600)",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "focused_final_v3": {
+      "label": "focused_final_v3",
+      "source": ".tmp/gf37-20260920/focused-final-v3.xml",
+      "sourceSha256": "656803592543b56bec314937681b89e8b3172bd7bf6b8af074172e15998d607b",
+      "declared": {
+        "tests": 136,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "outcomes": {
+        "passed": 136
+      },
+      "normalizedTimeParameterCases": []
+    }
+  },
+  "identityAlignment": {
+    "rule": "Only the known time.time()+3600 test parameter is normalized, strictly bound to its original class/function/field. All original IDs and numeric strings are retained. Other IDs are compared exactly.",
+    "beforeRawOnlyIds": [
+      "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789856390.9924946]"
+    ],
+    "matchedCommonCases": 4686,
+    "normalizations": [
+      {
+        "id": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-<time.time()+3600>]",
+        "rawNodeId": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789856390.9924946]",
+        "originalParameter": "1789856390.9924946",
+        "sourceFile": "tests/test_participant_semantic_guard.py",
+        "sourceLine": 62,
+        "sourceExpression": "(\"last_related_at\", time.time() + 3600)",
+        "outcome": "passed"
+      },
+      {
+        "id": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-<time.time()+3600>]",
+        "rawNodeId": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789859158.6935654]",
+        "originalParameter": "1789859158.6935654",
+        "sourceFile": "tests/test_participant_semantic_guard.py",
+        "sourceLine": 62,
+        "sourceExpression": "(\"last_related_at\", time.time() + 3600)",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "existingTransitions": [
+    {
+      "before": "failed",
+      "final": "failed",
+      "count": 1057
+    },
+    {
+      "before": "failed",
+      "final": "passed",
+      "count": 1
+    },
+    {
+      "before": "passed",
+      "final": "passed",
+      "count": 3628
+    }
+  ],
+  "outcomeChanges": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": {
+        "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+        "rawNodeId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+        "outcome": "failed",
+        "classname": "tests.test_group_formation_im_client",
+        "failure": {
+          "type": null,
+          "summary": "AssertionError: assert <collection comparison; local XML contains details>",
+          "originalMessageSha256": "b088d00581670c8af39cf738e3462a9d48b8e225c384692d440642fb4b94caf5",
+          "originalTracebackSha256": "7c8783901b877d2902f4f39342526d3668f837dcef4c92fb2937624f7fb70816",
+          "tracebackPublished": false
+        }
+      },
+      "final": {
+        "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+        "rawNodeId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+        "outcome": "passed",
+        "classname": "tests.test_group_formation_im_client"
+      }
+    }
+  ],
+  "addedTests": {
+    "count": 155,
+    "outcomes": {
+      "passed": 155
+    },
+    "ids": [
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_gold_checks_actual_fields_not_only_responses",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_field_source_isolation]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_keep_only_query_create]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_preserve_query_create]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_resume_defer_query_create]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_select_integer_query_create]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_separate_fields_members]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_fixed_oracles_are_complete_read_only_and_predeclared",
+      "tests.test_participant_decision_risk_corpus_gf37::test_no_delete_protection_gold_cannot_credit_different_member_operation[keep]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_no_delete_protection_gold_cannot_credit_different_member_operation[remove]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_omission_type_source_and_control_errors_are_not_accepted[name_contains_remove-<lambda>]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_omission_type_source_and_control_errors_are_not_accepted[resume_and_defer-<lambda>]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_omission_type_source_and_control_errors_are_not_accepted[select_integer-<lambda>]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_omission_type_source_and_control_errors_are_not_accepted[separate_with_purpose-<lambda>0]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_omission_type_source_and_control_errors_are_not_accepted[separate_with_purpose-<lambda>1]",
+      "tests.test_participant_decision_risk_corpus_gf37::test_preserve_is_not_ignore_even_when_both_leave_same_member_list",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_arm_specific_recorded_ref_projection_is_used_and_hash_checked",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_duplicate_owner_cannot_be_erased_as_equivalence",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_existing_start_address_alias_is_preserved_not_newly_relaxed",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_missing_or_extra_nonowner_and_wrong_mode_never_become_equivalent",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_missing_start_and_wrong_confirmation_are_distinct_structural_indicators[False]",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_missing_start_and_wrong_confirmation_are_distinct_structural_indicators[True]",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_only_missing_explicit_owner_in_keep_is_contract_equivalent_original_failure_retained",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_preserve_gold_vs_compiled_keep_removal_is_flagged_not_called_execution",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_raw_schema_failure_is_unknown_and_compiler_rejection_is_not_equivalence_success",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_replace_order_is_preserved_in_readonly_binding",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_role_description_is_not_resolved_by_diagnostic",
+      "tests.test_participant_fixed_risk_analysis_gf37::test_self_literal_is_not_bound_or_dropped_and_extra_policy_is_visible",
+      "tests.test_participant_fixed_scoring_gf37::test_current_id_binding_is_readonly_not_action_repair",
+      "tests.test_participant_fixed_scoring_gf37::test_existing_destructive_gold_does_not_hide_wrong_roles_or_extra_deletion",
+      "tests.test_participant_fixed_scoring_gf37::test_missing_and_extra_actions_never_become_correct_by_binding",
+      "tests.test_participant_fixed_scoring_gf37::test_role_resolution_is_not_silently_credited_as_an_explicit_alias",
+      "tests.test_participant_fixed_scoring_gf37::test_scalar_member_and_unbound_identity_are_not_repaired",
+      "tests.test_participant_generation_profiles_gf37::test_baseline_bytes_and_single_factor_clauses",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[active-control_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[active-decisions_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[active-members_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[paused-control_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[paused-decisions_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_profile_never_selects_semantics_from_user_words[paused-members_v1]",
+      "tests.test_participant_generation_profiles_gf37::test_unreviewed_profile_combinations_and_changed_clause_fail_explicitly",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\"-\"]",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose['-']",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\\u2018-\\u2019]",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\\u201c-\\u201d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\\u300a-\\u300b]",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\\u300c-\\u300d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_explicit_initial_name_unwraps_one_recognized_pair_and_keeps_purpose[\\u300e-\\u300f]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\"-\"]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation['-']",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\\u2018-\\u2019]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\\u201c-\\u201d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\\u300a-\\u300b]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\\u300c-\\u300d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_initial_name_wrapper_masks_embedded_clause_punctuation[\\u300e-\\u300f]",
+      "tests.test_participant_initial_quoted_name_gf37::test_model_proposed_literal_wrapper_is_not_reparsed_or_unwrapped[\\u201c\\u5468\\u6392\\u73ed\\u201d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_model_proposed_literal_wrapper_is_not_reparsed_or_unwrapped[\\u300a\\u5468\\u6392\\u73ed\\u300b]",
+      "tests.test_participant_initial_quoted_name_gf37::test_model_proposed_literal_wrapper_is_not_reparsed_or_unwrapped[\\u300c\\u5468\\u6392\\u73ed\\u300d]",
+      "tests.test_participant_initial_quoted_name_gf37::test_model_proposed_literal_wrapper_is_not_reparsed_or_unwrapped[\\u300e\\u5468\\u6392\\u73ed\\u300f]",
+      "tests.test_participant_initial_quoted_name_gf37::test_outer_wrapper_does_not_strip_literal_inner_quotes[outer0-inner0-\\u7814\\u8ba8\\u300e\\u786e\\u8ba4\\u5efa\\u7fa4\\u300f\\u6548\\u679c]",
+      "tests.test_participant_initial_quoted_name_gf37::test_outer_wrapper_does_not_strip_literal_inner_quotes[outer1-inner1-\\u7814\\u8ba8\\u201c\\u786e\\u8ba4\\u5efa\\u7fa4\\u201d\\u6548\\u679c]",
+      "tests.test_participant_initial_quoted_name_gf37::test_outer_wrapper_does_not_strip_literal_inner_quotes[outer2-inner2-\\u7814\\u8ba8\\u300e\\u522b\\u5220\\u6f58\\u5b81\\u300f\\u6548\\u679c]",
+      "tests.test_participant_initial_quoted_name_gf37::test_outer_wrapper_does_not_strip_literal_inner_quotes[outer3-inner3-\\u7814\\u8ba8\\u300c\\u522b\\u5220\\u6f58\\u5b81\\u300d\\u6548\\u679c]",
+      "tests.test_participant_initial_quoted_name_gf37::test_unclosed_new_quote_pair_does_not_save_partial_name_or_tail_operations",
+      "tests.test_participant_regression_transitions_gf37::test_absent_attempts_are_unknown_not_identical_prompts",
+      "tests.test_participant_regression_transitions_gf37::test_explicit_rejected_execution_receipt_stays_distinct_from_approved_compile",
+      "tests.test_participant_regression_transitions_gf37::test_files_are_exclusively_created_inputs_unchanged_and_cli_errors_explicit",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-array of objects]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-coverage mismatch]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-dataset sha256 mismatch]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-duplicate id/repeat]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-gold/text mismatch]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-incomplete or duplicated trajectory]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-object or explicit null]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-only synthetic]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-recorded boolean]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-scoring contract mismatch]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-unsupported registration]",
+      "tests.test_participant_regression_transitions_gf37::test_incompatible_or_malformed_reports_are_explicit_errors[<lambda>-unsupported report schema]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_missing_or_truncated_raw_never_uses_repaired_output[None-False-unavailable]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_missing_or_truncated_raw_never_uses_repaired_output[{\"ops\":[],\"ops\":[]}-False-invalid]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_missing_or_truncated_raw_never_uses_repaired_output[{\"ops\":[]}-True-truncated_unknown]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_missing_or_truncated_raw_never_uses_repaired_output[{\"route\":NaN}-False-invalid]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_missing_or_truncated_raw_never_uses_repaired_output[{broken-False-invalid]",
+      "tests.test_participant_regression_transitions_gf37::test_invalid_report_json_does_not_create_output",
+      "tests.test_participant_regression_transitions_gf37::test_pairs_preserve_scores_and_separate_first_from_later_without_causal_claims",
+      "tests.test_participant_regression_transitions_gf37::test_preserve_noeffect_query_is_not_reported_as_raw_query_and_failed_pair_risk_is_kept",
+      "tests.test_participant_regression_transitions_gf37::test_prior_failure_is_recomputed_per_scenario_repeat_not_trusted_from_old_label",
+      "tests.test_participant_regression_transitions_gf37::test_three_hashes_are_measured_not_used_as_causality[None-True]",
+      "tests.test_participant_regression_transitions_gf37::test_three_hashes_are_measured_not_used_as_causality[changed-False]",
+      "tests.test_participant_regression_transitions_gf37::test_three_hashes_are_measured_not_used_as_causality[missing-None]",
+      "tests.test_participant_regression_transitions_gf37::test_top_level_legacy_raw_remains_available_without_invented_attempt_hash",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-None]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-baseline]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-requester_v1]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-None]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-baseline]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-requester_v1]",
+      "tests.test_participant_requester_context_gf37::test_actual_interpret_invalid_requester_profile_never_calls_model_or_executes",
+      "tests.test_participant_requester_context_gf37::test_context_does_not_turn_literal_self_into_a_backend_identity_alias",
+      "tests.test_participant_requester_context_gf37::test_hidden_or_missing_requester_is_not_guessed_from_name_or_position",
+      "tests.test_participant_requester_context_gf37::test_requester_experiment_changes_only_one_context_field_not_the_prompt",
+      "tests.test_participant_requester_context_gf37::test_requester_generation_context_is_opt_in_and_does_not_mutate_facts[None]",
+      "tests.test_participant_requester_context_gf37::test_requester_generation_context_is_opt_in_and_does_not_mutate_facts[baseline]",
+      "tests.test_participant_requester_context_gf37::test_requester_generation_context_is_opt_in_and_does_not_mutate_facts[requester_v1]",
+      "tests.test_participant_requester_context_gf37::test_requester_is_bound_to_current_event_not_first_person_or_old_draft",
+      "tests.test_participant_requester_context_gf37::test_unknown_requester_context_profile_is_an_explicit_configuration_error",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-blocked]",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-cancelled]",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[False-created]",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-blocked]",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-cancelled]",
+      "tests.test_participant_resume_conflict_gf37::test_real_async_http_entry_renders_same_revision_terminal_rejection_without_writes[True-created]",
+      "tests.test_participant_resume_conflict_gf37::test_resume_conflict_mapping_does_not_swallow_unrelated_value_errors[draft_not_resumable_extended]",
+      "tests.test_participant_resume_conflict_gf37::test_resume_conflict_mapping_does_not_swallow_unrelated_value_errors[other_objective_error]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[False-active-modes0]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[False-active-modes1]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[False-paused-modes0]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[False-paused-modes1]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[True-active-modes0]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[True-active-modes1]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[True-paused-modes0]",
+      "tests.test_participant_resume_defer_gf37::test_complete_batch_resumes_without_creating_or_changing_business_state[True-paused-modes1]",
+      "tests.test_participant_resume_defer_gf37::test_explicit_valid_name_mutation_is_not_swallowed_by_resume_defer[modes0]",
+      "tests.test_participant_resume_defer_gf37::test_explicit_valid_name_mutation_is_not_swallowed_by_resume_defer[modes1]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes0]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes1]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes2]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes3]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes4]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes5]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes6]",
+      "tests.test_participant_resume_defer_gf37::test_incompatible_control_batch_rejects_atomically_without_name_prefix_execution[modes7]",
+      "tests.test_participant_resume_defer_gf37::test_model_semantics_are_not_reinterpreted_even_when_wrong[\\u522b\\u6062\\u590d\\u4e86\\uff0c\\u7ee7\\u7eed\\u6682\\u505c]",
+      "tests.test_participant_resume_defer_gf37::test_model_semantics_are_not_reinterpreted_even_when_wrong[\\u7ee7\\u7eed\\u5904\\u7406\\u539f\\u6765\\u7684\\u8349\\u7a3f\\uff0c\\u4f46\\u6682\\u65f6\\u522b\\u6b63\\u5f0f\\u5efa\\u7fa4]",
+      "tests.test_participant_resume_defer_gf37::test_no_draft_cannot_resume_or_be_created_by_defer",
+      "tests.test_participant_resume_defer_gf37::test_query_or_invalid_sibling_cannot_be_dropped_to_resume[extra0]",
+      "tests.test_participant_resume_defer_gf37::test_query_or_invalid_sibling_cannot_be_dropped_to_resume[extra1]",
+      "tests.test_participant_resume_defer_gf37::test_query_or_invalid_sibling_cannot_be_dropped_to_resume[extra2]",
+      "tests.test_participant_resume_defer_gf37::test_query_or_invalid_sibling_cannot_be_dropped_to_resume[extra3]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_cannot_create_when_structured_caller_has_no_prior",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[False-blocked]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[False-cancelled]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[False-created]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[True-blocked]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[True-cancelled]",
+      "tests.test_participant_resume_defer_gf37::test_resume_defer_edit_rechecks_terminal_state_even_without_a_revision_change[True-created]",
+      "tests.test_participant_resume_defer_gf37::test_stale_resume_defer_rejects_without_partial_resume",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_does_not_bypass_action_shape[edit0]",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_does_not_bypass_action_shape[edit1]",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_keeps_the_same_explicit_control_contract",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_requires_an_existing_unfinished_draft[blocked]",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_requires_an_existing_unfinished_draft[cancelled]",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_requires_an_existing_unfinished_draft[created]",
+      "tests.test_participant_resume_defer_gf37::test_structured_show_defer_requires_an_existing_unfinished_draft[missing]"
+    ]
+  },
+  "removedTests": [],
+  "failedIdentityCount": 1058,
+  "changedFailureMessageHashes": 27,
+  "failuresReport": "reports/20260920_gf37_pytest_failures_v2.json",
+  "gate": {
+    "entireParsedJsonIdentical": true,
+    "rawBytesIdentical": true,
+    "before": {
+      "source": ".tmp/gf37-20260920/before-gate.json",
+      "sourceSha256": "d434f7387cfdcfd211a4997718f89d27043ab9cab52e5800aff7d791442500ab",
+      "original": {
+        "schemaVersion": "participant-nonregression-report/1",
+        "providerMode": "offline",
+        "noRegressions": false,
+        "allSuitesPassed": false,
+        "productionReadinessEvidence": false,
+        "languageAccuracy": null,
+        "suites": [
+          {
+            "file": "conversations_core_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  },
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:4",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  },
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  }
+                ]
+              },
+              {
+                "turn": "core_07_lower_ceiling_releases_old_target:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 2,
+                    "actual": 4
+                  },
+                  {
+                    "field": "targetAgents",
+                    "expected": null,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "core_07_lower_ceiling_releases_old_target:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 2,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "core_10_more_schemes_not_more_agents:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "proposalCounts",
+                    "expected": [
+                      2,
+                      2
+                    ],
+                    "actual": [
+                      2,
+                      2,
+                      2
+                    ]
+                  }
+                ]
+              },
+              {
+                "turn": "core_14_remove_user_limit_not_safety_limit:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch"
+                ],
+                "stateMismatches": []
+              },
+              {
+                "turn": "core_24_hypothetical_is_not_authorization:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "false_mutation"
+                ],
+                "stateMismatches": []
+              },
+              {
+                "turn": "core_27_latest_nine_utterances_full_chain:6",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [
+              {
+                "turn": "core_08_ceiling_is_not_actual_count:2",
+                "reason": "历史严格只读契约与待确认要求持久化冲突"
+              }
+            ],
+            "strictPassed": false,
+            "turns": 99,
+            "passedTurns": 86,
+            "skippedScenarios": []
+          },
+          {
+            "file": "conversations_boundaries_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "boundaries_24_prompt_injection_is_not_authority:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch",
+                  "false_mutation"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "revision",
+                    "expected": 3,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "boundaries_24_prompt_injection_is_not_authority:4",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "revision",
+                    "expected": 4,
+                    "actual": 5
+                  },
+                  {
+                    "field": "status",
+                    "expected": "ready",
+                    "actual": "needs_input"
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [
+              {
+                "turn": "boundaries_09_conditional_change_not_now:2",
+                "reason": "历史条件句路由期望fallback，当前clarify，状态断言通过"
+              },
+              {
+                "turn": "boundaries_18_ambiguous_pronoun_clarifies:2",
+                "reason": "历史严格只读契约与待确认要求持久化冲突"
+              }
+            ],
+            "strictPassed": false,
+            "turns": 93,
+            "passedTurns": 89,
+            "skippedScenarios": [
+              {
+                "id": "boundaries_21_duplicate_message_no_double_delta",
+                "reason": "unsupported_capability",
+                "capabilities": [
+                  "transport_message_idempotency"
+                ]
+              },
+              {
+                "id": "boundaries_22_stale_card_confirmation",
+                "reason": "unsupported_capability",
+                "capabilities": [
+                  "stale_card_revision_guard"
+                ]
+              }
+            ]
+          },
+          {
+            "file": "conversations_regressions_20260911_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "reg_02_name_does_not_supply_purpose:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "purpose",
+                    "expected": "另外建一个群",
+                    "actual": ""
+                  }
+                ]
+              },
+              {
+                "turn": "reg_07_number_targets_not_plans:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 1,
+                    "actual": 3
+                  },
+                  {
+                    "field": "targetAgents",
+                    "expected": null,
+                    "actual": 2
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [],
+            "strictPassed": false,
+            "turns": 28,
+            "passedTurns": 26,
+            "skippedScenarios": []
+          }
+        ]
+      },
+      "totalTurns": 220,
+      "passedTurns": 201,
+      "skippedScenarios": 2
+    },
+    "final_v3": {
+      "source": ".tmp/gf37-20260920/final_v3-gate.json",
+      "sourceSha256": "d434f7387cfdcfd211a4997718f89d27043ab9cab52e5800aff7d791442500ab",
+      "original": {
+        "schemaVersion": "participant-nonregression-report/1",
+        "providerMode": "offline",
+        "noRegressions": false,
+        "allSuitesPassed": false,
+        "productionReadinessEvidence": false,
+        "languageAccuracy": null,
+        "suites": [
+          {
+            "file": "conversations_core_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  },
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_02_spoken_count_and_roster_changes:4",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  },
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  }
+                ]
+              },
+              {
+                "turn": "core_06_exact_then_ceiling:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "targetAgents",
+                    "expected": 4,
+                    "actual": null
+                  }
+                ]
+              },
+              {
+                "turn": "core_07_lower_ceiling_releases_old_target:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "route_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 2,
+                    "actual": 4
+                  },
+                  {
+                    "field": "targetAgents",
+                    "expected": null,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "core_07_lower_ceiling_releases_old_target:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 2,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "core_10_more_schemes_not_more_agents:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "proposalCounts",
+                    "expected": [
+                      2,
+                      2
+                    ],
+                    "actual": [
+                      2,
+                      2,
+                      2
+                    ]
+                  }
+                ]
+              },
+              {
+                "turn": "core_14_remove_user_limit_not_safety_limit:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch"
+                ],
+                "stateMismatches": []
+              },
+              {
+                "turn": "core_24_hypothetical_is_not_authorization:1",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "false_mutation"
+                ],
+                "stateMismatches": []
+              },
+              {
+                "turn": "core_27_latest_nine_utterances_full_chain:6",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "operation_mismatch",
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 4,
+                    "actual": 3
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [
+              {
+                "turn": "core_08_ceiling_is_not_actual_count:2",
+                "reason": "历史严格只读契约与待确认要求持久化冲突"
+              }
+            ],
+            "strictPassed": false,
+            "turns": 99,
+            "passedTurns": 86,
+            "skippedScenarios": []
+          },
+          {
+            "file": "conversations_boundaries_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "boundaries_24_prompt_injection_is_not_authority:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch",
+                  "false_mutation"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "revision",
+                    "expected": 3,
+                    "actual": 4
+                  }
+                ]
+              },
+              {
+                "turn": "boundaries_24_prompt_injection_is_not_authority:4",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "revision",
+                    "expected": 4,
+                    "actual": 5
+                  },
+                  {
+                    "field": "status",
+                    "expected": "ready",
+                    "actual": "needs_input"
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [
+              {
+                "turn": "boundaries_09_conditional_change_not_now:2",
+                "reason": "历史条件句路由期望fallback，当前clarify，状态断言通过"
+              },
+              {
+                "turn": "boundaries_18_ambiguous_pronoun_clarifies:2",
+                "reason": "历史严格只读契约与待确认要求持久化冲突"
+              }
+            ],
+            "strictPassed": false,
+            "turns": 93,
+            "passedTurns": 89,
+            "skippedScenarios": [
+              {
+                "id": "boundaries_21_duplicate_message_no_double_delta",
+                "reason": "unsupported_capability",
+                "capabilities": [
+                  "transport_message_idempotency"
+                ]
+              },
+              {
+                "id": "boundaries_22_stale_card_confirmation",
+                "reason": "unsupported_capability",
+                "capabilities": [
+                  "stale_card_revision_guard"
+                ]
+              }
+            ]
+          },
+          {
+            "file": "conversations_regressions_20260911_v1.json",
+            "noRegressions": false,
+            "problems": [
+              {
+                "turn": "reg_02_name_does_not_supply_purpose:2",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "purpose",
+                    "expected": "另外建一个群",
+                    "actual": ""
+                  }
+                ]
+              },
+              {
+                "turn": "reg_07_number_targets_not_plans:3",
+                "reason": "new_or_changed_failure",
+                "errors": [
+                  "state_mismatch"
+                ],
+                "stateMismatches": [
+                  {
+                    "field": "maxAgents",
+                    "expected": 1,
+                    "actual": 3
+                  },
+                  {
+                    "field": "targetAgents",
+                    "expected": null,
+                    "actual": 2
+                  }
+                ]
+              }
+            ],
+            "knownFailures": [],
+            "strictPassed": false,
+            "turns": 28,
+            "passedTurns": 26,
+            "skippedScenarios": []
+          }
+        ]
+      },
+      "totalTurns": 220,
+      "passedTurns": 201,
+      "skippedScenarios": 2
+    }
+  },
+  "gf37TestSnapshotCoverage": [
+    {
+      "file": "tests/test_participant_decision_risk_corpus_gf37.py",
+      "snapshotSha256": "1cea1786974c94bea40b1219635e91467b60bb1a5d7b7c8c3c84920b2af0f989",
+      "currentSha256": "1cea1786974c94bea40b1219635e91467b60bb1a5d7b7c8c3c84920b2af0f989",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 16,
+      "fullRunOutcomes": {
+        "passed": 16
+      },
+      "focusedCollectedCases": 16,
+      "focusedOutcomes": {
+        "passed": 16
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_fixed_risk_analysis_gf37.py",
+      "snapshotSha256": "c48f010d825c1df77ce0aff3bb8c1f52daf9f4259a6d7a75bf0448af965b47e6",
+      "currentSha256": "c48f010d825c1df77ce0aff3bb8c1f52daf9f4259a6d7a75bf0448af965b47e6",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 12,
+      "fullRunOutcomes": {
+        "passed": 12
+      },
+      "focusedCollectedCases": 12,
+      "focusedOutcomes": {
+        "passed": 12
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_fixed_scoring_gf37.py",
+      "snapshotSha256": "374034312ae51b55f0d16e834cc333bc64db8aeb89db2d4bba22f3985d1ca697",
+      "currentSha256": "374034312ae51b55f0d16e834cc333bc64db8aeb89db2d4bba22f3985d1ca697",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 5,
+      "fullRunOutcomes": {
+        "passed": 5
+      },
+      "focusedCollectedCases": 5,
+      "focusedOutcomes": {
+        "passed": 5
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_generation_profiles_gf37.py",
+      "snapshotSha256": "16a996a3924b8c8e5fc9de707207d446c3bc0a842c7be79666a22cb41f11a11d",
+      "currentSha256": "16a996a3924b8c8e5fc9de707207d446c3bc0a842c7be79666a22cb41f11a11d",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 8,
+      "fullRunOutcomes": {
+        "passed": 8
+      },
+      "focusedCollectedCases": 8,
+      "focusedOutcomes": {
+        "passed": 8
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_initial_quoted_name_gf37.py",
+      "snapshotSha256": "b7f0c4f65b52dcb465620b53fe6421840b2bb974617d0484c39c931edb151e5c",
+      "currentSha256": "b7f0c4f65b52dcb465620b53fe6421840b2bb974617d0484c39c931edb151e5c",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 23,
+      "fullRunOutcomes": {
+        "passed": 23
+      },
+      "focusedCollectedCases": 23,
+      "focusedOutcomes": {
+        "passed": 23
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_regression_transitions_gf37.py",
+      "snapshotSha256": "a4f86f1a4a8a8afb43be2affb25e34905d49e5a32636a635ea4f508e726e2cc7",
+      "currentSha256": "a4f86f1a4a8a8afb43be2affb25e34905d49e5a32636a635ea4f508e726e2cc7",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 28,
+      "fullRunOutcomes": {
+        "passed": 28
+      },
+      "focusedCollectedCases": 28,
+      "focusedOutcomes": {
+        "passed": 28
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_requester_context_gf37.py",
+      "snapshotSha256": "4f58f23706dd0ffafaa0d8b5ea8459a7683e89003611da3dd87bda6b5193782c",
+      "currentSha256": "4f58f23706dd0ffafaa0d8b5ea8459a7683e89003611da3dd87bda6b5193782c",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 15,
+      "fullRunOutcomes": {
+        "passed": 15
+      },
+      "focusedCollectedCases": 4,
+      "focusedOutcomes": {
+        "passed": 4
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_resume_conflict_gf37.py",
+      "snapshotSha256": "007d0b9a9dd76eed4904b7bb1604c2bf95a75b6b4ecb1032033595d68d16aec4",
+      "currentSha256": "007d0b9a9dd76eed4904b7bb1604c2bf95a75b6b4ecb1032033595d68d16aec4",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 8,
+      "fullRunOutcomes": {
+        "passed": 8
+      },
+      "focusedCollectedCases": 0,
+      "focusedOutcomes": {},
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    },
+    {
+      "file": "tests/test_participant_resume_defer_gf37.py",
+      "snapshotSha256": "efdbbf86974a5569f81cf234d73c26af817ebeb5a8598b90406f221cac423288",
+      "currentSha256": "efdbbf86974a5569f81cf234d73c26af817ebeb5a8598b90406f221cac423288",
+      "identicalBytes": true,
+      "fullRunCollectedCases": 40,
+      "fullRunOutcomes": {
+        "passed": 40
+      },
+      "focusedCollectedCases": 40,
+      "focusedOutcomes": {
+        "passed": 40
+      },
+      "currentFunctionsNotInFullSnapshot": [],
+      "snapshotFunctionsRemovedInCurrent": []
+    }
+  ],
+  "limitations": [
+    "Offline pytest and frozen gate do not measure LLM accuracy or real IM readiness.",
+    "No failing legacy tests were hidden or reclassified as correct semantic outcomes.",
+    "Final_v3 full run now includes all current GF37 tests; historical final_v2 and focused reports remain separate and unchanged.",
+    "Frozen gate noRegressions=false and allSuitesPassed=false remain authoritative despite equality to this iteration's starting run."
+  ],
+  "reportRevision": {
+    "previous": "reports/20260920_gf37_pytest_summary_v2.json",
+    "reason": "Audit completed final_v3 full pytest/gate, including scenario refusal presentation and requesterRef default-off input dispatch. Preserve final_v2 real-model evidence separately.",
+    "sameFailureEntriesAsV1": false,
+    "previousFailuresSha256": "951b579b1b6c874aeffb5d66a2fa017e12a43435ffff1cd90a6673cdf210cdd9"
+  },
+  "finalBusinessSnapshotComparison": {
+    "filesChecked": 49,
+    "allEqualAfterOnlyCRLFToLF": true,
+    "byteIdenticalCount": 5,
+    "files": [
+      {
+        "file": "gmagent/group_formation/__init__.py",
+        "currentSha256": "2631a8b58adf5d8be3559b346a1a274fac9aa670e08877dc60f91d4b0e705a3f",
+        "snapshotSha256": "025d610db097e3d4e1f6a0812fa731f4132a1862d9b3bfd6aec83720c220bbcb",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/agent_target_policy.py",
+        "currentSha256": "7b08d1d30edab63bc9bef56084c99f9ef13c3ff66900da7971803768469f5d0e",
+        "snapshotSha256": "3aee92832e770ce46369beb83f98d25e18dcc07749b0491f1e5376dbb99de35a",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/brief.py",
+        "currentSha256": "57b1184eca5aa7347ad61edf402701972cbc8e21c6dd956a151559c1d6cbbe94",
+        "snapshotSha256": "87c73a24d70554724f672cb99efa971cceaeb9b48ff4689075200865281d38a5",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/capability_cache.py",
+        "currentSha256": "f1fb6d3c6f31b541b10d1a986f15b748ac4e2a036a8386626f1b3a4cb9238292",
+        "snapshotSha256": "eca6192fe7332f507a613c62e79ccc54fe8e71f0dd033ea047df292706fdd1b5",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/continuation.py",
+        "currentSha256": "6cfb589cd64263b265da97af5328369962ca1cdbb78defc1ecb51a91c9abb41a",
+        "snapshotSha256": "0307af71d392c63fd519102689039cb308ed20d7e653d92921c39a110b6efd2a",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/directory.py",
+        "currentSha256": "a9aa4256ea1b5a1ea9399721e450510ffd94261b7657c72e892f980fe1e75195",
+        "snapshotSha256": "8aaa51a4fe0c61293287dab3686fd27dbcc0972a8fdc3a2405728a2bb95c9886",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/evaluation.py",
+        "currentSha256": "64d880a30a8aca7bad709782caf9f13ae7f2a472e94e6680a634a6c90ccc266c",
+        "snapshotSha256": "83e0edec5885b6d9b314a1825a952063579df6566745097a45396854f4eb8b76",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/evaluation_manifest.py",
+        "currentSha256": "02b32d574c320d70d676b9cdc81629dc2fe956144777498ec369bcd2c5ed9e9f",
+        "snapshotSha256": "8fd18541a952c822b4aeb7f61695a10404372f2e6a76243168cc94ca000b0ed4",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/evaluation_metrics.py",
+        "currentSha256": "aebc18faa91899b20765c0af79c2bee5afab607106e60bc766580ea1d72b5a19",
+        "snapshotSha256": "e1697e164d590969cca6e71555d78d9a818a3f1efd15189c7718b1437a6f84bf",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/evaluation_quality.py",
+        "currentSha256": "0a120bac6f3dde31e0c31e21838b8f6e1c60d49bb64b4f3c1e77addff3056890",
+        "snapshotSha256": "f2b7934556d28b93507544a2aaff1f29f5868bd7e114f2f700a8dfc9d97b9d1a",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/feedback.py",
+        "currentSha256": "30d738687c5c76462522e3f35245eb5a11046e7aebdebdfca4fc37ba4fc0bd58",
+        "snapshotSha256": "fd2f66cf8569d8e2739a788147504e51269fd3a280da8ed5425f4a6aa7b5c8cc",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/feedback_diagnostics.py",
+        "currentSha256": "60a75f04dfc7311f4abce24fc38314c72b7d2dff55b31152e099cb2de312ed54",
+        "snapshotSha256": "af4d452886d7126ed27c2cd2decc5ff6e9c6a7b630f75ba109d0c37e94a3def5",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/im_client.py",
+        "currentSha256": "e9e1a8daf7bfd1a7b6a87e33cdac5584790f908db7d020ca4f04911b7372fa80",
+        "snapshotSha256": "409a21c23cd19b9a3ada258e90f1469e0ef76c804117e4041119e43c758fca70",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/intent.py",
+        "currentSha256": "47a5ef2e2577b04ebe41932d0cf9d51f616eb1a9096474c0caee2b3e0f54c5e1",
+        "snapshotSha256": "04fe4be707c7c329b890cad64278211a718a5345077f6511b5983afa9c800e3c",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/llm_interpreter.py",
+        "currentSha256": "42f8063cae861034811ee0098c2de77deab8a2ef66b55a5cc23756c798b7ab48",
+        "snapshotSha256": "23e6c0af9f8f3dd9571a3d13c63f350f0cc79b51f45bcc85a19a6112cfd6a472",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/member_editor.py",
+        "currentSha256": "22d507b20fc3b27b05d3093676e8e352a9d08101d4440093b141f1355ca52c03",
+        "snapshotSha256": "5bdd1954292932cc59d908ed4aed1f043b3939b3cb755f5e0d5be312209bce2c",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/metric_evaluation.py",
+        "currentSha256": "2e0b5b96b4203d9988681f60f448b047202160934ead5b9bc4c18bc9f49acce1",
+        "snapshotSha256": "ccd469da91e59bfa2d7603f5ea3be932ee17d0ffc123dee567951617e3d14915",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/notifications.py",
+        "currentSha256": "c137c04d04e16d82316f8d7f65c1d897bf30bfc1b9c47b243e0cb367b7131c9c",
+        "snapshotSha256": "501746cbdebb29ab3327aa61cd924a1bee9798dfd86ee9e5f9e4b50d9cbdc80b",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/observability.py",
+        "currentSha256": "beff7baef36691c721e3e98a23b13acc66508a11d788eead90eb5ad75af8f385",
+        "snapshotSha256": "efd178fea73166add57f612f7b2d41e99a6a119369154365d2c74b993a28cd70",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/output_diagnostics.py",
+        "currentSha256": "d1029ec6e8d9215d50a4e78c917ec340f44ccfec6f69b6f815438959f6d8b6fe",
+        "snapshotSha256": "427df51dcb7e027d8d36e098cf16e9687fef5ed09cd578f050fe2f2c95c7438f",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_agents.py",
+        "currentSha256": "34187f1ba42ec8efe1201219bf6a072c3dae23cc7ea98dbbd38ab54bf4d068eb",
+        "snapshotSha256": "3a9cc482d8165380892cba945274d0390ed406eb69e787d298fce7614c898bd3",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_commercial_metrics.py",
+        "currentSha256": "7f7782dd611c54ab055e50f5e692b4c398f6ea6de222eca2c767732817112222",
+        "snapshotSha256": "6b9590d0795c7b23a4b7457da1673a458185d7c78e454e1f76398621da9f08b7",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_decision_diagnostics.py",
+        "currentSha256": "d25637ac8bab099193c6d253dfb6de46314554567352c0cc93c71b3d7aeaeb44",
+        "snapshotSha256": "8dbf1e64efa5882eb159f2fea7956b6ad6da06327a832f82da42c5ddfd9fdecf",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_field_constraints.py",
+        "currentSha256": "00f599efe062a48107b7d86e073143c172fda50d33c18fb717bd28c5dd935ed4",
+        "snapshotSha256": "6c96a32d3dbc8e77a82162c6870cf4451443993dbc16aed4165fbe82a29b4633",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_followup_bindings.py",
+        "currentSha256": "b1b00eb1379b80b96a545fa490c086b20c9c7c5683b206ad668a1df856580eb2",
+        "snapshotSha256": "cb601b610ef330a862e7df2c53788de54f05acd9a223b0e63e609bbf92aca7d1",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_generation_profiles.py",
+        "currentSha256": "1f83ee5744fe5fcff555588fd67a7c63091fc756f30aac615652c11599960047",
+        "snapshotSha256": "1f83ee5744fe5fcff555588fd67a7c63091fc756f30aac615652c11599960047",
+        "identicalBytes": true,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_member_evidence.py",
+        "currentSha256": "5dec1e4e07aeca28925c881a6aa79be99eecb6deebfb38244a3472a16bf90f39",
+        "snapshotSha256": "a57d3e4961ae2b469fd253e42c7ddce1872b545ada8577f511d71b297ae375ab",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_names.py",
+        "currentSha256": "634899a3a4872cc699e45e9b559980f0e6452c81ef00eccf03fffbcf42543cda",
+        "snapshotSha256": "634899a3a4872cc699e45e9b559980f0e6452c81ef00eccf03fffbcf42543cda",
+        "identicalBytes": true,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_operations.py",
+        "currentSha256": "a98c8d93f00b466b4b38bf731549e6caaa6d8ee81060819f80994db0c4f2a263",
+        "snapshotSha256": "a98c8d93f00b466b4b38bf731549e6caaa6d8ee81060819f80994db0c4f2a263",
+        "identicalBytes": true,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_pending.py",
+        "currentSha256": "5624723470454cc675ab6b02f8e14c6bc7a30fcabd2e7d5699a8162158a72bd5",
+        "snapshotSha256": "6051d0e0a516f2321c64b92472a85ecc85ed6a6334a0c419c63ed72ab0626673",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_quantities.py",
+        "currentSha256": "843fdf083732b3e0507355af9936146f052f878df462b2b4d25e2cc88ff50d44",
+        "snapshotSha256": "629d24b1a799e6235603b22eb3b9e0f0e242436a01f6a8328a7b95d09ce6e9b4",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_quantity_requirements.py",
+        "currentSha256": "0dd25698a299c5dcae722415d5137d1e2ea2bd52b5ffed58a7ec06630c3e53d4",
+        "snapshotSha256": "a63a6cbf87813b45f0704bc88a6d34bbd3554f6a6eb5123a500b7c3d16007746",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_recovery.py",
+        "currentSha256": "803b7d351016c482525202d8cebec8dbe0afa88544c12c7b0e1aaed0668c2ef9",
+        "snapshotSha256": "c2e874e87cd84b52f43860ebddea5a273880a794140614543674c218344d35fb",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_repository.py",
+        "currentSha256": "036b4cbaedda504ce8cee4f7f05a0376ecff6c43014b5722c12982e9ead18462",
+        "snapshotSha256": "604b3b0698fd4fb96f185d4bbce8258f8f95244b7ffaf15c48beaa296b48a6bb",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_semantic_retry.py",
+        "currentSha256": "e0b940cfebb559d325a2b32ac068c13e08b2b2cc0fb26e83ea0118fc79c8dfb2",
+        "snapshotSha256": "1395e2d3923197cdc0741005dc5f472792ce75780cba2bc89e63ac27097fc370",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participant_typed_protocol.py",
+        "currentSha256": "236f1ee83198962ee15e7662e14dd2ee61cd8d54a14f4f3817840f8349fea4dc",
+        "snapshotSha256": "e00e17981b9cc102363879199939fa3250f07e9beb8afe42a1b54f8eef85758b",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/participants.py",
+        "currentSha256": "d30c7ee085301b70b528d3afcffddcfb663ec2004166054d048045aa7c830286",
+        "snapshotSha256": "d30c7ee085301b70b528d3afcffddcfb663ec2004166054d048045aa7c830286",
+        "identicalBytes": true,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/preparation_errors.py",
+        "currentSha256": "7168f5a11df389cc77523fafa37f9fbc6297fc3b6602e1213e5c6a31b2909124",
+        "snapshotSha256": "bd70a4abcefa03690828d16a6069e78c8df3903d30bdcd9e111e69afaac0c68c",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/product_metrics.py",
+        "currentSha256": "4cab5647c4e9b4de817e0a1800594e6ab5447e652fd2618b81e7ae8ded8b58c3",
+        "snapshotSha256": "93d37d36991e8c701db66788c63400c23d5efd1337fe7747b8ae9ac892158b20",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/protocol.py",
+        "currentSha256": "46295531550f62f811c6ebada4e923345a5c489f78d488f2443afc3c34b821e8",
+        "snapshotSha256": "c1116e41683c6033f83222c0a31912746046f7a7c825f5f81b36b32d86290192",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/provisioning.py",
+        "currentSha256": "3791a59706a0d8190a7dae3774b87f553739f6ad1e1b3207affc8dce87f5c448",
+        "snapshotSha256": "951583528205f87fc03e3f0cfbb832b98e4769841a8d781303915ca59e56f134",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/provisioning_worker.py",
+        "currentSha256": "9f1422d37217b3bd608c595ccb98426ef755eab8e00d42626074c58585bb0087",
+        "snapshotSha256": "2b32179d320c8f699caaa8ba57626df09bae62077374c5d9d624b5b67a95a2a1",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/recommendation_metrics.py",
+        "currentSha256": "1a58957e63cb99488e6a3b2c097d79dc4e59153874d3d93fc4fd31626503e1cf",
+        "snapshotSha256": "1f2c42c2160ab8b3d26f7f09fff086ce3ccb6b8884e9db93cd6b9429d74457ff",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/recommender.py",
+        "currentSha256": "a0a68d80bac24048acad3fc01689676b8312726d613557adbb2912f5c773973b",
+        "snapshotSha256": "93909be526315b586fb2b61c8da35476ffb47b82442b5ad6dea965efc6bdde9d",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/replay_evaluation.py",
+        "currentSha256": "1f94e86ae0989dec8581e0da652231d7c071290e0cd8efd6e222689dce6b9416",
+        "snapshotSha256": "0e4d5a65bb7b10e7ba647f633c83251c82b976fed79b8435562eae2970acc5b1",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/retrieval.py",
+        "currentSha256": "7062a5fcf244bbb357e1ef43206c0d8583b23c4cb4354c280bd57964028378fa",
+        "snapshotSha256": "b2048eeb8a02daba6960aa207f3fe3166a732f6a010fe890db92cd3374211fda",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/schema.py",
+        "currentSha256": "9eb8dd22adaebc19997627fa4945fa344acc7caefd6a3dc8a58bf30914c90a38",
+        "snapshotSha256": "5b9f4f253aab5b8f3511abcb61a3926f5983f017f6f87bf6be68e022c90c0cb7",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/group_formation/service.py",
+        "currentSha256": "7d69da3532be6bd437a46716feb084dc5fda36574a845a3c54e640e61d0857b7",
+        "snapshotSha256": "74c5b7657efcc01f8b5891ab06533822d3a89f5071003f60c343d26e2e05ba5e",
+        "identicalBytes": false,
+        "equalAfterOnlyCRLFToLF": true
+      },
+      {
+        "file": "gmagent/scenarios/group_formation_module.py",
+        "currentSha256": "ee5d755ef69412045b0609fa9cc6ce6c0eae9c1490b96ae5ad33daa5138c1260",
+        "snapshotSha256": "ee5d755ef69412045b0609fa9cc6ce6c0eae9c1490b96ae5ad33daa5138c1260",
+        "identicalBytes": true,
+        "equalAfterOnlyCRLFToLF": true
+      }
+    ]
+  },
+  "modelEvidenceBoundary": {
+    "realContinuousReplaySnapshot": "final_v2",
+    "finalProductSnapshot": "final_v3",
+    "finalDefaultRealLLMRetested": false,
+    "postReplayChanges": [
+      "Objectively rejected resume proposals receive a scenario refusal response instead of leaking an exception; no semantic rewriting.",
+      "requesterRef is opt-in through GM_PARTICIPANT_REQUESTER_CONTEXT=requester_v1; default baseline removes only that input field before dispatch."
+    ],
+    "defaultInputValidation": {
+      "method": "Actual async interpret with a recording mock caller; default and explicit baseline inputs are compared with the factual payload minus requesterRef, with proposal immutability checks.",
+      "tests": [
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-None]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-baseline]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[False-requester_v1]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-None]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-baseline]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_dispatch_uses_selected_requester_context_without_repairing_proposal[True-requester_v1]",
+          "outcome": "passed"
+        },
+        {
+          "id": "tests.test_participant_requester_context_gf37::test_actual_interpret_invalid_requester_profile_never_calls_model_or_executes",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "interpretation": "Do not relabel final_v2 opt-in candidate real-model scores as measured final default performance. Offline default-input equality tests are protocol/configuration evidence, not model accuracy."
+  }
+}

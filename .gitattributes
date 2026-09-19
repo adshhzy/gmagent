@@ -20,3 +20,10 @@ reports/20260916_member_pending*.jsonl -text
 reports/20260916_member_pending*.xml -text
 reports/20260916_rejected_membership*.xml -text
 group_formation_eval/conversations_member_request_integrity_20260916_v1.json -text
+
+# GF37: preserve frozen synthetic corpus and measured evidence bytes.
+group_formation_eval/decision_risks_gf37_20260920_v1.json -text
+group_formation_eval/conversations_decision_risks_gf37_20260920_v1.json -text
+reports/20260920_gf37_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# JUnit captures original source/traceback indentation verbatim.
+reports/20260920_gf37_*.xml -text -whitespace
