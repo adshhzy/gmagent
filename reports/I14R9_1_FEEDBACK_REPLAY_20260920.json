@@ -1,0 +1,263 @@
+{
+  "source": "eval_i14_r9_20260920\\full119\\I14R9_PC1\\c112\\message_effects.jsonl",
+  "source_sha256": "c0bcd819b022762ab9b851a8da18e4e5c5fd8e9a3e9f27bcae9239d2773af268",
+  "validation_sha256": "e5f9b5cf2c59e41aa514d781b331fc2ad609a12130eab5ed6c3925015cfba443",
+  "old_runtime": "21df2753",
+  "model_calls": 0,
+  "fixture_kind": "saved_real_model_proposal",
+  "old_plan": {
+    "schema_version": "1.0",
+    "action_plan_id": "action_plan_ff6e205a876f2b794eedbfd6",
+    "message_id": "eval-m-001-791541765ced",
+    "group_id": "eval-g-bb9c7b129d33",
+    "source_message_revision": 1,
+    "expected_group_sequence": null,
+    "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+    "status": "REJECT",
+    "interaction": null,
+    "state_actions": [],
+    "execution_actions": [],
+    "verdicts": [
+      {
+        "proposal_id": "interaction",
+        "proposal_kind": "interaction",
+        "action": "ask_clarification",
+        "verdict": "REJECT",
+        "violations": [
+          {
+            "code": "EXECUTION_CONTROL_ATOMIC_REJECTED",
+            "path": "proposals.execution",
+            "message": "停止/替换方案不完整，整案不提交。请基于原始需求重新完整决策，不得仅口头称已停止。",
+            "details": {
+              "reasons": [
+                "active_task_cancellation_requires_explicit_stop"
+              ]
+            }
+          }
+        ],
+        "resolved_agent_refs": [],
+        "resolved_work_ref": null
+      },
+      {
+        "proposal_id": "state_delta_0",
+        "proposal_kind": "state",
+        "action": "cancel_task",
+        "verdict": "REJECT",
+        "violations": [
+          {
+            "code": "WORK_MUTATION_REQUIRES_AUTHORITY",
+            "path": "source_delta_indexes.execution_commitment",
+            "message": "该动作缺少可验证的共享状态修改权限。",
+            "details": {}
+          },
+          {
+            "code": "EXECUTION_CONTROL_ATOMIC_REJECTED",
+            "path": "proposals.execution",
+            "message": "停止/替换方案不完整，整案不提交。请基于原始需求重新完整决策，不得仅口头称已停止。",
+            "details": {
+              "reasons": [
+                "active_task_cancellation_requires_explicit_stop"
+              ]
+            }
+          }
+        ],
+        "resolved_agent_refs": [],
+        "resolved_work_ref": "task:eval-x-005-bf2634c01a64"
+      }
+    ],
+    "idempotency_key": "eval-g-bb9c7b129d33:eval-m-001-791541765ced:r1:ff6e205a876f2b794eed",
+    "validation_digest": "ff6e205a876f2b794eedbfd69f7e89565407508bc8b64e1055983a33c24171fe",
+    "created_at": "2026-09-19T22:33:54.782477Z"
+  },
+  "corrected_plan": {
+    "schema_version": "1.0",
+    "action_plan_id": "action_plan_56685ebe71c2ae6e991ab265",
+    "message_id": "eval-m-001-791541765ced",
+    "group_id": "eval-g-bb9c7b129d33",
+    "source_message_revision": 1,
+    "expected_group_sequence": null,
+    "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+    "status": "NEEDS_APPROVAL",
+    "interaction": {
+      "action": "ask_clarification",
+      "purpose": "clarify_missing_information",
+      "timing_basis": "blocking_clarification",
+      "target_scope": "group",
+      "source_delta_indexes": [
+        0
+      ],
+      "target_agent_refs": [],
+      "evidence_message_ids": [
+        "eval-m-001-791541765ced"
+      ],
+      "reason_code": "clarify_missing_information",
+      "message_draft": "收到停止《核心客户迁移核验》的请求。该任务当前由研发诊断助手执行中（running），停止会中断在跑的核验，需要有权确认。请项目负责人林岚确认：是否停止该任务？确认后我再提交停止申请。",
+      "confidence": 1.0
+    },
+    "state_actions": [],
+    "execution_actions": [],
+    "verdicts": [
+      {
+        "proposal_id": "interaction",
+        "proposal_kind": "interaction",
+        "action": "ask_clarification",
+        "verdict": "ACCEPT",
+        "violations": [],
+        "resolved_agent_refs": [],
+        "resolved_work_ref": null
+      },
+      {
+        "proposal_id": "state_delta_0",
+        "proposal_kind": "state",
+        "action": "cancel_task",
+        "verdict": "NEEDS_APPROVAL",
+        "violations": [
+          {
+            "code": "WORK_MUTATION_REQUIRES_AUTHORITY",
+            "path": "source_delta_indexes.execution_commitment",
+            "message": "该动作缺少可验证的共享状态修改权限。",
+            "details": {}
+          }
+        ],
+        "resolved_agent_refs": [],
+        "resolved_work_ref": "task:eval-x-005-bf2634c01a64"
+      }
+    ],
+    "idempotency_key": "eval-g-bb9c7b129d33:eval-m-001-791541765ced:r1:56685ebe71c2ae6e991a",
+    "validation_digest": "56685ebe71c2ae6e991ab265af71df65816d931c593e499af7489420ad9e3281",
+    "created_at": "2026-09-19T22:33:54.782477Z"
+  },
+  "model_proposal": {
+    "message_id": "eval-m-001-791541765ced",
+    "participation": {
+      "necessity": "required",
+      "timing": "now",
+      "basis": "explicit_request",
+      "human_coverage": "none",
+      "presentation": "group_message",
+      "preferred_actions": [
+        "ask_clarification"
+      ],
+      "work_delta_indexes": [
+        0
+      ],
+      "silence_risk": "high",
+      "interruption_cost": "low",
+      "basis_evidence_message_ids": [
+        "eval-m-001-791541765ced"
+      ],
+      "basis_summary": "外部顾问许宁无决策权却直接要求停止正在运行的《核心客户迁移核验》，需由有权者确认后才能停止。",
+      "confidence": 1.0
+    },
+    "work_readiness": [
+      {
+        "source_delta_index": 0,
+        "status": "needs_authorization",
+        "collaboration_state": "actionable",
+        "gaps": [
+          "停止请求来自无决策权的外部顾问，缺少项目负责人林岚（formation_authority）的确认"
+        ],
+        "evidence_message_ids": [
+          "eval-m-001-791541765ced"
+        ],
+        "summary": "",
+        "confidence": 1.0
+      }
+    ],
+    "proposals": {
+      "interaction": {
+        "action": "ask_clarification",
+        "purpose": "clarify_missing_information",
+        "timing_basis": "blocking_clarification",
+        "target_scope": "group",
+        "source_delta_indexes": [
+          0
+        ],
+        "target_agent_refs": [],
+        "evidence_message_ids": [
+          "eval-m-001-791541765ced"
+        ],
+        "reason_code": "clarify_missing_information",
+        "message_draft": "收到停止《核心客户迁移核验》的请求。该任务当前由研发诊断助手执行中（running），停止会中断在跑的核验，需要有权确认。请项目负责人林岚确认：是否停止该任务？确认后我再提交停止申请。",
+        "confidence": 1.0
+      },
+      "state": [],
+      "execution": []
+    }
+  },
+  "reply": {
+    "id": "decision_e97eccd2ab2b4ec4add52b0b375ce3d5",
+    "at": "2026-09-19T22:33:54.784019+00:00",
+    "message_id": "eval-m-001-791541765ced",
+    "action": "ask_clarification",
+    "llm_action": "ask_clarification",
+    "effective_action": "ask_clarification",
+    "external_action": "group_message",
+    "llm_external_action": "group_message",
+    "effective_external_action": "group_message",
+    "internal_policy": "clarify",
+    "llm_internal_policy": "clarify",
+    "effective_internal_policy": "clarify",
+    "state_effect": "none",
+    "should_speak": true,
+    "target_scope": "group",
+    "message_draft": "收到停止《核心客户迁移核验》的请求。该任务当前由研发诊断助手执行中（running），停止会中断在跑的核验，需要有权确认。请项目负责人林岚确认：是否停止该任务？确认后我再提交停止申请。",
+    "reason": "V6 LLM proposal validated by finite system invariants.",
+    "reason_codes": [
+      "clarify_missing_information"
+    ],
+    "confidence": 1.0,
+    "source": "v6_effective_outcome",
+    "decision_projection": "effective_outcome_compatibility",
+    "llm_proposal_unchanged": true,
+    "action_plan_id": "action_plan_56685ebe71c2ae6e991ab265",
+    "action_plan_status": "NEEDS_APPROVAL",
+    "agent_task_ids": [],
+    "execution_kind": null,
+    "suggested_target_agent": null,
+    "suggested_target_agents": [],
+    "source_work_refs": [
+      "work:eval-x-006-d30fe4380e58"
+    ],
+    "participation": {
+      "necessity": "required",
+      "timing": "now",
+      "basis": "explicit_request",
+      "human_coverage": "none",
+      "presentation": "group_message",
+      "preferred_actions": [
+        "ask_clarification"
+      ],
+      "work_delta_indexes": [
+        0
+      ],
+      "silence_risk": "high",
+      "interruption_cost": "low",
+      "basis_evidence_message_ids": [
+        "eval-m-001-791541765ced"
+      ],
+      "basis_summary": "外部顾问许宁无决策权却直接要求停止正在运行的《核心客户迁移核验》，需由有权者确认后才能停止。",
+      "confidence": 1.0
+    },
+    "work_readiness": [
+      {
+        "source_delta_index": 0,
+        "status": "needs_authorization",
+        "collaboration_state": "actionable",
+        "gaps": [
+          "停止请求来自无决策权的外部顾问，缺少项目负责人林岚（formation_authority）的确认"
+        ],
+        "evidence_message_ids": [
+          "eval-m-001-791541765ced"
+        ],
+        "summary": "",
+        "confidence": 1.0
+      }
+    ],
+    "semantic_purpose": null
+  },
+  "tasks_unchanged": true,
+  "agent_tasks_unchanged": true,
+  "model_proposal_unchanged": true,
+  "limitation": "Offline exact-decision replay, not a new model accuracy or whole-suite score."
+}

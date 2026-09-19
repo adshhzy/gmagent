@@ -24,7 +24,9 @@ def reject_incomplete(observation, decision, context, verdicts):
         elif verdict.resolved_agent_refs and targets[0].get('target_agent') not in verdict.resolved_agent_refs:
             failures.append('stop_agent_does_not_match_execution')
     for state in decision.proposals.state:
-        if state.action == 'cancel_task':
+        accepted = any(v.proposal_kind == 'state' and v.proposal_id == state.proposal_id
+            and v.verdict == 'ACCEPT' for v in verdicts)
+        if state.action == 'cancel_task' and accepted:
             for index in state.source_delta_indexes:
                 delta = observation.task_deltas[index]
                 work = f'{delta.link_type}:{delta.link_id}'

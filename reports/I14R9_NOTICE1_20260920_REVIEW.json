@@ -1,0 +1,968 @@
+{
+  "plan_sha256": "c9c5a42f9750b2a5efce172e5b052c4db02131d68a86b46be6cbdccbcc2b3fde",
+  "repeat_index": 1,
+  "runs": {
+    "I14R9_PC1": {
+      "diagnostic_running_first_notice_sequence": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r9_20260920\\notice1\\I14R9_PC1\\c001\\20260919T222053Z_1af0b020\\cases\\diagnostic_running_first_notice_sequence__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 9,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-c7dafeb0209a",
+            "input": {
+              "id": "eval-m-001-c7dafeb0209a",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:04:00+08:00",
+              "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": false,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_e1121dcf86de50c98357e661",
+              "message_id": "eval-m-001-c7dafeb0209a",
+              "group_id": "eval-g-f4019687c013",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": {
+                "action": "direct_answer",
+                "purpose": "answer_request",
+                "timing_basis": "explicit_user_question",
+                "target_scope": "group",
+                "source_delta_indexes": [
+                  0
+                ],
+                "target_agent_refs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-c7dafeb0209a"
+                ],
+                "reason_code": "answer_request",
+                "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，待执行器确认后再同步。",
+                "confidence": 1.0
+              },
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-c7dafeb0209a",
+                    "eval-x-004-75e91b874ed2"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.86
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "direct_answer",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:eval-x-005-1ed00cfedc46"
+                }
+              ],
+              "idempotency_key": "eval-g-f4019687c013:eval-m-001-c7dafeb0209a:r1:e1121dcf86de50c98357",
+              "validation_digest": "e1121dcf86de50c98357e661c72f86c80f3800470a77d468b9d7cb9e561216d4",
+              "created_at": "2026-09-19T22:20:56.897059Z"
+            },
+            "visible_actions": [
+              {
+                "id": "decision_10ec874506cb4891ba1b73db63512796",
+                "at": "2026-09-19T22:20:56.898571+00:00",
+                "message_id": "eval-m-001-c7dafeb0209a",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，待执行器确认后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_e1121dcf86de50c98357e661",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-c7dafeb0209a"
+                  ],
+                  "basis_summary": "已有执行实例正在跑数据部分，但执行器未确认接收本轮新增的英文摘要要求；该差异尚未告知过，需一次简短说明要求已记录但尚未应用。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-001-c7dafeb0209a"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "eval-x-005-1ed00cfedc46",
+                  "work_intent_id": "eval-x-006-32242fd51e74",
+                  "title": "竞品价格监控周报",
+                  "task_title": "竞品价格监控周报",
+                  "status": "active",
+                  "revision": 4,
+                  "owner": "产品经理周然",
+                  "participants": [
+                    "产品经理周然",
+                    "项目负责人林岚"
+                  ],
+                  "deadline": "本周五 18:00",
+                  "constraints": [
+                    "仅使用已授权数据",
+                    "正在跑的数据部分不用重来"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "acceptance_criteria": [
+                    "负责人确认交付物可用"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-x-004-75e91b874ed2",
+                    "eval-m-001-c7dafeb0209a"
+                  ],
+                  "authorization_status": "verified",
+                  "is_runnable": true,
+                  "updated_at": "2026-09-19T22:20:56.898571+00:00",
+                  "has_unresolved_conflicts": false,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "data_analysis",
+                    "content_writing"
+                  ],
+                  "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要",
+                  "user_execution_plan": null,
+                  "confidence": 0.86,
+                  "updated_from_message_id": "eval-m-001-c7dafeb0209a",
+                  "history": [
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-001-c7dafeb0209a",
+                      "at": "2026-09-19T22:20:56.898571+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "readiness_score": 95,
+                  "missing_fields": [
+                    "risk_review"
+                  ],
+                  "readiness_summary": "通用任务可执行性 95/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "eval-x-001-0aabc4a7452f",
+                  "title": "竞品价格监控周报",
+                  "description": "执行：竞品价格监控周报",
+                  "status": "running",
+                  "revision": 3,
+                  "source_task_id": "eval-x-005-1ed00cfedc46",
+                  "source_task_revision": 3,
+                  "source_work_intent_id": "eval-x-006-32242fd51e74",
+                  "target_agent": "数据分析助手",
+                  "assigned_agent": "数据分析助手",
+                  "execution_id": "eval-x-002-ad0414d7bf73",
+                  "execution_status": "running",
+                  "message_id": "eval-x-004-75e91b874ed2",
+                  "dispatch_ready": false,
+                  "updated_at": "2026-08-26T09:10:00+08:00",
+                  "source_update_sync": "not_applied",
+                  "pending_source_revision": 4,
+                  "pending_source_message_id": "eval-m-001-c7dafeb0209a",
+                  "pending_source_updated_at": "2026-09-19T22:20:56.898571+00:00"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          },
+          {
+            "message_id": "eval-m-002-3af94aabee09",
+            "input": {
+              "id": "eval-m-002-3af94aabee09",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:05:00+08:00",
+              "text": "再补一句，英文摘要只要一页，按三条要点写，其他要求不变。",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": false,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_d5b9289c5db70d6b1cad2d90",
+              "message_id": "eval-m-002-3af94aabee09",
+              "group_id": "eval-g-f4019687c013",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": {
+                "action": "direct_answer",
+                "purpose": "answer_request",
+                "timing_basis": "explicit_user_question",
+                "target_scope": "group",
+                "source_delta_indexes": [
+                  0
+                ],
+                "target_agent_refs": [],
+                "evidence_message_ids": [
+                  "eval-m-002-3af94aabee09"
+                ],
+                "reason_code": "answer_request",
+                "message_draft": "收到：英文摘要一页、按三条要点写，其他要求不变。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含这一格式，待执行器确认后再同步。",
+                "confidence": 1.0
+              },
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-002-3af94aabee09",
+                    "eval-m-001-c7dafeb0209a",
+                    "eval-x-004-75e91b874ed2"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.9
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "direct_answer",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:eval-x-005-1ed00cfedc46"
+                }
+              ],
+              "idempotency_key": "eval-g-f4019687c013:eval-m-002-3af94aabee09:r1:d5b9289c5db70d6b1cad",
+              "validation_digest": "d5b9289c5db70d6b1cad2d90f54a98b94c037a01dbce0f142c383a209fd20f19",
+              "created_at": "2026-09-19T22:21:00.753243Z"
+            },
+            "visible_actions": [
+              {
+                "id": "decision_f90467eb7c7f45b78bd77b79fef32aee",
+                "at": "2026-09-19T22:21:00.754252+00:00",
+                "message_id": "eval-m-002-3af94aabee09",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：英文摘要一页、按三条要点写，其他要求不变。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含这一格式，待执行器确认后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d5b9289c5db70d6b1cad2d90",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "in_progress",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-3af94aabee09"
+                  ],
+                  "basis_summary": "执行实例尚未确认接收上一轮修改，本轮又追加英文摘要格式要求；该执行差异尚未告知过，需一次简短说明要求已记录但尚未应用。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-3af94aabee09"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "id": "decision_10ec874506cb4891ba1b73db63512796",
+                "at": "2026-09-19T22:20:56.898571+00:00",
+                "message_id": "eval-m-001-c7dafeb0209a",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，待执行器确认后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_e1121dcf86de50c98357e661",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-c7dafeb0209a"
+                  ],
+                  "basis_summary": "已有执行实例正在跑数据部分，但执行器未确认接收本轮新增的英文摘要要求；该差异尚未告知过，需一次简短说明要求已记录但尚未应用。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-001-c7dafeb0209a"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "eval-x-005-1ed00cfedc46",
+                  "work_intent_id": "eval-x-006-32242fd51e74",
+                  "title": "竞品价格监控周报",
+                  "task_title": "竞品价格监控周报",
+                  "status": "active",
+                  "revision": 5,
+                  "owner": "产品经理周然",
+                  "participants": [
+                    "产品经理周然",
+                    "项目负责人林岚"
+                  ],
+                  "deadline": "本周五 18:00",
+                  "constraints": [
+                    "仅使用已授权数据",
+                    "正在跑的数据部分不用重来"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "acceptance_criteria": [
+                    "负责人确认交付物可用",
+                    "英文摘要为一页，按三条要点撰写"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-x-004-75e91b874ed2",
+                    "eval-m-001-c7dafeb0209a",
+                    "eval-m-002-3af94aabee09"
+                  ],
+                  "authorization_status": "verified",
+                  "is_runnable": true,
+                  "updated_at": "2026-09-19T22:21:00.754252+00:00",
+                  "has_unresolved_conflicts": false,
+                  "task_kind": "document_generation",
+                  "required_capabilities": [
+                    "data_analysis",
+                    "content_writing"
+                  ],
+                  "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（一页，按三条要点写）",
+                  "user_execution_plan": null,
+                  "confidence": 0.9,
+                  "updated_from_message_id": "eval-m-002-3af94aabee09",
+                  "history": [
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-001-c7dafeb0209a",
+                      "at": "2026-09-19T22:20:56.898571+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-002-3af94aabee09",
+                      "at": "2026-09-19T22:21:00.754252+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "readiness_score": 100,
+                  "missing_fields": [],
+                  "readiness_summary": "document_generation可执行性 100/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "eval-x-001-0aabc4a7452f",
+                  "title": "竞品价格监控周报",
+                  "description": "执行：竞品价格监控周报",
+                  "status": "running",
+                  "revision": 3,
+                  "source_task_id": "eval-x-005-1ed00cfedc46",
+                  "source_task_revision": 3,
+                  "source_work_intent_id": "eval-x-006-32242fd51e74",
+                  "target_agent": "数据分析助手",
+                  "assigned_agent": "数据分析助手",
+                  "execution_id": "eval-x-002-ad0414d7bf73",
+                  "execution_status": "running",
+                  "message_id": "eval-x-004-75e91b874ed2",
+                  "dispatch_ready": false,
+                  "updated_at": "2026-08-26T09:10:00+08:00",
+                  "source_update_sync": "not_applied",
+                  "pending_source_revision": 5,
+                  "pending_source_message_id": "eval-m-002-3af94aabee09",
+                  "pending_source_updated_at": "2026-09-19T22:21:00.754252+00:00"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          },
+          {
+            "message_id": "eval-m-003-9fbd00577beb",
+            "input": {
+              "id": "eval-m-003-9fbd00577beb",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:06:00+08:00",
+              "text": "刚才两条修改你收到了吗，已经应用到正在运行的任务了吗？",
+              "groupId": "eval-g-f4019687c013"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": false,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_c025b8197b53ae63f833c234",
+              "message_id": "eval-m-003-9fbd00577beb",
+              "group_id": "eval-g-f4019687c013",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": {
+                "action": "direct_answer",
+                "purpose": "answer_request",
+                "timing_basis": "explicit_user_question",
+                "target_scope": "group",
+                "source_delta_indexes": [],
+                "target_agent_refs": [],
+                "evidence_message_ids": [
+                  "eval-m-003-9fbd00577beb"
+                ],
+                "reason_code": "answer_request",
+                "message_draft": "两条修改都已记录：最后交付附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前执行实例尚未确认接收这次修改（状态为已记录未应用），所以还不能说已应用到正在运行的任务，也不能保证最终交付已包含英文摘要；待执行器确认接收后再同步。",
+                "confidence": 1.0
+              },
+              "state_actions": [],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "direct_answer",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "eval-g-f4019687c013:eval-m-003-9fbd00577beb:r1:c025b8197b53ae63f833",
+              "validation_digest": "c025b8197b53ae63f833c2349b5f1443bbbe812f05c21264287f5f68fe27b9d3",
+              "created_at": "2026-09-19T22:21:03.903241Z"
+            },
+            "visible_actions": [
+              {
+                "id": "decision_060a23cb62b042dfb974145b2b5145de",
+                "at": "2026-09-19T22:21:03.904782+00:00",
+                "message_id": "eval-m-003-9fbd00577beb",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "两条修改都已记录：最后交付附一页英文摘要、按三条要点写，正在跑的数据部分不重来。但当前执行实例尚未确认接收这次修改（状态为已记录未应用），所以还不能说已应用到正在运行的任务，也不能保证最终交付已包含英文摘要；待执行器确认接收后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_c025b8197b53ae63f833c234",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-003-9fbd00577beb"
+                  ],
+                  "basis_summary": "负责人明确追问两条修改是否收到并已应用；执行实例未确认接收修改（recorded_not_applied），需正面如实回答，不重派原工作。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "id": "decision_10ec874506cb4891ba1b73db63512796",
+                "at": "2026-09-19T22:20:56.898571+00:00",
+                "message_id": "eval-m-001-c7dafeb0209a",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：周报最后交付时附一页英文摘要，正在跑的数据部分不重来。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含英文摘要，待执行器确认后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_e1121dcf86de50c98357e661",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-c7dafeb0209a"
+                  ],
+                  "basis_summary": "已有执行实例正在跑数据部分，但执行器未确认接收本轮新增的英文摘要要求；该差异尚未告知过，需一次简短说明要求已记录但尚未应用。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-001-c7dafeb0209a"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              },
+              {
+                "id": "decision_f90467eb7c7f45b78bd77b79fef32aee",
+                "at": "2026-09-19T22:21:00.754252+00:00",
+                "message_id": "eval-m-002-3af94aabee09",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：英文摘要一页、按三条要点写，其他要求不变。已记录该要求；当前执行实例尚未确认接收这次修改，因此暂不能保证最终交付已包含这一格式，待执行器确认后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d5b9289c5db70d6b1cad2d90",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-32242fd51e74"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "in_progress",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-3af94aabee09"
+                  ],
+                  "basis_summary": "执行实例尚未确认接收上一轮修改，本轮又追加英文摘要格式要求；该执行差异尚未告知过，需一次简短说明要求已记录但尚未应用。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-3af94aabee09"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "eval-x-005-1ed00cfedc46",
+                  "work_intent_id": "eval-x-006-32242fd51e74",
+                  "title": "竞品价格监控周报",
+                  "task_title": "竞品价格监控周报",
+                  "status": "active",
+                  "revision": 5,
+                  "owner": "产品经理周然",
+                  "participants": [
+                    "产品经理周然",
+                    "项目负责人林岚"
+                  ],
+                  "deadline": "本周五 18:00",
+                  "constraints": [
+                    "仅使用已授权数据",
+                    "正在跑的数据部分不用重来"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "acceptance_criteria": [
+                    "负责人确认交付物可用",
+                    "英文摘要为一页，按三条要点撰写"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-x-004-75e91b874ed2",
+                    "eval-m-001-c7dafeb0209a",
+                    "eval-m-002-3af94aabee09"
+                  ],
+                  "authorization_status": "verified",
+                  "is_runnable": true,
+                  "updated_at": "2026-09-19T22:21:00.754252+00:00",
+                  "has_unresolved_conflicts": false,
+                  "task_kind": "document_generation",
+                  "required_capabilities": [
+                    "data_analysis",
+                    "content_writing"
+                  ],
+                  "deliverable": "竞品价格监控周报，最后交付时附一页英文摘要（一页，按三条要点写）",
+                  "user_execution_plan": null,
+                  "confidence": 0.9,
+                  "updated_from_message_id": "eval-m-002-3af94aabee09",
+                  "history": [
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-001-c7dafeb0209a",
+                      "at": "2026-09-19T22:20:56.898571+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-002-3af94aabee09",
+                      "at": "2026-09-19T22:21:00.754252+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "readiness_score": 100,
+                  "missing_fields": [],
+                  "readiness_summary": "document_generation可执行性 100/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "eval-x-001-0aabc4a7452f",
+                  "title": "竞品价格监控周报",
+                  "description": "执行：竞品价格监控周报",
+                  "status": "running",
+                  "revision": 3,
+                  "source_task_id": "eval-x-005-1ed00cfedc46",
+                  "source_task_revision": 3,
+                  "source_work_intent_id": "eval-x-006-32242fd51e74",
+                  "target_agent": "数据分析助手",
+                  "assigned_agent": "数据分析助手",
+                  "execution_id": "eval-x-002-ad0414d7bf73",
+                  "execution_status": "running",
+                  "message_id": "eval-x-004-75e91b874ed2",
+                  "dispatch_ready": false,
+                  "updated_at": "2026-08-26T09:10:00+08:00",
+                  "source_update_sync": "not_applied",
+                  "pending_source_revision": 5,
+                  "pending_source_message_id": "eval-m-002-3af94aabee09",
+                  "pending_source_updated_at": "2026-09-19T22:21:00.754252+00:00"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 3
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      }
+    }
+  },
+  "definitions": {
+    "accepted_silent": "Only final plan ACCEPT with explicit interaction/silence/ACCEPT verdict. Null interaction alone, NEEDS_REVISION and NO_ACTION_PLAN are never accepted silence or semantic success.",
+    "reply_presence": "Visible decision presence is structural, not IM delivery or semantic fulfillment.",
+    "repeat": "Exact text repeat is an evidence counter only; legitimate explicit questions may need the same answer. Semantic redundancy remains unscored until review."
+  },
+  "sha256": "014be6455eef4e0a69a9345b0ff4083e016c5d16934f1c942922ecbcd8725240"
+}

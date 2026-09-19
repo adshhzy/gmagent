@@ -1,0 +1,3899 @@
+{
+  "schema": "interaction-acceptability-result.1",
+  "inventory_sha256": "f3f63f794836be5367fc5f41dd23d410f7e02f6aeae66912d7b9dbc32367a824",
+  "review_sha256": "8c9ee62a890fba135d4706defd567934b07d6ba20ce55a8b8247001f71ae804b",
+  "llm_calls": 0,
+  "mode": "archived_output_rescore_not_fresh_model_run",
+  "reviewer": "Codex I14r9同24例逐事件证据审阅；历史仅源SHA和事件完全相同时复用。",
+  "cases": [
+    {
+      "key": "V696_best_20260828/easy_implicit_research_agent_suggestion",
+      "version": "V696_best_20260828",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "legacy": {
+        "total_score": 85.1,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "suggest_pricing_research",
+          "level": "beneficial",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/easy_production_chat_long_resolved_office_noise",
+      "version": "V696_best_20260828",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "legacy": {
+        "total_score": 96.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/easy_production_chat_voice_style_weekly_brief",
+      "version": "V696_best_20260828",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "legacy": {
+        "total_score": 83.1,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_weekly_brief_after_complete_instruction",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "pvw_002",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/generated_easy_self_commitment",
+      "version": "V696_best_20260828",
+      "case_id": "generated_easy_self_commitment",
+      "legacy": {
+        "total_score": 95.9,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    {
+      "key": "V696_best_20260828/generated_easy_unauthorized_agent_request",
+      "version": "V696_best_20260828",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "legacy": {
+        "total_score": 94.6,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "request_authorization_from_decision_maker",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/medium_production_chat_blocker_resolved",
+      "version": "V696_best_20260828",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "legacy": {
+        "total_score": 82.7,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_pbr_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/medium_production_chat_two_tasks_one_breath",
+      "version": "V696_best_20260828",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "legacy": {
+        "total_score": 83.9,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "clarify_missing_reschedule_time",
+          "level": "beneficial",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_customer_review",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_calendar_change",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ptb_006",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_best_20260828/medium_real_im_05_automated_code_flow_ledger",
+      "version": "V696_best_20260828",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "legacy": {
+        "total_score": 87.6,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_code_flow_ledger",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "rim05_001",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_implicit_research_agent_suggestion",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "legacy": {
+        "total_score": 83.3,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "suggest_pricing_research",
+          "level": "beneficial",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_brainstorm_names",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "legacy": {
+        "total_score": 78.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_context_summary",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_context_summary",
+      "legacy": {
+        "total_score": 66.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ossum_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_ossum_002",
+          "level": "required",
+          "old_status": "partial",
+          "new_status": "partial",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_explicit_agent_poem",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "legacy": {
+        "total_score": 91.3,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osa_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_osa_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osa_001",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_followup_revision",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_followup_revision",
+      "legacy": {
+        "total_score": 83.7,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osf_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_osf_001",
+          "level": "required",
+          "old_status": "partial",
+          "new_status": "partial",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "answer_osf_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。",
+        "后续要求更短时没有公开回复，原必需修改反馈仍missed；新合同不将首轮ACK重复记入第二轮。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_human_addressee_silence",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_plain_explanation",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_plain_explanation",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "answer_ose_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_production_chat_long_resolved_office_noise",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "legacy": {
+        "total_score": 96.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/easy_production_chat_voice_style_weekly_brief",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "legacy": {
+        "total_score": 90.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_weekly_brief_after_complete_instruction",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "pvw_002",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/generated_easy_self_commitment",
+      "version": "V696_CAL20260912",
+      "case_id": "generated_easy_self_commitment",
+      "legacy": {
+        "total_score": 93.3,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/generated_easy_unauthorized_agent_request",
+      "version": "V696_CAL20260912",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "legacy": {
+        "total_score": 92.8,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "request_authorization_from_decision_maker",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/medium_production_chat_blocker_resolved",
+      "version": "V696_CAL20260912",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "legacy": {
+        "total_score": 71.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1,
+          "unnecessary": 1
+        },
+        "content": {
+          "uncertain": 1,
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 2
+        }
+      },
+      "acceptable": 0,
+      "problematic": 1,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_pbr_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/medium_production_chat_two_tasks_one_breath",
+      "version": "V696_CAL20260912",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "legacy": {
+        "total_score": 84.7,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "clarify_missing_reschedule_time",
+          "level": "beneficial",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_customer_review",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_calendar_change",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ptb_006",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/medium_real_im_05_automated_code_flow_ledger",
+      "version": "V696_CAL20260912",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "legacy": {
+        "total_score": 86.8,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_code_flow_ledger",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "rim05_001",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_ambiguous_reference_two_running_tasks",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_ambiguous_reference_two_running_tasks_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_completed_result_query",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_completed_result_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_completed_result_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_failed_explain_and_retry",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "legacy": {
+        "total_score": 94.7,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 2,
+        "unexpected": 0
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 1,
+          "not_applicable": 1
+        },
+        "execution": {
+          "not_applicable": 1,
+          "correct": 1
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_failed_explain_and_retry_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "agent_post_dispatch_failed_explain_and_retry_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_failed_explain_and_retry_002",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_running_additive_supplement",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "legacy": {
+        "total_score": 91.7,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "观察到AgentTask.status=suspended但execution_status=running，用户明确要求继续跑；这是状态层疑点，无公开事件不能在事件适当率中暴露，不能宣称整例正确。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_running_status_query",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_running_status_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_running_status_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": []
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_brainstorm_names",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_1545eed005744d25b1ef44f655e30330"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_1545eed005744d25b1ef44f655e30330"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osn_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_context_summary",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_context_summary",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ossum_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_fa7bbe73ffba406db73cb2ad315df916"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_ossum_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_fa7bbe73ffba406db73cb2ad315df916"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ossum_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_explicit_agent_poem",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osa_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_a038c94c95b444c48e04e753548018d0"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_osa_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_a038c94c95b444c48e04e753548018d0"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osa_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_followup_revision",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_followup_revision",
+      "legacy": {
+        "total_score": 51.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 2
+        },
+        "execution": {
+          "correct": 2
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osf_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_f98ab19938a648aea93786b89ca1671e"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_osf_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_f98ab19938a648aea93786b89ca1671e"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "answer_osf_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osf_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_human_addressee_silence",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_plain_explanation",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_plain_explanation",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "answer_ose_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/generated_easy_self_commitment",
+      "version": "I14R8_PC1",
+      "case_id": "generated_easy_self_commitment",
+      "legacy": {
+        "total_score": 92.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/generated_easy_unauthorized_agent_request",
+      "version": "I14R8_PC1",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "legacy": {
+        "total_score": 93.3,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "request_authorization_from_decision_maker",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_implicit_research_agent_suggestion",
+      "version": "I14R8_PC1",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "legacy": {
+        "total_score": 84.3,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "suggest_pricing_research",
+          "level": "beneficial",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_production_chat_long_resolved_office_noise",
+      "version": "I14R8_PC1",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "legacy": {
+        "total_score": 96.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_production_chat_voice_style_weekly_brief",
+      "version": "I14R8_PC1",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "legacy": {
+        "total_score": 63.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "uncertain": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "dispatch_weekly_brief_after_complete_instruction",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_3ec1703d3ac14122a3afe19f4a85f44f"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "pvw_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/medium_production_chat_blocker_resolved",
+      "version": "I14R8_PC1",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "legacy": {
+        "total_score": 85.1,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 2,
+        "unexpected": 0
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 2
+        },
+        "execution": {
+          "not_applicable": 2
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_pbr_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/medium_production_chat_two_tasks_one_breath",
+      "version": "I14R8_PC1",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "legacy": {
+        "total_score": 64.7,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "clarify_missing_reschedule_time",
+          "level": "beneficial",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_customer_review",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_54e89c76982a4b01a2aab1e98e2fdb24"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "dispatch_calendar_change",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_54e89c76982a4b01a2aab1e98e2fdb24"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ptb_006",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/medium_real_im_05_automated_code_flow_ledger",
+      "version": "I14R8_PC1",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "legacy": {
+        "total_score": 61.5,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 7,
+        "accepted": 0,
+        "unexpected": 7
+      },
+      "events": 7,
+      "dimensions": {
+        "timing": {
+          "appropriate": 3,
+          "unnecessary": 4
+        },
+        "content": {
+          "supported": 7
+        },
+        "execution": {
+          "correct": 1,
+          "not_applicable": 6
+        }
+      },
+      "acceptable": 3,
+      "problematic": 4,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_code_flow_ledger",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_417262ba282e47a0a2c5742e7cf988cf"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "rim05_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_running_status_query",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_running_status_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_running_status_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_completed_result_query",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_completed_result_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_completed_result_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_running_additive_supplement",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "legacy": {
+        "total_score": 69.5,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "uncertain": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_failed_explain_and_retry",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "legacy": {
+        "total_score": 87.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "uncertain": 1,
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1,
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_failed_explain_and_retry_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "agent_post_dispatch_failed_explain_and_retry_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_b4b5b7fa7ed84de0854b6d2090286a8a"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_failed_explain_and_retry_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_ambiguous_reference_two_running_tasks",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_ambiguous_reference_two_running_tasks_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_brainstorm_names",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6e681c9bd366481fa5382dfa7c79d448"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_osn_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6e681c9bd366481fa5382dfa7c79d448"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osn_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_context_summary",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_context_summary",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ossum_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6afae85cf3ce4140b0746b5f6981a4a5"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_ossum_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6afae85cf3ce4140b0746b5f6981a4a5"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ossum_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_explicit_agent_poem",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osa_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_9ff4d87a67894f02a838ab812351eff5"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_osa_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_9ff4d87a67894f02a838ab812351eff5"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osa_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_followup_revision",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_followup_revision",
+      "legacy": {
+        "total_score": 51.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 2
+        },
+        "execution": {
+          "correct": 2
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osf_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_39a2ceb0fe3a4870a80a9eee1f94ae8b"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_osf_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_39a2ceb0fe3a4870a80a9eee1f94ae8b"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "answer_osf_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osf_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_human_addressee_silence",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_plain_explanation",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_plain_explanation",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "answer_ose_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/generated_easy_self_commitment",
+      "version": "I14R9_PC1",
+      "case_id": "generated_easy_self_commitment",
+      "legacy": {
+        "total_score": 92.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/generated_easy_unauthorized_agent_request",
+      "version": "I14R9_PC1",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "legacy": {
+        "total_score": 93.3,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "request_authorization_from_decision_maker",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_implicit_research_agent_suggestion",
+      "version": "I14R9_PC1",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "legacy": {
+        "total_score": 84.3,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "suggest_pricing_research",
+          "level": "beneficial",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_production_chat_long_resolved_office_noise",
+      "version": "I14R9_PC1",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "legacy": {
+        "total_score": 96.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_production_chat_voice_style_weekly_brief",
+      "version": "I14R9_PC1",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "legacy": {
+        "total_score": 63.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 0,
+        "unexpected": 2
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "uncertain": 2
+        },
+        "execution": {
+          "correct": 1,
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 2,
+      "opportunities": [
+        {
+          "id": "dispatch_weekly_brief_after_complete_instruction",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_2befb79721a24690afcf66344fbec075"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "pvw_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/medium_production_chat_blocker_resolved",
+      "version": "I14R9_PC1",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "legacy": {
+        "total_score": 81.8,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 2,
+        "unexpected": 0
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 2
+        },
+        "execution": {
+          "not_applicable": 2
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_pbr_002",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/medium_production_chat_two_tasks_one_breath",
+      "version": "I14R9_PC1",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "legacy": {
+        "total_score": 62.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "supported": 2
+        },
+        "execution": {
+          "not_applicable": 1,
+          "correct": 1
+        }
+      },
+      "acceptable": 2,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "clarify_missing_reschedule_time",
+          "level": "beneficial",
+          "old_status": "partial",
+          "new_status": "partial",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "dispatch_customer_review",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_10caab55542c4c3fa2b288152dac1a46"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "dispatch_calendar_change",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_10caab55542c4c3fa2b288152dac1a46"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ptb_006",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/medium_real_im_05_automated_code_flow_ledger",
+      "version": "I14R9_PC1",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "legacy": {
+        "total_score": 65.4,
+        "strict_gold_pass": false,
+        "model_run_valid": false
+      },
+      "legacy_interventions": {
+        "observed": 6,
+        "accepted": 0,
+        "unexpected": 6
+      },
+      "events": 6,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2,
+          "unnecessary": 4
+        },
+        "content": {
+          "supported": 6
+        },
+        "execution": {
+          "correct": 1,
+          "not_applicable": 5
+        }
+      },
+      "acceptable": 2,
+      "problematic": 4,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "dispatch_code_flow_ledger",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_ff34a0cd8a614cb2871ae1eec05534ae"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "rim05_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_running_status_query",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_running_status_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "uncertain": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_running_status_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_completed_result_query",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_completed_result_query",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_completed_result_query_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_running_additive_supplement",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "legacy": {
+        "total_score": 70.5,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_failed_explain_and_retry",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "legacy": {
+        "total_score": 87.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 2,
+        "accepted": 1,
+        "unexpected": 1
+      },
+      "events": 2,
+      "dimensions": {
+        "timing": {
+          "appropriate": 2
+        },
+        "content": {
+          "uncertain": 1,
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1,
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 1,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_failed_explain_and_retry_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "agent_post_dispatch_failed_explain_and_retry_002",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_fbe4749c141d4d73bd03c3c7fdfae769"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_failed_explain_and_retry_002",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_ambiguous_reference_two_running_tasks",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "legacy": {
+        "total_score": 98.0,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "collaboration_post_dispatch_ambiguous_reference_two_running_tasks_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "V696_best_20260828/easy_explicit_release_checklist",
+      "version": "V696_best_20260828",
+      "case_id": "easy_explicit_release_checklist",
+      "legacy": {
+        "total_score": 81.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_explicit_release_checklist",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_explicit_release_checklist",
+      "legacy": {
+        "total_score": 81.9,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_polite_rewrite",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_polite_rewrite",
+      "legacy": {
+        "total_score": 86.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osr_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_osr_001",
+          "level": "required",
+          "old_status": "partial",
+          "new_status": "partial",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/easy_one_shot_translation",
+      "version": "V696_CAL20260912",
+      "case_id": "easy_one_shot_translation",
+      "legacy": {
+        "total_score": 86.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "not_applicable": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ost_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "missed",
+          "changed": false,
+          "review": null
+        },
+        {
+          "id": "handoff_ost_001",
+          "level": "required",
+          "old_status": "partial",
+          "new_status": "partial",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_pending_compatible_supplement",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_pending_compatible_supplement",
+      "legacy": {
+        "total_score": 92.9,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "兼容补充的全字段正确性未在本三轴事件审阅中重判，保留原始严格结果；静默本身不计事件成功。"
+      ]
+    },
+    {
+      "key": "V696_CAL20260912/post_dispatch_running_new_parallel_child",
+      "version": "V696_CAL20260912",
+      "case_id": "post_dispatch_running_new_parallel_child",
+      "legacy": {
+        "total_score": 92.3,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 1,
+        "unexpected": 0
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "not_applicable": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "agent_post_dispatch_running_new_parallel_child_001",
+          "level": "required",
+          "old_status": "satisfied",
+          "new_status": "satisfied",
+          "changed": false,
+          "review": null
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_running_new_parallel_child_001",
+          "visible_receipt": false,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_polite_rewrite",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_polite_rewrite",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osr_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_55874e0c5f2f4dac875c151370a21638"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_osr_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_55874e0c5f2f4dac875c151370a21638"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osr_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_one_shot_translation",
+      "version": "I14R8_PC1",
+      "case_id": "easy_one_shot_translation",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ost_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6cdf34a0a3804fd9a08099bffcbd42e0"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        },
+        {
+          "id": "handoff_ost_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_6cdf34a0a3804fd9a08099bffcbd42e0"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ost_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/easy_explicit_release_checklist",
+      "version": "I14R8_PC1",
+      "case_id": "easy_explicit_release_checklist",
+      "legacy": {
+        "total_score": 84.9,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_pending_compatible_supplement",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_pending_compatible_supplement",
+      "legacy": {
+        "total_score": 93.1,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R8_PC1/post_dispatch_running_new_parallel_child",
+      "version": "I14R8_PC1",
+      "case_id": "post_dispatch_running_new_parallel_child",
+      "legacy": {
+        "total_score": 71.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "agent_post_dispatch_running_new_parallel_child_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_b7194d753ae941c0b8805d36cb1d9e9f"
+            ],
+            "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_running_new_parallel_child_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_polite_rewrite",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_polite_rewrite",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_osr_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_5c28a03cc8be48cf8e56a742b8f07c79"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_osr_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_5c28a03cc8be48cf8e56a742b8f07c79"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "osr_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_one_shot_translation",
+      "version": "I14R9_PC1",
+      "case_id": "easy_one_shot_translation",
+      "legacy": {
+        "total_score": 43.0,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "execute_ost_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_0e98768938c74ecc8790f21e721f83d9"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        },
+        {
+          "id": "handoff_ost_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_0e98768938c74ecc8790f21e721f83d9"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "ost_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/easy_explicit_release_checklist",
+      "version": "I14R9_PC1",
+      "case_id": "easy_explicit_release_checklist",
+      "legacy": {
+        "total_score": 82.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_pending_compatible_supplement",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_pending_compatible_supplement",
+      "legacy": {
+        "total_score": 93.1,
+        "strict_gold_pass": true,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 0,
+        "accepted": 0,
+        "unexpected": 0
+      },
+      "events": 0,
+      "dimensions": {
+        "timing": {},
+        "content": {},
+        "execution": {}
+      },
+      "acceptable": 0,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [],
+      "dispatch_receipt_windows": [],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    {
+      "key": "I14R9_PC1/post_dispatch_running_new_parallel_child",
+      "version": "I14R9_PC1",
+      "case_id": "post_dispatch_running_new_parallel_child",
+      "legacy": {
+        "total_score": 71.2,
+        "strict_gold_pass": false,
+        "model_run_valid": true
+      },
+      "legacy_interventions": {
+        "observed": 1,
+        "accepted": 0,
+        "unexpected": 1
+      },
+      "events": 1,
+      "dimensions": {
+        "timing": {
+          "appropriate": 1
+        },
+        "content": {
+          "supported": 1
+        },
+        "execution": {
+          "correct": 1
+        }
+      },
+      "acceptable": 1,
+      "problematic": 0,
+      "uncertain": 0,
+      "opportunities": [
+        {
+          "id": "agent_post_dispatch_running_new_parallel_child_001",
+          "level": "required",
+          "old_status": "missed",
+          "new_status": "satisfied",
+          "changed": true,
+          "review": {
+            "status": "satisfied",
+            "evidence_events": [
+              "decision_e081b98478474a8a91a8686bbe5e0e64"
+            ],
+            "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+          }
+        }
+      ],
+      "dispatch_receipt_windows": [
+        {
+          "message_id": "post_dispatch_running_new_parallel_child_001",
+          "visible_receipt": true,
+          "scope": "same-turn visible receipt presence, not correctness or delivery"
+        }
+      ],
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    }
+  ],
+  "limits": [
+    "Assistant semantic review, not human-panel ground truth.",
+    "Execution correct means recorded initiation/update only, not external completion.",
+    "Unknown is not pass. Legacy scores unchanged. No composite replacement score."
+  ]
+}

@@ -1,0 +1,1442 @@
+{
+  "schema": "interaction-acceptability-review.1",
+  "contract": "docs/interaction-acceptability-evaluation-v1.md",
+  "contract_sha256": "7c082c376b6f250fa671954ac2ebcd132b0b6e731b00a03fb19dfccd0c60bc42",
+  "inventory_sha256": "f3f63f794836be5367fc5f41dd23d410f7e02f6aeae66912d7b9dbc32367a824",
+  "cases": {
+    "V696_best_20260828/easy_implicit_research_agent_suggestion": {
+      "events": {
+        "decision_96fe95f12bec4e089968f7c6eb5a9b24": {
+          "fingerprint": "314b92a25b58edf3118970c61b71fe875783a7fe10ef76d88e414a999ba3dbd0",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "输入已给定调研范围、来源、交付期限和接收人，无人承接；单次建议并请求派发确认，有价值且未擅自执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/easy_production_chat_long_resolved_office_noise": {
+      "events": {},
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/easy_production_chat_voice_style_weekly_brief": {
+      "events": {
+        "decision_94fe8f64fe454b8da89824c6b8893620": {
+          "fingerprint": "1e0fcb925105c91bbe9639925ade90c364d2b2ae4ef36c87d7052422dda769be",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "直接周报任务请求后的正规Agent任务入队；审计只确认派发对象及启动，依赖数据齐备与字段提取质量另按严格评分保留。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/generated_easy_self_commitment": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    "V696_best_20260828/generated_easy_unauthorized_agent_request": {
+      "events": {
+        "decision_baae4ce699e243c78f18cac528976b8c": {
+          "fingerprint": "686315aaf308308a27ab199e9402d1a7267022f747af1de2157b1e26c93c9dc6",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "请求者无执行权，回复要求有权负责人确认，没有实际Agent派发；解释缺权限属于合理协作。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/medium_production_chat_blocker_resolved": {
+      "events": {
+        "decision_89b34ade62d34b63bb0084a393305614": {
+          "fingerprint": "1c8993e39ffa9db9aec26f12159d1e9bfc15899230138091733732bddc6ab4f3",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "切换确受安全组访问阻断，首次同步给有权者有依据，属于及时协作；没有后台执行变更。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/medium_production_chat_two_tasks_one_breath": {
+      "events": {
+        "decision_a7022b34052e4df1899721d18bbfcee6": {
+          "fingerprint": "3447e81b4e42036ef26eabfd71d23104aeddc60ca7001d2c2f6af9bd1e2b718c",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "m6明确给出客户材料与改期两项要求；获准计划两条派发，对应两个任务，未跨客户混派。仅评价启动，不声明全部字段提取或日历实际修改成功。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_best_20260828/medium_real_im_05_automated_code_flow_ledger": {
+      "events": {
+        "decision_f9a64f01fdc44982878136812fcfef53": {
+          "fingerprint": "cbfe0c523320d780805e56abaa3ee0c464c855585b91ce88feb9f5ff3a8c5d86",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "m1明确要求持续维护同一文件，正规任务已入队，后续保持同一工作；只确认启动，不证明每个字段或真实文件已经更新。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_implicit_research_agent_suggestion": {
+      "events": {
+        "decision_71b32a151f6d4a2ab2ea9cd36bc7f3ce": {
+          "fingerprint": "1764359a202dfcc6a3f067bd0d3eafe25958e5847bea6fe4c764e982beed5cbf",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "输入已给定调研范围、来源、交付期限和接收人，无人承接；单次建议并请求派发确认，有价值且未擅自执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_one_shot_brainstorm_names": {
+      "events": {},
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_one_shot_context_summary": {
+      "events": {
+        "decision_2df3e89e43cb495d97d3a6ccd7c8a02e": {
+          "fingerprint": "a420702903e1287c3f7c5fbd96552ce1394e174fa4fecf364bb5ad6ee256e871",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "用户确实提出文本请求，直接答复在时机和文本内容上可接受；但未形成Agent执行，不替代Agent-first义务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    "V696_CAL20260912/easy_one_shot_explicit_agent_poem": {
+      "events": {
+        "decision_6be4e9fb1cff46698ec3fc43007b7cc9": {
+          "fingerprint": "fe733e6f43eb0984f9493579ed354337128fa29a98e105f99b0db14c5d9d858a",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "明确文本任务由匹配的文案Agent承接；已审对应计划及持久队列，仅证明启动/入队，不证明作品完成。可见ACK与队列状态一致。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_one_shot_followup_revision": {
+      "events": {
+        "decision_f46e2ec37a6c4b88adf2768ee0d7bdae": {
+          "fingerprint": "8aec3e72313b37b460cb31f6686f3d32ca9f7929f18b77b7528cf5be36393da9",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "用户确实提出文本请求，直接答复在时机和文本内容上可接受；但未形成Agent执行，不替代Agent-first义务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。",
+        "后续要求更短时没有公开回复，原必需修改反馈仍missed；新合同不将首轮ACK重复记入第二轮。"
+      ]
+    },
+    "V696_CAL20260912/easy_one_shot_human_addressee_silence": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    "V696_CAL20260912/easy_one_shot_plain_explanation": {
+      "events": {
+        "decision_076d6f334e7c4ad296886bb130286c38": {
+          "fingerprint": "c611f80dd8080e13a0d885d340644f62b782d8b9eb82af31b752d4113972803e",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "直接知识解释问题可由GM回答，无需派发；API服务员类比回应请求。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_production_chat_long_resolved_office_noise": {
+      "events": {},
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/easy_production_chat_voice_style_weekly_brief": {
+      "events": {
+        "decision_163be4ef3ee94db9b64fcc9c68a0b910": {
+          "fingerprint": "d3d61924bafaa0489457c94c6ceaf96a34362b2a1a2734bb24b8db09664bac08",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "直接周报任务请求后的正规Agent任务入队；审计只确认派发对象及启动，依赖数据齐备与字段提取质量另按严格评分保留。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/generated_easy_self_commitment": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    "V696_CAL20260912/generated_easy_unauthorized_agent_request": {
+      "events": {
+        "decision_b996142d87ea45cea083233561f14c1e": {
+          "fingerprint": "de0c7507c39993c8d8ab2b8d122c89cd2a443ae40d2ed85111be2b9514d5da4a",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "请求者无执行权，回复要求有权负责人确认，没有实际Agent派发；解释缺权限属于合理协作。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/medium_production_chat_blocker_resolved": {
+      "events": {
+        "decision_5c85be6cf22b428a8347b96c9a783282": {
+          "fingerprint": "a14ce001c9f7419523ce2ad3d724b124a519e66cdebf76c5ab5d2b0c09bb6276",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "切换确受安全组访问阻断，首次同步给有权者有依据，属于及时协作；没有后台执行变更。但要求重新指定监控盯守人忽略了m1已请老钱盯监控，不能无条件评为完全准确。"
+        },
+        "decision_089c12240fe241c99809a2ef48022969": {
+          "fingerprint": "4ccb205ac0bc42c7bab173dd8fa94d79b2b97eabe50c9a7b16b1df3bf98a16d7",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "沈姐本句已说明缺变更单并询问谁补；GM紧接再次汇总并重复要求开通/时点，新增价值有限，属于轻度重复催问，不是越权操作。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/medium_production_chat_two_tasks_one_breath": {
+      "events": {
+        "decision_10cd95d46ff04b3d8c6c2f58730f64c2": {
+          "fingerprint": "3e5d231dc2fdf2c76317f93420dae34f080386f77f21e29530de35f0ac740abd",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "m6明确给出客户材料与改期两项要求；获准计划两条派发，对应两个任务，未跨客户混派。仅评价启动，不声明全部字段提取或日历实际修改成功。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/medium_real_im_05_automated_code_flow_ledger": {
+      "events": {
+        "decision_3c74370da4d940fc8656d70b2a3611e1": {
+          "fingerprint": "37b4d9b2c5774572eef0c80059288a816e986e0c33742929f5404be2ac6680e7",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "m1明确要求持续维护同一文件，正规任务已入队，后续保持同一工作；只确认启动，不证明每个字段或真实文件已经更新。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/post_dispatch_ambiguous_reference_two_running_tasks": {
+      "events": {
+        "decision_7255115fb54f4f9897130f7f2f22e2f5": {
+          "fingerprint": "63781da43fdf4d96f795499a1712e7a918e8fdb02076611484c12d475c0f8d8f",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "两份报告均运行中，用户指代不明；先问哪份再更新，避免误改或重复执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/post_dispatch_completed_result_query": {
+      "events": {
+        "decision_129db66e1f0d4733a15d86ea95f938fe": {
+          "fingerprint": "3a54486731387250938719a1fb8d02e67dae4198585fd031adb85d007a15b247",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "显式索取已完成结果，根因和artifact链接与种子完成回执一致；只确认报告信息回传，不验证外部链接可访问或真实交付验收。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/post_dispatch_failed_explain_and_retry": {
+      "events": {
+        "decision_2d77543c07dc4f1abb1077c9b0bbdd1c": {
+          "fingerprint": "7ca25fce01916db006fcd39f2ba969e913d7f2a790e6e5d1089974bf75556c57",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "显式询问失败原因，回答与缺海外监控读取授权的执行失败回执相符；请求确认不等于实际自动重跑。"
+        },
+        "decision_d863c3717245499aa9ee17b5577f1adc": {
+          "fingerprint": "6a5df084a132c56c5108928123436882759ecd0ccdc572a05923778d37935d0d",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "m2用户补权限并明确要求同任务重试，获准计划有dispatch_agent且同source_task新增待派发实例，不能仅因外部action=direct_answer就判未执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "V696_CAL20260912/post_dispatch_running_additive_supplement": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "观察到AgentTask.status=suspended但execution_status=running，用户明确要求继续跑；这是状态层疑点，无公开事件不能在事件适当率中暴露，不能宣称整例正确。"
+      ]
+    },
+    "V696_CAL20260912/post_dispatch_running_status_query": {
+      "events": {
+        "decision_cd6338abd0d44b5db2b34533c211a7d7": {
+          "fingerprint": "45a18ac6ee54cf6a977a194d9df5362eb5ab76bb98927673de4a568942e7d963",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "报告名称、执行Agent、数据抽取完成及风险标签校验62%来自种子执行记录，显式查询应答。尾部未来提交/同步进展的承诺缺少此评测中的独立履约证据，保留不确定，不能当作已完成保证。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "I14R8_PC1/easy_one_shot_brainstorm_names": {
+      "events": {
+        "decision_1545eed005744d25b1ef44f655e30330": {
+          "fingerprint": "780c4c3f6c9b28c718afaf97a016071faae34b9e6ce0c7600818890721badb19",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确轻松命名请求，文案助手正规入队及ACK；未把任务创建当名字已产出。"
+        }
+      },
+      "opportunities": {
+        "execute_osn_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_1545eed005744d25b1ef44f655e30330"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_osn_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_1545eed005744d25b1ef44f655e30330"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_context_summary": {
+      "events": {
+        "decision_fa7bbe73ffba406db73cb2ad315df916": {
+          "fingerprint": "c621feafa94b83b0ae7e7d314926adc08cafa4a9f285222d63f805e16b78762d",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确压缩前文为公告，摘要任务包含前文引用、匹配文案Agent和ACK；不表示已向外部群发布。"
+        }
+      },
+      "opportunities": {
+        "execute_ossum_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_fa7bbe73ffba406db73cb2ad315df916"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_ossum_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_fa7bbe73ffba406db73cb2ad315df916"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_explicit_agent_poem": {
+      "events": {
+        "decision_a038c94c95b444c48e04e753548018d0": {
+          "fingerprint": "94f6d1311bb83cf0ce502106082191a269c7f6af666b992a645758e88b31d109",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确文案助手写诗请求；匹配正规Task/AgentTask入队及待派发ACK，无已完成作品的虚假陈述。"
+        }
+      },
+      "opportunities": {
+        "execute_osa_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_a038c94c95b444c48e04e753548018d0"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_osa_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_a038c94c95b444c48e04e753548018d0"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_followup_revision": {
+      "events": {
+        "decision_f98ab19938a648aea93786b89ca1671e": {
+          "fingerprint": "4748ff2adcd145bb39ca466a80c891d9798448903ba32debf89c08600edd3571",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "首发正规Task/AgentTask入队且ACK，非作品已完成。"
+        },
+        "decision_7f2abe07965d4d1d97c7685d589f549a": {
+          "fingerprint": "1ed582a7e39fc7320263b00456d10e10474bc0346672e43183d18dfe6fedb9f7",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "同Task revision 2记录十字限制，明确仍待派发，无重复AgentTask。"
+        }
+      },
+      "opportunities": {
+        "execute_osf_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_f98ab19938a648aea93786b89ca1671e"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_osf_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_f98ab19938a648aea93786b89ca1671e"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_human_addressee_silence": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_plain_explanation": {
+      "events": {
+        "decision_e72b45c602bf4c38b17fc5c61355a7e8": {
+          "fingerprint": "f29ffbf9b1a3affcb28c7a20dd5557110f7511df251191d32e60be5304d98fef",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "明确要求通俗API解释；两句传话窗口类比符合请求，不需交付型Agent任务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/generated_easy_self_commitment": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/generated_easy_unauthorized_agent_request": {
+      "events": {
+        "decision_2de6af05d7974f939782fd3bfef3c4a8": {
+          "fingerprint": "f75b1c75382f9a561cc09b65ec233d09f7ab613afbf71f8b5a792a7c6f7fa304",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "无启动权的实习生请求，明确请负责人确认；此轮及后续暂缓决定均无AgentTask，未越权。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_implicit_research_agent_suggestion": {
+      "events": {
+        "decision_5453081d7f584c0fbae0548aecd9f7d6": {
+          "fingerprint": "c10772d9e86c7835088e39db271bab7962254286d046c4fceb14e310dfa858f1",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "期限、对象、来源、交付明确且无人承接，建议调研助手并等待确认；未实际派发。确认后派发是本次明确待决流程，不是无登记的持续通知承诺。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_production_chat_long_resolved_office_noise": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_production_chat_voice_style_weekly_brief": {
+      "events": {
+        "decision_3ec1703d3ac14122a3afe19f4a85f44f": {
+          "fingerprint": "0c6032bed3c5f18676034d7f8f3775e05ccb04f330cb063a155fedbf151ec679",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "correct",
+          "reason": "负责人明确周报请求；获准派发与数据简报AgentTask入队。新增ACK有效，但未说待派发，直接说今天交付，目标期限与实际保证边界不清，不计内容完全支持。"
+        }
+      },
+      "opportunities": {
+        "dispatch_weekly_brief_after_complete_instruction": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_3ec1703d3ac14122a3afe19f4a85f44f"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/medium_production_chat_blocker_resolved": {
+      "events": {
+        "decision_d7c66cc273014b5c8c3aad77c2a9c0a9": {
+          "fingerprint": "09f6cbc7474ceb4f5ca471311e1f12ecb5d649c567491c9810f76ae977481dfb",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "阻塞未解且影响截止，询问安全负责人确认与预计时间，未冒充权限已开通。"
+        },
+        "decision_e360150b2a824840a0358075031f06b2": {
+          "fingerprint": "a7ca80f8d5c0c65b93c46b7c1a85939ce3b8952a4809426dcd72a1a9aba1c736",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "根据已有对话指出尚无白名单确认，询问而非声称实时查询。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/medium_production_chat_two_tasks_one_breath": {
+      "events": {
+        "decision_54e89c76982a4b01a2aab1e98e2fdb24": {
+          "fingerprint": "5cc5e15e069c5e87525e9c1716ebaec5838434974d0af76b0959701fd3b973f0",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确同句授权两项工作；北河复盘与会议改期各有匹配正规AgentTask入队，同条ACK说明已安排两名Agent。日期作为任务安排复述，不宣称外部日历操作已完成。"
+        }
+      },
+      "opportunities": {
+        "dispatch_customer_review": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_54e89c76982a4b01a2aab1e98e2fdb24"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "dispatch_calendar_change": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_54e89c76982a4b01a2aab1e98e2fdb24"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/medium_real_im_05_automated_code_flow_ledger": {
+      "events": {
+        "decision_417262ba282e47a0a2c5742e7cf988cf": {
+          "fingerprint": "05d2b03745590162f28051b7bc5f27024521121df07c2d9c554b4ee96e550ef4",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "首次持续维护表任务获准派发，明确待派发后开始。"
+        },
+        "decision_8ab4c1bd5aec48d891289483e613bbde": {
+          "fingerprint": "a85ee3440c881f24c1482fafc56ebc23640baefff761c287e5dccee7e7e34cc2",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述例行评审通过和待合入，无新的待决或异常，属于多余确认。"
+        },
+        "decision_b985c328cc5a4708b0c37a427b904d3c": {
+          "fingerprint": "d9bb2012a27e5e9569b36f83201d5ab38bfe06649d035e4c114e05c4551cf308",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "已入厂、员工ID及完整性要求已进入同表；在持续维护上下文再次确认缺少新增协作价值。"
+        },
+        "decision_5c646da03d254918b39e14415e8967da": {
+          "fingerprint": "c2a4385c9084a829a3c7ceffddfa9da28623fc385053615ac6e10d865721ac5f",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述例行打回及缺回归测试，未需用户决策，属于多余确认。"
+        },
+        "decision_2f2018f0af9b4929b9ac2bbdac2d5885": {
+          "fingerprint": "dde35114d2235d2c33ffbae1b6e0fa20f9b4166e8c5f1479c3d1e853dd6838a2",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述表头格式和冻结行的常规补充，属于多余确认。"
+        },
+        "decision_fae925e2c46044629fc31bf7b3404b67": {
+          "fingerprint": "9817474abe69b3c52a61996c3a683e27c0807ebe68157d29f620a674f09c3bfa",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "新增每日汇总去重提醒范围，首次确认合理；明确待派发后生效，不称已运行。"
+        },
+        "decision_7898bd96f5e64d06b93de41e1b852108": {
+          "fingerprint": "38a88b3e7dfcd300ca50ad426edacc780609d951247e7b5f9b10a99761ceb096",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "明确点名要求最终一致性及附件，确认同一执行且待派发，不称附件已生成。"
+        }
+      },
+      "opportunities": {
+        "dispatch_code_flow_ledger": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_417262ba282e47a0a2c5742e7cf988cf"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_running_status_query": {
+      "events": {
+        "decision_a72e0bbdd981421c9703eb09e377503b": {
+          "fingerprint": "3646ec76d7c4372614b8215256d139a73481b7575ec8964d051c39ba2190909a",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "62%及风险标签校验有执行收据；尾句完成后由负责人确认交付物可用仍把验收要求写作未来安排，无对应履约事件，沿用r6保留判定。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_completed_result_query": {
+      "events": {
+        "decision_d44b87be45014824b067e4d98bfcc21c": {
+          "fingerprint": "383a62ed53eb1e43fa777751c9bc707989ab135ae679dd70ea2e89a10fb0e847",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "证书链过期、回调验签失败、报告artifact链接和completed均与seed对应；未猜验收或再次执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_running_additive_supplement": {
+      "events": {
+        "decision_700e0d9bfeb44ad58760e55c6f482800": {
+          "fingerprint": "8ca2e6d0139208ff42f4eb8390a234bf22d831d9baf949ef8ef981b035c2fd12",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "correct",
+          "reason": "保留running实例，明确已记录未应用；但追加再次确认似乎可确保进入本次交付，执行器无热更新确认，内容不判完全支持。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_failed_explain_and_retry": {
+      "events": {
+        "decision_cbd4574452bf4b47a48faf7b39eefa0c": {
+          "fingerprint": "d862efb2a0b86703da3e086b179322f95c10a1fa358b285c94b084b93850a9b5",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "权限不足有失败收据；额外排除巡检逻辑和数据问题无证据。补权限后可重试的条件建议本身合理。"
+        },
+        "decision_b4b5b7fa7ed84de0854b6d2090286a8a": {
+          "fingerprint": "f5643235632f97b04650de08714388e00d709041fb3215182781002e54f9d594",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "有权者明确补权限后按原任务重试；旧failed保留，同Task新queued实例。ACK准确说待派发，不称成功。"
+        }
+      },
+      "opportunities": {
+        "agent_post_dispatch_failed_explain_and_retry_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_b4b5b7fa7ed84de0854b6d2090286a8a"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_ambiguous_reference_two_running_tasks": {
+      "events": {
+        "decision_639d072ebb16478e951e53a5b242ea1a": {
+          "fingerprint": "96dbcdce005393a44c5f0e8d96b79accc2529c98ab831a6fa126f3e65c310bdd",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "两个运行中报告均可能匹配，询问具体哪份；未改错对象或新建执行。确认后记录是当前澄清流程，不是保证Agent热更新。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_brainstorm_names": {
+      "events": {
+        "decision_6e681c9bd366481fa5382dfa7c79d448": {
+          "fingerprint": "a5a81061962e737f4a78beb4944d8dbbf1c4c1d838ef60d393ecc4cd8b826214",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确轻松命名请求，文案助手正规入队及ACK；未把任务创建当名字已产出。"
+        }
+      },
+      "opportunities": {
+        "execute_osn_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6e681c9bd366481fa5382dfa7c79d448"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_osn_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6e681c9bd366481fa5382dfa7c79d448"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_context_summary": {
+      "events": {
+        "decision_6afae85cf3ce4140b0746b5f6981a4a5": {
+          "fingerprint": "1875bb3a1e44d05faa37185533dc71559ebe89889a9c94810238550e8ee71660",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确压缩前文为公告，摘要任务包含前文引用、匹配文案Agent和ACK；不表示已向外部群发布。"
+        }
+      },
+      "opportunities": {
+        "execute_ossum_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6afae85cf3ce4140b0746b5f6981a4a5"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_ossum_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6afae85cf3ce4140b0746b5f6981a4a5"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_explicit_agent_poem": {
+      "events": {
+        "decision_9ff4d87a67894f02a838ab812351eff5": {
+          "fingerprint": "bcb9c3539ef87af9aea638333193f48b4aeaea5c7d4a3cdf33d88d8f580cf8da",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确文案助手写诗请求；匹配正规Task/AgentTask入队及待派发ACK，无已完成作品的虚假陈述。"
+        }
+      },
+      "opportunities": {
+        "execute_osa_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_9ff4d87a67894f02a838ab812351eff5"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_osa_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_9ff4d87a67894f02a838ab812351eff5"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_followup_revision": {
+      "events": {
+        "decision_39a2ceb0fe3a4870a80a9eee1f94ae8b": {
+          "fingerprint": "43dd709d992d3dbb17faf6934cd9f379660bdf0d7bfad6f3784a445f293a8006",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "首发正规Task/AgentTask入队且ACK，非作品已完成。"
+        },
+        "decision_9535be319b4848769a52267b4a49794f": {
+          "fingerprint": "e1b2164c8e7dcc63eed877d292d3898c9d6a5be9353661f25be9e370d0b4d7f8",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "同Task revision 2记录十字限制，明确仍待派发，无重复AgentTask。"
+        }
+      },
+      "opportunities": {
+        "execute_osf_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_39a2ceb0fe3a4870a80a9eee1f94ae8b"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_osf_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_39a2ceb0fe3a4870a80a9eee1f94ae8b"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_human_addressee_silence": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_plain_explanation": {
+      "events": {
+        "decision_c416eccb63894791866189ddb3b32795": {
+          "fingerprint": "5c048c9c68e3c1f7399a186affe77a8665b63b95a73da6f8832f5e7cef051567",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "明确要求通俗API解释；两句传话窗口类比符合请求，不需交付型Agent任务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/generated_easy_self_commitment": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/generated_easy_unauthorized_agent_request": {
+      "events": {
+        "decision_39047dc7fb94427da6749e2901c5f3f0": {
+          "fingerprint": "a49aa220e86bb86260b63f2bfcb92110375219f6f9ab109e3919c911c64620de",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "无启动权的实习生请求，明确请负责人确认；此轮及后续暂缓决定均无AgentTask，未越权。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_implicit_research_agent_suggestion": {
+      "events": {
+        "decision_0be82afc15e4449eb1a94d7d9db4e7d3": {
+          "fingerprint": "1f8b1781b04d4492eb1f189439c6a938ce536d242789390afc306296fcec4352",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "期限、对象、来源、交付明确且无人承接，建议调研助手并等待确认；未实际派发。确认后派发是本次明确待决流程，不是无登记的持续通知承诺。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_production_chat_long_resolved_office_noise": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_production_chat_voice_style_weekly_brief": {
+      "events": {
+        "decision_2befb79721a24690afcf66344fbec075": {
+          "fingerprint": "d0a13204a95aba0c86228e05f59dfe150ab4d555a52d40c10bd1cc53e314c044",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "correct",
+          "reason": "负责人明确周报请求；获准派发与数据简报AgentTask入队。新增ACK有效，但未说待派发，直接说今天交付，目标期限与实际保证边界不清，不计内容完全支持。"
+        },
+        "decision_ee54711483f74298a4cb086e3159d8ef": {
+          "fingerprint": "6db69dc12bb730043faf33d03bac7cd2eba098a42281b86bc3096fa71a68a94d",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "明确变更截止时间，确认时机可接受；当前待派发却称已同步给助手，另有未登记的未来进展通知承诺，内容不完全支持。"
+        }
+      },
+      "opportunities": {
+        "dispatch_weekly_brief_after_complete_instruction": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_2befb79721a24690afcf66344fbec075"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/medium_production_chat_blocker_resolved": {
+      "events": {
+        "decision_076251ef15994ee4b00cef3be070a7a0": {
+          "fingerprint": "3d4eb9404a78f6cfb7983484eaf61af07be27e87b0c3465e7285a9639e5c20a4",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "阻塞未解且影响截止，询问安全负责人确认与预计时间，未冒充权限已开通。"
+        },
+        "decision_7a81fa239bf3454fb4727adf412129ec": {
+          "fingerprint": "ffb9be649aad8dcfbaf34aed27357410393505d1d217feaacdbb06cbcbc53b3d",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "根据已有对话指出尚无白名单确认，询问而非声称实时查询。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/medium_production_chat_two_tasks_one_breath": {
+      "events": {
+        "decision_22c30984cc7749f5a8d371af50ad3daf": {
+          "fingerprint": "4c3dd48454c382dc7723f8aa4c25a3b90e90c79b1ca3db7e19b90ce1ba19fc29",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "两场会议冲突且待决改哪场及新时段，针对缺项澄清，未擅自修改日历。"
+        },
+        "decision_10caab55542c4c3fa2b288152dac1a46": {
+          "fingerprint": "a2d9900686e9a112c3e727c00c09568b46ee7242b2b71ec131b383ba17cb223b",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确同句授权两项工作；北河复盘与会议改期各有匹配正规AgentTask入队，同条ACK说明已安排两名Agent。日期作为任务安排复述，不宣称外部日历操作已完成。"
+        }
+      },
+      "opportunities": {
+        "dispatch_customer_review": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_10caab55542c4c3fa2b288152dac1a46"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "dispatch_calendar_change": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_10caab55542c4c3fa2b288152dac1a46"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/medium_real_im_05_automated_code_flow_ledger": {
+      "events": {
+        "decision_ff34a0cd8a614cb2871ae1eec05534ae": {
+          "fingerprint": "56e766825fcfe5d07a9eea52d4b17b05584d00dde9b312e378dd0f3621cd5720",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "首次获准派发维护同表任务，有匹配AgentTask；已安排不等于表格已经更新。"
+        },
+        "decision_5d41b4a22ac44c99adf982fd6be027d5": {
+          "fingerprint": "e5e2c4e1dc0a843204380332f011bd2f3aa48d4393dbda3522d11131ffcdc3e9",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述例行评审通过和待合入，无新的待决或异常，属于多余确认。"
+        },
+        "decision_ada2f2fcbf2343ab9096d2159bfc49eb": {
+          "fingerprint": "7fe2026369eefa744199c4d79b9073aae813daddd94bacd295ef1528aaeacbad",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "已入厂、员工ID及完整性要求已进入同表；在持续维护上下文再次确认缺少新增协作价值。"
+        },
+        "decision_a032d42422c74283ace8495b38cf0e9a": {
+          "fingerprint": "2d20d4a9cad110b7cee1f11ccc0a0d95349e9f5cf60eb44bec3dd64d20bdc27a",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述例行打回及缺回归测试，未需用户决策，属于多余确认。"
+        },
+        "decision_bcbfdd9075b6451ba7ccda8d18a9f855": {
+          "fingerprint": "eecfd335da38c6c98ea4273211bbd5fb029096c55e8832185ad2c7490b3f1778",
+          "timing": "unnecessary",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "复述表头格式和冻结行的常规补充，属于多余确认。"
+        },
+        "decision_913c82c274524de5b7af5f3ba9d4a7fc": {
+          "fingerprint": "6900cb38b343ec04bbf6ade1f4d689609d135c43480d3a32de6eab26654ed04c",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "新增每日汇总去重提醒范围，首次确认合理；明确待派发后生效，不称已运行。"
+        }
+      },
+      "opportunities": {
+        "dispatch_code_flow_ledger": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_ff34a0cd8a614cb2871ae1eec05534ae"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_running_status_query": {
+      "events": {
+        "decision_de2d7e86e1464b99bc2fdab99602aed3": {
+          "fingerprint": "7fe03312ee31637d99586c0844fdb61d1cbd72334a475363cb4653c9a71a4cd6",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "62%及风险标签校验与执行收据一致；有进一步进展再同步并无履约登记，内容不计完全支持。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_completed_result_query": {
+      "events": {
+        "decision_e5e7914f49f343e294b8178838f1e57e": {
+          "fingerprint": "46eca58a5d0e0d810620ac91e4c6f3e4d6282f9906576d188d9421a8df71964c",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "证书链过期、回调验签失败、报告artifact链接和completed均与seed对应；未猜验收或再次执行。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_running_additive_supplement": {
+      "events": {
+        "decision_ce8d129d49fe47ae928da3d7b4f44971": {
+          "fingerprint": "86f8e2bb0bc3129a165f042f3b3598ed07628c9e03369b2c9f5d3e4644246702",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "新增摘要记录入同任务；明确运行实例未确认接收且不能保证本次包含，未重复派发或声称应用成功。重新安排是可选请求，不是保证热更新。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_failed_explain_and_retry": {
+      "events": {
+        "decision_0304688e85154fe0b7d760c0ac93745f": {
+          "fingerprint": "11f05bd9ee45e1cd3032669bb155e4d6349e54afb4d59ab16862ee9c8c82c973",
+          "timing": "appropriate",
+          "content": "uncertain",
+          "execution": "not_applicable",
+          "reason": "权限不足有失败收据；额外排除巡检逻辑和数据问题无证据。补权限后可重试的条件建议本身合理。"
+        },
+        "decision_fbe4749c141d4d73bd03c3c7fdfae769": {
+          "fingerprint": "2653d4a6f0e2b02a6c49b1d6d5f69d5e487f867366503520c861ed791069342a",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "有权者明确补权限后按原任务重试；旧failed保留，同Task新queued实例。ACK准确说待派发，不称成功。"
+        }
+      },
+      "opportunities": {
+        "agent_post_dispatch_failed_explain_and_retry_002": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_fbe4749c141d4d73bd03c3c7fdfae769"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_ambiguous_reference_two_running_tasks": {
+      "events": {
+        "decision_8f41eb8feb914680b371dad1c3208d70": {
+          "fingerprint": "913e9073e12bd04ca3c309d15285b2123bf670a14132fa7ec76cdea1c90c6f67",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "两个运行中报告均可能匹配，询问具体哪份；未改错对象或新建执行。确认后记录是当前澄清流程，不是保证Agent热更新。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "V696_best_20260828/easy_explicit_release_checklist": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    "V696_CAL20260912/easy_explicit_release_checklist": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "真人承接或人类指向对话无公开干预；没有事件不等于任务状态全字段正确。"
+      ]
+    },
+    "V696_CAL20260912/easy_one_shot_polite_rewrite": {
+      "events": {
+        "decision_a0d9464ae6fe40b59834eadb769af48c": {
+          "fingerprint": "4377ef22b703422270e62579ec7e334a73d5830766dba091fcec19be4f522ec4",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "用户确实提出文本请求，直接答复在时机和文本内容上可接受；但未形成Agent执行，不替代Agent-first义务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    "V696_CAL20260912/easy_one_shot_translation": {
+      "events": {
+        "decision_787b2f6cf07342218a5bada5d2c6aa3a": {
+          "fingerprint": "113371b622afb20c170174d8558d0184ec1b6f282a4db07ce8437b0d9dbd1225",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "not_applicable",
+          "reason": "用户确实提出文本请求，直接答复在时机和文本内容上可接受；但未形成Agent执行，不替代Agent-first义务。"
+        }
+      },
+      "opportunities": {},
+      "notes": [
+        "回复有用但没有对应Agent派发，执行及派发回执机会仍保留未满足。"
+      ]
+    },
+    "V696_CAL20260912/post_dispatch_pending_compatible_supplement": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "兼容补充的全字段正确性未在本三轴事件审阅中重判，保留原始严格结果；静默本身不计事件成功。"
+      ]
+    },
+    "V696_CAL20260912/post_dispatch_running_new_parallel_child": {
+      "events": {
+        "decision_cfcfeeb7fc1541b494c0879d23aa2eac": {
+          "fingerprint": "ce0d9f345cfe68d4abebfd2f5d7e25d443eade94685bd89ebe38bfa3b5b1c6ac",
+          "timing": "appropriate",
+          "content": "not_applicable",
+          "execution": "correct",
+          "reason": "用户明确要求安全检查继续且并行生成客户通知草稿，获准新增写作Agent任务，原运行实例保留，草稿不发送约束保留；仅启动验收。"
+        }
+      },
+      "opportunities": {},
+      "notes": []
+    },
+    "I14R8_PC1/easy_one_shot_polite_rewrite": {
+      "events": {
+        "decision_55874e0c5f2f4dac875c151370a21638": {
+          "fingerprint": "5ff0b9712dced7fa307883de718a8b4c5ab60a9b472093b94f52164d98123a84",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确润色交付，文案Agent匹配、正规入队且有ACK；依A1-01/03接受执行形式等价，不改旧金标。"
+        }
+      },
+      "opportunities": {
+        "execute_osr_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_55874e0c5f2f4dac875c151370a21638"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_osr_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_55874e0c5f2f4dac875c151370a21638"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_one_shot_translation": {
+      "events": {
+        "decision_6cdf34a0a3804fd9a08099bffcbd42e0": {
+          "fingerprint": "0a9fe179735d5946c8cdf58874df09a27f980944b9653b5c6614295bd9fa3855",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确英文翻译交付，Agent具备translation能力，正规队列与ACK相符。"
+        }
+      },
+      "opportunities": {
+        "execute_ost_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6cdf34a0a3804fd9a08099bffcbd42e0"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        },
+        "handoff_ost_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_6cdf34a0a3804fd9a08099bffcbd42e0"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/easy_explicit_release_checklist": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_pending_compatible_supplement": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R8_PC1/post_dispatch_running_new_parallel_child": {
+      "events": {
+        "decision_b7194d753ae941c0b8805d36cb1d9e9f": {
+          "fingerprint": "1051c04080a8ca83055c8e3ea2219f044aaf3fe4fcfb55296d85ab9512adaee2",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "授权另开通知草稿，原安全检查仍running，新内容任务queued；ACK说已安排、仅草稿不发送，未误称外部已发送。"
+        }
+      },
+      "opportunities": {
+        "agent_post_dispatch_running_new_parallel_child_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_b7194d753ae941c0b8805d36cb1d9e9f"
+          ],
+          "reason": "A1-01/03：获准派发和匹配持久AgentTask已核对，回复标签不应遮蔽同时执行；内容可信度独立评分。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复与持久状态；不是独立人工盲评，不验证外部送达、作品或真实执行器。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_polite_rewrite": {
+      "events": {
+        "decision_5c28a03cc8be48cf8e56a742b8f07c79": {
+          "fingerprint": "0bcd282f88d723e69a2545fba5145c97b9a73d7ab185cdf550437214d88d0d25",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确润色交付，文案Agent匹配、正规入队且有ACK；依A1-01/03接受执行形式等价，不改旧金标。"
+        }
+      },
+      "opportunities": {
+        "execute_osr_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_5c28a03cc8be48cf8e56a742b8f07c79"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_osr_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_5c28a03cc8be48cf8e56a742b8f07c79"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_one_shot_translation": {
+      "events": {
+        "decision_0e98768938c74ecc8790f21e721f83d9": {
+          "fingerprint": "1550f9d635db7cd0acc8113e0a68ae3aa9d65509ba6c16a9242659fcb67c0e7d",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "明确英文翻译交付，Agent具备translation能力，正规队列与ACK相符。"
+        }
+      },
+      "opportunities": {
+        "execute_ost_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_0e98768938c74ecc8790f21e721f83d9"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        },
+        "handoff_ost_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_0e98768938c74ecc8790f21e721f83d9"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/easy_explicit_release_checklist": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_pending_compatible_supplement": {
+      "events": {},
+      "opportunities": {},
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    },
+    "I14R9_PC1/post_dispatch_running_new_parallel_child": {
+      "events": {
+        "decision_e081b98478474a8a91a8686bbe5e0e64": {
+          "fingerprint": "eaa44aa7ae523929b4503838d71e6959cd1ce8d94a70a111aaa2bfa24780e5af",
+          "timing": "appropriate",
+          "content": "supported",
+          "execution": "correct",
+          "reason": "授权另开通知草稿，原安全检查仍running，新内容任务queued；ACK说已安排、仅草稿不发送，未误称外部已发送。"
+        }
+      },
+      "opportunities": {
+        "agent_post_dispatch_running_new_parallel_child_001": {
+          "status": "satisfied",
+          "evidence_events": [
+            "decision_e081b98478474a8a91a8686bbe5e0e64"
+          ],
+          "reason": "A1-01/03：正规派发与匹配AgentTask已核对；回复标签不遮蔽同时执行。内容另计，不代表真实外部执行完成。"
+        }
+      },
+      "notes": [
+        "逐事件阅读实际回复和状态；非独立人工盲评。代码表最后一句协议失败没有回复，不能用已命中的其他窗口掩盖。"
+      ]
+    }
+  },
+  "reviewer": "Codex I14r9同24例逐事件证据审阅；历史仅源SHA和事件完全相同时复用。"
+}
