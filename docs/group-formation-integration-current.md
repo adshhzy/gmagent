@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-20 **GF-38 卡片确认唯一创建入口**：[接口、信任边界与测评变更](group-formation-card-confirmation-gf38.md)。普通自然语言/LLM create 只提示“请在卡片上点击确认建群”，合法准备操作保存但不注册。新旧卡片均使用专用 `confirm-card` API，须同步前后端；旧直接执行/核对 API 不再可创建。宿主认证真实点击者并绑定作用域、版本、幂等操作，成功回执持久化。旧文中“回复确认建群即可执行”已失效。原始语义与执行门禁分别评分，旧冻结金标保留；见[本轮验证](../reports/20260920_gf38_validation.md)。没有部署或重启服务。
+
 2026-09-20 **GF-37 完整控制组合与高风险决策对照**：[设计与接入增量](group-formation-decision-risks-gf37.md)。显式 resume+defer 完整执行为恢复筹备但不创建；终态拒绝返回可审计未执行响应，不改写或删减模型动作。补首次『』群名识别，增加 control/members 生成实验、发言者引用实验及四格退化归因。生成提示与 requesterRef 实验均默认关闭；专项收益不能抵消连续误创建。原始提案、编译投影和实际状态分层记录，全部成绩与欠账见[本轮验证](../reports/20260920_gf37_validation.md)，同步不等于部署。
 
 2026-09-18 **GF-36 生命周期入口与独立生成实验**：[设计与接入增量](group-formation-lifecycle-gf36.md)。单一草稿的词法新建冲突复用一次小模型理解；保留多草稿、卡片归属/版本和容量检查，旧适配器也不得补 start 或改 start→edit。生成候选 `GM_PARTICIPANT_LIFECYCLE_GUIDANCE=gf36_candidate` 默认关闭。无 HTTP/SQL 迁移；未执行响应可附带 `participantDecisionRejection` 审计。40 例固定输入及 10 段连续集、分离对照、逐轮退化与历史欠账见[验证报告](../reports/20260918_gf36_validation.md)。不代表已部署或商用验收。

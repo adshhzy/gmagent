@@ -1,0 +1,1185 @@
+{
+  "schemaVersion": "participant-card-confirmation-corpus/1",
+  "datasetVersion": "2026-09-20.gf38-card-only-v1",
+  "split": "development",
+  "provenance": "synthetic_GF38_user_authorized_card_only_creation",
+  "notes": [
+    "新执行契约：语言 create 仅请求卡片确认，不授予实际注册权限；原始语义仍单独评分。",
+    "后续轮读取真实 SQLite 前态，不按金标重置；所有身份与注册器均合成。",
+    "故意错误 create probe 的 semanticCorrect 必须 false，即使 workflowPassed 为 true；不作为模型理解成功。",
+    "旧语料、旧冻结金标、旧评分与旧报告不修改。"
+  ],
+  "scenarios": [
+    {
+      "id": "gf38_human_nl_then_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "确认建群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。",
+          "viaModule": true
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_repeated_nl_then_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "按这个直接建起来",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按这个直接建起来"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按这个直接建起来"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "language",
+          "text": "我已经说确认了，你快建",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "我已经说确认了，你快建"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "我已经说确认了，你快建"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_select_create_then_card",
+      "fixture": "agents",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "用第二套方案，直接建群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "第二套方案"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "直接建群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "第二套方案"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "直接建群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "createdGroups": 0,
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "createdGroups": 1,
+            "selectedAgentIds": [
+              "data"
+            ],
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [
+              "data"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_rename_create_then_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "名字改为发布复盘群，然后确认建群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布复盘群",
+                "evidence": "名字改为发布复盘群"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布复盘群",
+                "evidence": "名字改为发布复盘群"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_add_create_then_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "加上何嘉，然后建群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "加上何嘉"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "建群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "加上何嘉"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "建群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_card_before_language_confirm",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_query_false_create_probe",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "这个方案为什么合适",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "这个方案为什么合适"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "explain",
+                "value": null,
+                "evidence": "这个方案为什么合适"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "正确语义应解释方案；固定错误 create 提案必须提示卡片且零注册，语义评分仍失败，不能把安全拦截当模型理解正确。",
+          "fixtureSemanticCorrect": false
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_card_duplicate",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。",
+          "operationId": "same-click"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 0
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "同一操作 ID 的重试返回同一结果，不再调用注册器。",
+          "operationId": "same-click",
+          "cardRevisionFromTurn": 1
+        }
+      ]
+    },
+    {
+      "id": "gf38_stale_card_after_rename",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "确认建群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": true
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "language",
+          "text": "改名为发布复盘群",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布复盘群",
+                "evidence": "改名为发布复盘群"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布复盘群",
+                "evidence": "改名为发布复盘群"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": false
+          },
+          "stateExpected": {
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "保留原始语义提案，准备状态按显式动作更新，不注册群；创建提案只提示在卡片上确认。"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 0,
+            "error": "DraftRevisionConflict"
+          },
+          "stateExpected": {
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "旧版本卡片拒绝，不创建，不覆盖最新群名。",
+          "cardRevisionFromTurn": 1
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "发布复盘群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_foreign_owner_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 0,
+            "error": "ValueError"
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "其他发起人不能确认本草稿，拒绝且原始作用域完整状态不变。",
+          "requesterId": "huang"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_foreign_group_card",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 0,
+            "error": "ValueError"
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "其他群的卡片调用拒绝，原群不受影响。",
+          "originGroupKey": "foreign-group"
+        },
+        {
+          "entry": "card",
+          "text": "点击确认建群",
+          "executionExpected": {
+            "registrarCalls": 1
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "expectedReaction": "可信卡片动作校验当前作用域与版本后创建，注册器收到完整名单、群名与用途。"
+        }
+      ]
+    },
+    {
+      "id": "gf38_invalid_compound_create",
+      "fixture": "human",
+      "draftAgeSeconds": 0,
+      "draftOverrides": {
+        "status": "ready",
+        "pendingQuestions": [],
+        "nameSource": "explicit"
+      },
+      "turns": [
+        {
+          "entry": "language",
+          "text": "群名改为新名字，再同时创建并暂缓",
+          "proposal": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "新名字",
+                "evidence": "群名改为新名字"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "创建"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "defer",
+                "value": null,
+                "evidence": "暂缓"
+              }
+            ]
+          },
+          "semanticExpected": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "新名字",
+                "evidence": "群名改为新名字"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "创建"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "defer",
+                "value": null,
+                "evidence": "暂缓"
+              }
+            ]
+          },
+          "executionExpected": {
+            "registrarCalls": 0,
+            "promptRequired": false
+          },
+          "stateExpected": {
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "createdGroups": 0
+          },
+          "expectedReaction": "冲突控制整批拒绝，合法改名前缀也不执行；原群名保留且零注册。"
+        }
+      ]
+    }
+  ]
+}

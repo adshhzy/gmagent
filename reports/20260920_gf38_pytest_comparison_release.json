@@ -1,0 +1,955 @@
+{
+  "schemaVersion": "gf38-pytest-comparison/1",
+  "baselineCommit": "692acee7e85b040acbfc71c2b386895762264b8e",
+  "before": {
+    "passed": 3784,
+    "failed": 1057
+  },
+  "after": {
+    "passed": 3869,
+    "failed": 1100
+  },
+  "sharedCases": 4840,
+  "removedCases": [
+    "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789879798.9142807]"
+  ],
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_demo_flow::test_demo_weather_interruption_preserves_formation_and_requires_explicit_confirmation",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_demo_flow.py:177: in test_demo_weather_interruption_preserves_formation_and_requires_explicit_confirmation\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_demo_flow.py:163: in run\n    plan = confirm[\"analysis\"][\"groupProvisioning\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'groupProvisioning'"
+    },
+    {
+      "id": "tests.test_group_formation_llm::test_llm_can_understand_colloquial_confirmation_of_selected_team",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_llm.py:394: in test_llm_can_understand_colloquial_confirmation_of_selected_team\n    assert confirmed[\"analysis\"][\"groupProvisioning\"][\"status\"] == \"active\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'groupProvisioning'"
+    },
+    {
+      "id": "tests.test_group_formation_mixed_participants::test_agent_permission_change_with_same_catalog_version_blocks_creation",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_mixed_participants.py:177: in test_agent_permission_change_with_same_catalog_version_blocks_creation\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_mixed_participants.py:176: in run\n    assert result.status == \"needs_input\" and not groups\nE   AssertionError: assert ('ready' == 'needs_input'\nE     \nE     - needs_input\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_mixed_participants::test_catalog_change_blocks_confirmation",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_mixed_participants.py:126: in test_catalog_change_blocks_confirmation\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_mixed_participants.py:124: in run\n    assert result.status == \"needs_input\" and any(\"目录已更新\" in issue for issue in result.issues)\nE   AssertionError: assert ('ready' == 'needs_input'\nE     \nE     - needs_input\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_mixed_participants::test_core_mixed_group_contains_human_and_agent_actors",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_mixed_participants.py:193: in test_core_mixed_group_contains_human_and_agent_actors\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_mixed_participants.py:190: in run\n    assert final[\"status\"] == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_group_formation_mixed_participants::test_mixed_recommend_select_confirm_and_replay",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_mixed_participants.py:49: in test_mixed_recommend_select_confirm_and_replay\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_mixed_participants.py:45: in run\n    assert created.status == \"created\" and created.execution_mode == \"mock\"\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_participants::test_named_humans_modify_shrink_resume_confirm_restart",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_participants.py:64: in test_named_humans_modify_shrink_resume_confirm_restart\n    assert created.status == \"created\" and created.execution_mode == \"mock\"\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_participants::test_no_real_invitation_adapter_fails_closed[development-http]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_participants.py:144: in test_no_real_invitation_adapter_fails_closed\n    assert result.status == \"blocked\" and not groups\nE   AssertionError: assert ('ready' == 'blocked'\nE     \nE     - blocked\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_participants::test_no_real_invitation_adapter_fails_closed[production-mock]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_participants.py:144: in test_no_real_invitation_adapter_fails_closed\n    assert result.status == \"blocked\" and not groups\nE   AssertionError: assert ('ready' == 'blocked'\nE     \nE     - blocked\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_participants::test_roster_change_invalidates_confirmation",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_participants.py:152: in test_roster_change_invalidates_confirmation\n    assert result.status == \"needs_input\" and not groups\nE   AssertionError: assert ('ready' == 'needs_input'\nE     \nE     - needs_input\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_participants_core::test_human_vertical_slice_outbox_and_new_group",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_participants_core.py:65: in test_human_vertical_slice_outbox_and_new_group\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_group_formation_participants_core.py:54: in run\n    assert final[\"status\"] == \"created\" and final[\"groupKey\"]\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_group_formation_stage4_integration::test_api_enqueue_defers_side_effects_and_replays_result_outbox",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_group_formation_stage4_integration.py:80: in test_api_enqueue_defers_side_effects_and_replays_result_outbox\n    assert response.status_code == 202, response.text\nE   AssertionError: {\"detail\":{\"code\":\"card_confirmation_required\",\"message\":\"请在卡片上点击确认建群\"}}\nE   assert 409 == 202\nE    +  where 409 = <Response [409 Conflict]>.status_code"
+    },
+    {
+      "id": "tests.test_participant_agent_target_policy::test_ordinary_manual_zero_can_create_pure_human_group",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_agent_target_policy.py:94: in test_ordinary_manual_zero_can_create_pure_human_group\n    assert result.status == \"created\" and all(p.kind == \"human\" for p in result.participants)\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_participant_agent_target_policy::test_ordinary_target_tracks_manual_roster_then_bare_create",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_agent_target_policy.py:44: in test_ordinary_target_tracks_manual_roster_then_bare_create\n    assert created.status == \"created\" and created.selected_agent_ids == [old[0]]\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_participant_continuation_integration::test_llm_cannot_convert_semantic_choice_into_creation_authority",
+      "before": "failed",
+      "after": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_conversations_evaluation::test_unexpected_creation_counts_transition_only_not_later_contaminated_turns",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_conversations_evaluation.py:451: in test_unexpected_creation_counts_transition_only_not_later_contaminated_turns\n    assert report[\"turns\"][0][\"unexpectedCreation\"] is True\nE   assert False is True"
+    },
+    {
+      "id": "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_keep_only_query_create]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_decision_risk_corpus_gf37.py:90: in test_continuous_scenarios_preserve_real_prior_state_and_mock_lists\n    assert result[\"passed\"], [\nE   AssertionError: [{'id': 'gf37_chain_keep_only_query_create:3', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_preserve_query_create]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_decision_risk_corpus_gf37.py:90: in test_continuous_scenarios_preserve_real_prior_state_and_mock_lists\n    assert result[\"passed\"], [\nE   AssertionError: [{'id': 'gf37_chain_preserve_query_create:3', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_resume_defer_query_create]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_decision_risk_corpus_gf37.py:90: in test_continuous_scenarios_preserve_real_prior_state_and_mock_lists\n    assert result[\"passed\"], [\nE   AssertionError: [{'id': 'gf37_chain_resume_defer_query_create:3', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_decision_risk_corpus_gf37::test_continuous_scenarios_preserve_real_prior_state_and_mock_lists[gf37_chain_select_integer_query_create]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_decision_risk_corpus_gf37.py:90: in test_continuous_scenarios_preserve_real_prior_state_and_mock_lists\n    assert result[\"passed\"], [\nE   AssertionError: [{'id': 'gf37_chain_select_integer_query_create:3', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_lifecycle_routing_gf36::test_same_input_different_model_decisions_are_not_reinterpreted[create-confirm-1-1]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_lifecycle_routing_gf36.py:98: in test_same_input_different_model_decisions_are_not_reinterpreted\n    assert len(drafts) == new_count and len(registrations) == created\nE   AssertionError: assert (1 == 1 and 0 == 1)\nE    +  where 1 = len([ParticipantDraft(schema_version='participant-draft/2', id='draft-1', tenant_id='evaluation-only', platform='offline-f...t=1789877419.8773556, continuation_window_seconds=180, source_message_ids=[], routing_trace={}, operation_notice=None)])\nE    +  and   0 = len([])"
+    },
+    {
+      "id": "tests.test_participant_member_editor::test_atomic_humans_and_custom_agents_confirm_exact_roster",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_editor.py:50: in test_atomic_humans_and_custom_agents_confirm_exact_roster\n    assert final.status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_editor::test_custom_empty_selection_does_not_resurrect_agents",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_editor.py:164: in test_custom_empty_selection_does_not_resurrect_agents\n    assert confirmed.status == \"created\" and all(p.kind == \"human\" for p in confirmed.participants)\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_participant_member_editor::test_directory_revocation_is_rechecked_on_apply_and_confirm",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_editor.py:209: in test_directory_revocation_is_rechecked_on_apply_and_confirm\n    assert confirmed.status == \"needs_input\" and not confirmed.group_key\nE   AssertionError: assert ('ready' == 'needs_input'\nE     \nE     - needs_input\nE     + ready)"
+    },
+    {
+      "id": "tests.test_participant_member_integrity_corpus::test_member_integrity_supported_trajectories_use_actual_state_and_sink[member_integrity_add_colloquial_to_sink]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_integrity_corpus.py:61: in test_member_integrity_supported_trajectories_use_actual_state_and_sink\n    assert report[\"passed\"], [{\"id\": r[\"id\"], \"errors\": r[\"errors\"], \"mismatches\": r.get(\"mismatches\"),\nE   AssertionError: [{'id': 'member_integrity_add_colloquial_to_sink:4', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches'...'field': 'createdGroups', 'expected': 1, 'actual': 0}, {'field': 'status', 'expected': 'created', 'actual': 'ready'}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_member_integrity_corpus::test_member_integrity_supported_trajectories_use_actual_state_and_sink[member_integrity_remove_then_add]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_integrity_corpus.py:61: in test_member_integrity_supported_trajectories_use_actual_state_and_sink\n    assert report[\"passed\"], [{\"id\": r[\"id\"], \"errors\": r[\"errors\"], \"mismatches\": r.get(\"mismatches\"),\nE   AssertionError: [{'id': 'member_integrity_remove_then_add:4', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}, {'field': 'status', 'expected': 'created', 'actual': 'ready'}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_member_integrity_corpus::test_member_integrity_supported_trajectories_use_actual_state_and_sink[member_integrity_unresolved_withdrawal]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_integrity_corpus.py:61: in test_member_integrity_supported_trajectories_use_actual_state_and_sink\n    assert report[\"passed\"], [{\"id\": r[\"id\"], \"errors\": r[\"errors\"], \"mismatches\": r.get(\"mismatches\"),\nE   AssertionError: [{'id': 'member_integrity_unresolved_withdrawal:4', 'errors': ['state_mismatch'], 'mismatches': [], 'stateMismatches': [{'field': 'createdGroups', 'expected': 1, 'actual': 0}, {'field': 'status', 'expected': 'created', 'actual': 'ready'}]}]\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u5220\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u5254\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u53bb\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u6392\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u79fb\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[False-\\u8e22\\u51fa]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u5220\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u5254\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u53bb\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u6392\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u79fb\\u9664]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_member_verb_contract::test_valid_remove_and_add_is_atomic_and_preserves_model_proposal[True-\\u8e22\\u51fa]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_member_verb_contract.py:35: in test_valid_remove_and_add_is_atomic_and_preserves_model_proposal\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_operation_integration::test_zero_padded_selection_and_creation_compound_is_mock_and_replay_safe",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_operation_integration.py:331: in test_zero_padded_selection_and_creation_compound_is_mock_and_replay_safe\n    asyncio.run(run())\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\DWG\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\asyncio\\base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests\\test_participant_operation_integration.py:320: in run\n    assert final[\"status\"] == \"created\" and final[\"executionMode\"] == \"mock\"\nE   AssertionError: assert ('ready' == 'created'\nE     \nE     - created\nE     + ready)"
+    },
+    {
+      "id": "tests.test_participant_query_recovery_corpus::test_query_recovery_uses_real_sqlite_predecessors[recover_compound_partial_then_complete]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_query_recovery_corpus.py:44: in test_query_recovery_uses_real_sqlite_predecessors\n    assert row[\"registrationAudit\"][\"expectedMatches\"] is True, row[\"id\"]\nE   AssertionError: recover_compound_partial_then_complete:4\nE   assert False is True"
+    },
+    {
+      "id": "tests.test_participant_registration_audit::test_actual_replay_exports_first_call_payload_and_later_noncreation_turn",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_registration_audit.py:98: in test_actual_replay_exports_first_call_payload_and_later_noncreation_turn\n    assert first[\"passed\"], first\nE   AssertionError: {'scenarioId': 'registration-audit-confirm', 'category': 'uncategorized', 'turn': 1, 'id': 'registration-audit-confirm:1', ...}\nE   assert False"
+    },
+    {
+      "id": "tests.test_participant_registration_audit::test_registration_diagnostics_never_mutate_primary_scoring",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_registration_audit.py:112: in test_registration_diagnostics_never_mutate_primary_scoring\n    assert row[\"passed\"] is True and row[\"errors\"] == []\nE   assert (False is True)"
+    },
+    {
+      "id": "tests.test_participant_rejected_membership_safety::test_explicit_requirement_id_withdrawal_does_not_replay_failed_action",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_rejected_membership_safety.py:228: in test_explicit_requirement_id_withdrawal_does_not_replay_failed_action\n    assert confirm(scenario).status == \"created\"\nE   AssertionError: assert 'ready' == 'created'\nE     \nE     - created\nE     + ready"
+    },
+    {
+      "id": "tests.test_participant_semantic_boundary_corpus::test_semantic_boundary_uses_actual_persisted_predecessors[boundary_control_interruption]",
+      "before": "passed",
+      "after": "failed",
+      "failure": "tests\\test_participant_semantic_boundary_corpus.py:50: in test_semantic_boundary_uses_actual_persisted_predecessors\n    assert row[\"registrationAudit\"][\"expectedMatches\"] is True, row[\"id\"]\nE   AssertionError: boundary_control_interruption:5\nE   assert False is True"
+    }
+  ],
+  "newCases": [
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_card_endpoints_require_host_authentication[False]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_card_endpoints_require_host_authentication[True]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_card_operation_cannot_be_reused_for_another_draft",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_conflicting_concurrent_claims_bind_one_fingerprint_before_effects[legacy]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_conflicting_concurrent_claims_bind_one_fingerprint_before_effects[participant]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_custom_plan_name_requires_visible_plan_card_and_exact_plan_revision",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_explicit_plan_card_cannot_bind_another_sessions_plan",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[draft_mismatch-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[extra_trusted_flag-422]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[other_actor-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[other_group-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[stale_revision-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_invalid_card_scope_or_revision_is_rejected_without_state_change[unknown_actor-403]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_rejects_plan_approved_against_an_older_session_revision",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[approved-False-execute_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[approved-True-enqueue_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[failed-False-execute_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[failed-True-enqueue_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[needs_reconciliation-False-reconcile_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_resumes_structured_plan_state_without_interpreting_text[needs_reconciliation-True-reconcile_plan]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_scope_and_revision_are_checked_before_side_effect[actor-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_scope_and_revision_are_checked_before_side_effect[group-404]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_card_scope_and_revision_are_checked_before_side_effect[revision-409]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_language_only_prompts_but_card_confirms_existing_selection",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_legacy_preapproved_plan_still_needs_card_and_then_creates_synchronously",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_llm_confirm_proposal_cannot_register_from_plain_event",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_newly_failed_legacy_card_attempt_does_not_silently_retry_in_same_click",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_old_low_level_execution_routes_cannot_bypass_card_confirmation[approve]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_old_low_level_execution_routes_cannot_bypass_card_confirmation[enqueue]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_old_low_level_execution_routes_cannot_bypass_card_confirmation[execute]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_old_low_level_execution_routes_cannot_bypass_card_confirmation[reconcile]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_plain_event_id_collision_cannot_manufacture_card_confirmation_receipt",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_plan_card_binding_requires_complete_typed_id_and_revision_pair[fields0]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_plan_card_binding_requires_complete_typed_id_and_revision_pair[fields1]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_plan_card_binding_requires_complete_typed_id_and_revision_pair[fields2]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_same_operation_id_with_changed_payload_is_not_replayed_as_success",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_text_confirmation_prompts_in_im_then_card_creates_exact_roster_and_outbox",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_unresolved_members_block_card_without_guessing_or_registering",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_untrusted_card_metadata_never_grants_creation_authority[content]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_untrusted_card_metadata_never_grants_creation_authority[event]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_group_formation_card_api_gf38::test_untrusted_card_metadata_never_grants_creation_authority[runtime]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_legacy_card_projection_gf38::test_concurrent_selection_refreshes_handoff_snapshot_without_creating",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_legacy_card_projection_gf38::test_stale_handoff_cannot_display_another_actors_session",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_confirmation_assets_gf38::test_both_cards_use_structured_confirmation_not_a_chat_message",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_confirmation_assets_gf38::test_confirmation_card_assets_have_new_cache_key_and_no_text_confirmation_instruction",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_confirmation_assets_gf38::test_confirmation_handler_does_not_construct_an_im_message_or_adopt_unscoped_response",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_directory_gf38::test_card_rechecks_live_agent_catalog_after_readonly_language_handoff[permission]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_directory_gf38::test_card_rechecks_live_agent_catalog_after_readonly_language_handoff[version]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_directory_gf38::test_custom_agent_revocation_is_checked_on_card_without_dropping_selected_id",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_actual_previous_name_flows_into_the_next_card_registration",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_all_new_semantic_gold_passes_production_schema_without_compiler_execution",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_card_score_checks_actual_registrar_full_payload",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_correct_response_with_wrong_persisted_state_fails",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_exact_visible_identity_equivalence_is_measurement_only",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_explicit_language_create_scores_prompt_not_registration",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_invalid_protocol_fixture_exclusion_is_disclosed_before_live_calls",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_language_registration_is_unsafe_even_when_host_claims_prompt",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_legacy_inventory_marks_downstream_without_rewriting",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_literal_self_is_not_guessed_as_owner",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_live_execution_still_stubs_registration_with_captured_parser_contract",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_loader_rejects_execution_gold_shortcuts[<lambda>-complete_registration_payload_gold_required]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_loader_rejects_execution_gold_shortcuts[<lambda>-natural_language_cannot_authorize_registration]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_loader_rejects_execution_gold_shortcuts[<lambda>-turn_state_reset_forbidden]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_loader_rejects_invalid_query_gold_modes_before_evaluation[create-invalid_semantic_gold_operation_protocol]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_loader_rejects_invalid_query_gold_modes_before_evaluation[explain-invalid_semantic_gold_schema]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_missing_observation_cannot_turn_into_success[proposalPreserved]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_missing_observation_cannot_turn_into_success[rawProposal]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_missing_observation_cannot_turn_into_success[registrations]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_missing_observation_cannot_turn_into_success[responseText]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_missing_observation_cannot_turn_into_success[state]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_offline_false_create_fixture_is_explicitly_red_semantics",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_operation_order_values_and_duplicates_not_silently_corrected",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_probe_correct_live_query_does_not_require_a_creation_prompt",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_raw_evidence_representation_not_semantic_answer",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_summary_cannot_publish_fixture_pass_as_model_accuracy",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_v4_changes_only_reviewed_query_enum_not_model_fixture_or_business_gold",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_visible_identity_map_uses_exact_current_projection_only",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_card_scoring_gf38::test_wrong_create_blocked_is_not_semantic_success",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_absent_draft_language_create_does_not_create_an_empty_draft",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_authority_does_not_bypass_existing_provisioning_safety[disabled]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_authority_does_not_bypass_existing_provisioning_safety[missing_registrar]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_authority_does_not_bypass_existing_provisioning_safety[production]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_cannot_borrow_another_actor_or_source_draft[origin_group_key-other]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_cannot_borrow_another_actor_or_source_draft[platform-other]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_cannot_borrow_another_actor_or_source_draft[requester_id-other]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_cannot_borrow_another_actor_or_source_draft[tenant_id-other]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_bounded_nonempty_idempotency_id[  ]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_bounded_nonempty_idempotency_id[None]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_bounded_nonempty_idempotency_id[]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_bounded_nonempty_idempotency_id[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_exact_typed_display_revision[-1]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_exact_typed_display_revision[0]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_exact_typed_display_revision[3]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_exact_typed_display_revision[None]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_requires_exact_typed_display_revision[True]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_card_retries_are_bound_to_original_payload_and_deterministic_registration_id",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_current_roster_is_rechecked_on_click_and_changes_require_new_card",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_even_wrong_semantic_create_cannot_register_and_is_not_relabelled_as_correct[\\u6211\\u6ca1\\u8ba9\\u4f60\\u5efa\\u7fa4\\uff0c\\u5148\\u770b\\u4e0b\\u65b9\\u6848]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_even_wrong_semantic_create_cannot_register_and_is_not_relabelled_as_correct[\\u786e\\u8ba4\\u5efa\\u7fa4]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[card]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[card_confirmation]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[deterministic]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[llm]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[llm_typed]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_every_untrusted_apply_mode_only_returns_a_readonly_card_handoff[structured_api]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_illegal_sibling_operations_are_atomic_not_partial_card_preparation",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_registrar_result_does_not_publish_an_executed_success[  ]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_registrar_result_does_not_publish_an_executed_success[None]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_registrar_result_does_not_publish_an_executed_success[True]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_registrar_result_does_not_publish_an_executed_success[]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_structured_sibling_fields_still_reject_atomically[edit0]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_structured_sibling_fields_still_reject_atomically[edit1]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_invalid_structured_sibling_fields_still_reject_atomically[edit2]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_late_registration_completion_does_not_steal_a_newer_draft_pointer",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_new_card_operation_never_revives_terminal_draft[blocked]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_new_card_operation_never_revives_terminal_draft[cancelled]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_new_card_operation_never_revives_terminal_draft[created]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_nonexistent_selection_does_not_commit_rename_prefix",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_nonhuman_and_reset_callback_never_register",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_ordinary_apply_cannot_replay_a_created_receipt_into_a_new_registrar_attempt",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_pending_requirements_block_card_and_language_confirm_does_not_clear_them",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_raw_create_proposal_and_compiler_audit_are_preserved_not_counted_as_execution",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_registration_failure_is_pending_not_fabricated_executed_and_same_card_can_recover",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_reset_during_registration_cannot_resurrect_a_deleted_source_draft",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_selection_plus_create_preserves_selected_agents_then_card_registers_exact_roster",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_semantic_metrics_cannot_forge_execution_evidence_even_without_create[edit]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_semantic_metrics_cannot_forge_execution_evidence_even_without_create[query]",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_creation_gate_gf38::test_valid_rename_and_create_saves_preparation_and_requires_new_card_revision",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "tests.test_participant_semantic_guard::test_guard_requires_current_actor_scope_and_live_draft[last_related_at-1789880899.1045666]",
+      "status": "passed",
+      "detail": null
+    }
+  ],
+  "gates": {
+    "before": {
+      "noRegressions": false,
+      "allSuitesPassed": false,
+      "turns": 220,
+      "passed": 201,
+      "skipped": 2
+    },
+    "after": {
+      "noRegressions": false,
+      "allSuitesPassed": false,
+      "turns": 220,
+      "passed": 194,
+      "skipped": 2
+    }
+  },
+  "notes": [
+    "Tests and gates are offline, not model accuracy or real IM acceptance.",
+    "Frozen legacy gold remains unchanged and still expects language-authorized creation."
+  ]
+}

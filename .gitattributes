@@ -27,3 +27,8 @@ group_formation_eval/conversations_decision_risks_gf37_20260920_v1.json -text
 reports/20260920_gf37_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # JUnit captures original source/traceback indentation verbatim.
 reports/20260920_gf37_*.xml -text -whitespace
+
+# GF38: retain versioned synthetic gold reviews and measured evidence bytes.
+group_formation_eval/card_confirmation_gf38_20260920_v*.json -text
+reports/20260920_gf38_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+reports/20260920_gf38_*.xml -text -whitespace

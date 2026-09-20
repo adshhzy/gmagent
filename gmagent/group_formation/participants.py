@@ -1073,8 +1073,40 @@ class ParticipantFormationService:
             self.continuation_metrics["llmMs"] += round((time.monotonic() - started) * 1000)
 
     def apply(self, context, edit, mode="deterministic", *, expected_revision=None, preceding_agent_session_id=None, agent_recommendation=None, draft_id=None):
+        """Prepare a draft; no language, DTO field or parser mode can create it."""
+        return self._apply(context, edit, mode, expected_revision=expected_revision,
+            preceding_agent_session_id=preceding_agent_session_id,
+            agent_recommendation=agent_recommendation, draft_id=draft_id)
+
+    def confirm_from_card(self, context, *, draft_id, expected_revision, operation_id):
+        """Called only by the authenticated host card callback, never the LLM.
+
+        The host must verify the click's authenticated actor/source before this
+        call.  This method separately fences its human actor, scope, generation,
+        displayed draft/revision and idempotency binding.  A text request that
+        happens to contain these strings still goes through ``apply``.
+        """
+        from dataclasses import replace
+        from .participant_creation_policy import card_confirmation, validate_card_receipt
+        capability = card_confirmation(self.repository, context, draft_id=draft_id,
+            expected_revision=expected_revision, operation_id=operation_id)
+        callback_context = replace(context, message_id="participant-card-confirm:" + operation_id)
+        if not self.repository.is_context_current(callback_context):
+            raise ValueError("participant_group_reset")
+        prior_receipt = self.repository.load_receipt(callback_context, callback_context.message_id)
+        if prior_receipt is not None:
+            validate_card_receipt(prior_receipt, capability)
+        return self._apply(callback_context, ParticipantEdit(action="confirm"), "card_confirmation",
+            expected_revision=expected_revision, draft_id=draft_id, _card_confirmation=capability)
+
+    def _apply(self, context, edit, mode="deterministic", *, expected_revision=None,
+            preceding_agent_session_id=None, agent_recommendation=None, draft_id=None,
+            _card_confirmation=None):
         from .participant_field_constraints import (proposal_guards, check_guards, FieldConstraintViolation,
             rejection_edit)
+        from .participant_creation_policy import (await_card_confirmation,
+            record_card_confirmation, validate_card_receipt, isolate_untrusted_creation_metadata,
+            finish_card_registration)
         from .continuation import window_seconds
         from .participant_pending import (PendingResolutionConflict, pending_requirement, resolve_requirements,
             validate_pending_resolutions, finish_pending_resolutions, finish_quantity_bookkeeping)
@@ -1086,6 +1118,28 @@ class ParticipantFormationService:
                 clarification_reason=f"群名请填写1至{MAX_NAME_LENGTH}个字符；本次未截断名称，也未修改其他字段。")
         if edit.discard_pending_requirement and (edit.action != "edit" or edit.confirm_after_edit):
             raise ValueError("pending_requirement_withdrawal_not_authorized")
+        if edit.action == "confirm" and _card_confirmation is None:
+            # GF38: pure language confirmation is a read-only card handoff.
+            # In particular it does not refresh TTL, re-resolve the roster,
+            # reconcile quantities, clear pending work, or revive a terminal.
+            if not self.repository.is_context_current(context):
+                raise ValueError("participant_group_reset")
+            if context.requester_type != "human":
+                raise ValueError("card_confirmation_human_required")
+            if draft_id and edit.target_draft_id and draft_id != edit.target_draft_id:
+                raise ValueError("draft_id_mismatch")
+            prior = self.repository.load(context, draft_id or edit.target_draft_id)
+            if prior is None:
+                raise ValueError("draft_not_found")
+            if expected_revision is not None and expected_revision != prior.revision:
+                raise ValueError("draft_revision_conflict")
+            audit = edit.semantic_metrics.get("decisionAudit")
+            proposed = audit.get("proposedOperations", []) if isinstance(audit, dict) else []
+            check_guards(proposal_guards(proposed if isinstance(proposed, list) else [], prior), prior)
+            draft = self.query_result(prior, edit, mode)
+            draft.operation_notice = None
+            await_card_confirmation(draft, edit, read_only=True)
+            return draft
         if edit.action == "query":
             return self.query_result(self.repository.load(context, draft_id), edit, mode)
         pending = pending_requirement(context, edit) if edit.action == "clarify" else None
@@ -1104,6 +1158,9 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            if _card_confirmation is not None and (prior is None
+                    or prior.status in {"created", "cancelled", "blocked"}):
+                raise ValueError("draft_not_confirmable")
             # GF37: resuming preparation cannot create an absent draft or
             # reopen a terminal one, including through the structured API.
             resumes_preparation = edit.action == "show" or any(
@@ -1161,6 +1218,10 @@ class ParticipantFormationService:
                 withdraw_items(prior, edit.withdraw_requirement_ids)  # Exact IDs, scope and duplicates.
             if edit.action == "ignore" and prior is not None:
                 return prior
+            if edit.selected_agent_proposal is not None:
+                proposals = prior.agent_recommendation.recommendations if prior and prior.agent_recommendation else []
+                if not 1 <= edit.selected_agent_proposal <= len(proposals):
+                    raise ValueError("participant_agent_proposal_not_found")
             if edit.action == "start" or prior is None:
                 draft = ParticipantDraft(
                     id="pgd_" + _digest(self.repository.scope(context), context.message_id),
@@ -1184,6 +1245,7 @@ class ParticipantFormationService:
             draft.parser_mode = mode
             draft.routing_trace = {"mode": mode, "semanticCalls": 1 if mode.startswith("llm") else 0,
                                    **edit.semantic_metrics}
+            isolate_untrusted_creation_metadata(draft.routing_trace)
             if edit._recommendation_failure is not None:
                 draft.routing_trace["recommendationFailure"] = deepcopy(edit._recommendation_failure)
             draft.routing_trace["operations"] = edit.semantic_operations
@@ -1298,7 +1360,7 @@ class ParticipantFormationService:
                         draft.agent_recommendation_error = "该 Agent 方案不存在，请查看当前卡片后重新选择。"
             # Only a new confirmation reconciles legacy manual roster edits;
             # readonly queries or unrelated messages never migrate a draft.
-            if edit.action == "confirm" or edit.confirm_after_edit:
+            if _card_confirmation is not None:
                 from .agent_target_policy import align_ordinary_custom_target
                 if align_ordinary_custom_target(self, context, draft):
                     draft.operation_notice = f"已按你手动选择的名单更新 Agent 数量为 {len(draft.selected_agent_ids)}；原数量要求已保留在历史中。"
@@ -1334,7 +1396,7 @@ class ParticipantFormationService:
                 if current != original:
                     field = {"human": "target_humans", "agent": "target_agents", "total": "target_total_members"}[target]
                     raise FieldConstraintViolation(field, "structured count-preservation assertion")
-            if (edit.action == "confirm" or edit.confirm_after_edit) and not draft.issues:
+            if _card_confirmation is not None and not draft.issues:
                 # First-release execution is explicitly mock-only. No inherited
                 # development default can accidentally invite real people.
                 if (os.getenv("GM_AGENT_ENVIRONMENT", "development").lower() == "production"
@@ -1348,6 +1410,10 @@ class ParticipantFormationService:
                     for participant in draft.participants:
                         participant.invitation_status = "added"
             self._questions(draft)
+            if _card_confirmation is not None:
+                record_card_confirmation(draft, _card_confirmation)
+            elif edit.confirm_after_edit:
+                await_card_confirmation(draft, edit)
             if edit.query_after_edit:
                 if edit.action != "edit" or edit.confirm_after_edit:
                     raise ValueError("post_query_not_authorized")
@@ -1384,8 +1450,16 @@ class ParticipantFormationService:
             return self.apply(context, rejected, mode, expected_revision=expected_revision, draft_id=draft_id)
         # Deterministic registration is replay-safe. A crash here is recoverable
         # by replaying the same event; no external invitation/delete operation.
-        if result.status == "created" and result.execution_mode == "mock":
-            result.group_key = self.registrar(result)
+        if _card_confirmation is not None:
+            validate_card_receipt(result, _card_confirmation)
+        if (_card_confirmation is not None and result.status == "created"
+                and result.execution_mode == "mock"):
+            if result.routing_trace["creationGate"]["status"] == "created":
+                return result  # A completed card receipt is replayed, not re-registered.
+            group_key = self.registrar(result)
+            # Persist the actual result and audit in both the source draft and
+            # its idempotency receipt; no extra revision or pointer takeover.
+            result = finish_card_registration(self.repository, context, _card_confirmation, group_key)
         return result
 
     @staticmethod
@@ -1397,6 +1471,8 @@ class ParticipantFormationService:
         draft.parser_mode = mode
         draft.routing_trace = {"mode": mode, "semanticCalls": int(mode.startswith("llm")),
                                **edit.semantic_metrics, "operations": edit.semantic_operations, "readOnly": True}
+        from .participant_creation_policy import isolate_untrusted_creation_metadata
+        isolate_untrusted_creation_metadata(draft.routing_trace)
         proposals = prior.agent_recommendation.recommendations if prior.agent_recommendation else []
         requested = edit.query_proposals or list(range(1, min(3, len(proposals)) + 1))
         human_candidates = edit.query_kind == "candidates" and any(
@@ -1454,7 +1530,7 @@ class ParticipantFormationService:
             if draft.agent_policy == "requested" and not draft.selected_agent_ids:
                 questions.append(("agent_selection", "你想使用哪套 Agent 方案？可以说方案序号、名称或需要的能力。"))
             if draft.status == "ready":
-                questions.append(("confirmation", "请核对当前完整名单，确认无误后说“确认建群”。"))
+                questions.append(("confirmation", "请核对当前完整名单，确认无误后在卡片上点击确认建群。"))
         draft.pending_questions = [{"id": f"{draft.id}:{draft.revision}:{field}", "field": field,
                                     "prompt": prompt, "revision": draft.revision} for field, prompt in questions]
         if draft.status not in {"created", "cancelled", "blocked"}:

@@ -16,7 +16,8 @@ function createContext() {
   });
   vm.runInContext(source.slice(source.indexOf('function adoptFormationSession('),
     source.indexOf('async function hydrateGroupWorkflowArtifacts(')), context);
-  vm.runInContext(source.slice(source.indexOf('function provisioningPlanCardHtml('),
+  // GF38 renderer also uses the card-only execution control helper.
+  vm.runInContext(source.slice(source.indexOf('function planCardConfirmationButton('),
     source.indexOf('function workflowEnterButton(')), context);
   return context;
 }
@@ -32,21 +33,33 @@ test('late same-object responses never roll cards back to an older revision', ()
   }
 });
 
-test('ordinary confirmation, privileged approval and unknown outcome use distinct actions', () => {
+test('ordinary card confirmation, non-executing privileged approval and reconciliation stay distinct', () => {
   const context = createContext();
-  const plan = { id: 'plan', status: 'pending_approval', requesterId: 'alice', selectedAgentIds: [] };
+  context.appState.groupKey = 'source';
+  context.appState.formationSession = {id:'session',originGroupKey:'source',requesterId:'alice',
+    status:'selected',revision:5,selectedRecommendationId:'selected',selectedAgentIds:['agent']};
+  const plan = { id:'plan',sessionId:'session',revision:8,status:'pending_approval',requesterId:'alice',
+    selectedRecommendationId:'selected',selectedAgentIds:['agent'],adapterPayload:{approvedInput:{session:{revision:5}}} };
   context.appState.provisioningPlan = plan;
   let html = context.provisioningPlanCardHtml({ planId: 'plan' });
   assert.match(html, /等待确认/);
-  assert.match(html, /确认创建/);
+  assert.match(html, /确认建群/);
+  assert.match(html, /data-card-confirmation="legacy"/);
+  assert.match(html, /data-plan-revision="8"/);
   assert.doesNotMatch(html, /等待审批/);
   plan.highRisk = true;
+  plan.requiredApprovalPermission = 'approve-risk';
+  context.activeMembers = () => [{id:'alice',metadata:{permissions:['approve-risk']}}];
   html = context.provisioningPlanCardHtml({ planId: 'plan' });
   assert.match(html, /等待审批/);
+  assert.match(html, /审批通过（不创建群）/);
+  assert.match(html, /data-formation-action="approve-plan"/);
+  assert.doesNotMatch(html, /审批并创建|data-card-confirmation=/);
   plan.status = 'needs_reconciliation';
   html = context.provisioningPlanCardHtml({ planId: 'plan' });
-  assert.match(html, /data-formation-action="reconcile-plan"/);
-  assert.doesNotMatch(html, /data-formation-action="retry-plan"/);
+  assert.match(html, /确认核对结果/);
+  assert.match(html, /data-card-confirmation="legacy"/);
+  assert.doesNotMatch(html, /data-formation-action="(?:retry-plan|reconcile-plan)"/);
   plan.status = 'queued';
   html = context.provisioningPlanCardHtml({ planId: 'plan' });
   assert.match(html, /建群请求已受理/);

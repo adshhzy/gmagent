@@ -22,7 +22,7 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert 'id="runModeSelect"' in page.text
     assert 'id="replyContext"' in page.text
     assert 'id="clearReplyContextBtn"' in page.text
-    assert 'src="/chat-simulator.js?v=20260911-agent-target"' in page.text
+    assert 'src="/chat-simulator.js?v=20260920-card-confirmation"' in page.text
     assert 'href="/chat-simulator.css?v=20260911-member-editor"' in page.text
     assert page.headers["cache-control"] == "no-store, max-age=0"
     assert 'id="agentTaskCenterHeaderLink"' in page.text

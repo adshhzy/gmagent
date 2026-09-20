@@ -140,7 +140,9 @@ test('paused and elapsed continuation windows preserve questions but hide immedi
     agentRecommendation:{recommendations:[{id:'r1',agents:[{displayName:'DataAgent'}]}]}};
   const active = renderer(1179000)(draft);
   assert.match(active, /等你补充|选择第1个Agent方案/);
-  assert.doesNotMatch(active, /已暂停续聊|名单已准备好，等你确认/);
+  // GF38: a current confirmation question no longer hides the card-only create control.
+  assert.doesNotMatch(active, /已暂停续聊/);
+  assert.match(active, /名单已准备好，等你确认/);
   for (const [now, dialogueState] of [[1180000,'active'], [1001000,'paused']]) {
     const paused = renderer(now)({...draft,dialogueState});
     assert.match(paused, /草稿已保留，回复“继续建群”可恢复/);

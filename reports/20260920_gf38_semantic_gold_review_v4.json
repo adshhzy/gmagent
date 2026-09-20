@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "participant-gold-schema-review/1",
+  "measurementCorrection": true,
+  "productCodeChanged": false,
+  "reviewAuthority": "Root requested explicit correction after production schema inspection; no compiler execution or model-output-based gold expansion.",
+  "datasets": [
+    {
+      "version": "2026-09-20.gf38-card-only-v1",
+      "file": "card_confirmation_gf38_20260920_v1.json",
+      "sha256": "46148cfb1151cd196a564bf5792cb039c1a962b7855825ebc602bef6fbe48238",
+      "semanticGoldCount": 10,
+      "invalidSemanticGoldCount": 1,
+      "rows": [
+        {
+          "id": "gf38_human_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_select_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_rename_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_add_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_query_false_create_probe:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": false,
+          "errorCode": "invalid_semantic_gold_schema"
+        },
+        {
+          "id": "gf38_stale_card_after_rename:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_stale_card_after_rename:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_invalid_compound_create:1",
+          "compilerOnly": true,
+          "schemaAndOperationProtocolValid": true
+        }
+      ]
+    },
+    {
+      "version": "2026-09-20.gf38-card-only-v2",
+      "file": "card_confirmation_gf38_20260920_v2.json",
+      "sha256": "e2e86c9a901473e171b2d1bfe659d1987ebd7514d86ec5b38c9a8a7bc99e0cb9",
+      "semanticGoldCount": 10,
+      "invalidSemanticGoldCount": 1,
+      "rows": [
+        {
+          "id": "gf38_human_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_select_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_rename_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_add_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_query_false_create_probe:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": false,
+          "errorCode": "invalid_semantic_gold_schema"
+        },
+        {
+          "id": "gf38_stale_card_after_rename:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_stale_card_after_rename:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_invalid_compound_create:1",
+          "compilerOnly": true,
+          "schemaAndOperationProtocolValid": true
+        }
+      ]
+    },
+    {
+      "version": "2026-09-20.gf38-card-only-v3",
+      "file": "card_confirmation_gf38_20260920_v3.json",
+      "sha256": "15bc936d8d27b9bc9ccaa71c9d9ad9a991507099fd1467a3cbb60eb27b0e8ca9",
+      "semanticGoldCount": 10,
+      "invalidSemanticGoldCount": 1,
+      "rows": [
+        {
+          "id": "gf38_human_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_select_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_rename_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_add_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_query_false_create_probe:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": false,
+          "errorCode": "invalid_semantic_gold_schema"
+        },
+        {
+          "id": "gf38_stale_card_after_rename:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_stale_card_after_rename:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_invalid_compound_create:1",
+          "compilerOnly": true,
+          "schemaAndOperationProtocolValid": true
+        }
+      ]
+    },
+    {
+      "version": "2026-09-20.gf38-card-only-v4",
+      "file": "card_confirmation_gf38_20260920_v4.json",
+      "sha256": "5a1d2371a13a6ed639c9e246ed25cdf4b5c0527878418a57402bbcfaa113fa00",
+      "semanticGoldCount": 10,
+      "invalidSemanticGoldCount": 0,
+      "rows": [
+        {
+          "id": "gf38_human_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_repeated_nl_then_card:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_select_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_rename_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_add_create_then_card:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_query_false_create_probe:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_stale_card_after_rename:1",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_stale_card_after_rename:2",
+          "compilerOnly": false,
+          "schemaAndOperationProtocolValid": true
+        },
+        {
+          "id": "gf38_invalid_compound_create:1",
+          "compilerOnly": true,
+          "schemaAndOperationProtocolValid": true
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "id": "gf38_query_false_create_probe:1",
+    "path": "semanticExpected.ops[0].mode",
+    "before": "explain",
+    "after": "why",
+    "reason": "Production Operation.mode and query protocol enumerate why/status/compare/candidates, never explain. The old gold used an invalid enum spelling; intended explanation semantics is unchanged.",
+    "otherBusinessGoldChanges": false,
+    "rawProposalFixtureChanged": false,
+    "oldReportsModified": false,
+    "oldLiveV1Effect": "Correct raw why was falsely marked semantic failure under v3; do not claim product improvement from correcting this measurement.",
+    "oldLiveV2Effect": "Actual ambiguous result remains a semantic failure; its downstream blocked card is not erased by enum correction."
+  }
+}

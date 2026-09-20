@@ -617,6 +617,7 @@ class GMAgentCoreService:
         fallback_to_core: bool = False,
         processing_job_id: str | None = None,
         processing_worker_id: str | None = None,
+        _card_confirmation=None,
     ) -> dict[str, Any]:
         """Run only the group-formation module, with its LLM outside group lock.
 
@@ -638,8 +639,18 @@ class GMAgentCoreService:
         )
         idempotency_key = f"im:{runtime.group_key}:{event.event_id}"
         async with runtime.lock:
+            dispatch_context = None
+            if _card_confirmation is not None:
+                from .group_formation.card_confirmation import _TrustedCardConfirmation
+                if type(_card_confirmation) is not _TrustedCardConfirmation:
+                    raise ValueError("trusted_card_confirmation_required")
+                dispatch_context = self._scenario_dispatch_context(runtime, event)
+                _card_confirmation.fingerprint(dispatch_context)
+                _card_confirmation.claim(self.store, dispatch_context)
             replay = self.store.get_idempotent_response(idempotency_key)
             if replay is not None:
+                if _card_confirmation is not None:
+                    _card_confirmation.validate_replay(replay, dispatch_context)
                 replay = copy.deepcopy(replay)
                 replay["duplicate"] = True
                 return replay
@@ -648,7 +659,8 @@ class GMAgentCoreService:
                 # Reset may have deleted a claimed job before it entered the
                 # module. Check before capturing the new reset generation.
                 raise StaleProcessingJobError(processing_job_id)
-            dispatch_context = self._scenario_dispatch_context(runtime, event)
+            if dispatch_context is None:
+                dispatch_context = self._scenario_dispatch_context(runtime, event)
 
         # The catalog-heavy LLM call and formation-domain writes deliberately
         # happen outside runtime.lock. Durable per-group inbox serialization and
@@ -668,11 +680,16 @@ class GMAgentCoreService:
             return service is None or service.repository.is_context_current(dispatch_context)
 
         try:
-            result = await self.special_scenario_gateway.dispatch_module_async(
-                GROUP_FORMATION_SCENARIO_TYPE,
-                dispatch_context,
-                force_mock=event.force_mock,
-            )
+            if _card_confirmation is not None:
+                from .group_formation.card_confirmation import dispatch_card_confirmation
+                module = self.special_scenario_gateway.registry.get(GROUP_FORMATION_SCENARIO_TYPE)
+                result = await asyncio.to_thread(dispatch_card_confirmation, module, dispatch_context, _card_confirmation)
+            else:
+                result = await self.special_scenario_gateway.dispatch_module_async(
+                    GROUP_FORMATION_SCENARIO_TYPE,
+                    dispatch_context,
+                    force_mock=event.force_mock,
+                )
         except ValueError as exc:
             if str(exc) != "participant_group_reset":
                 raise
@@ -706,6 +723,8 @@ class GMAgentCoreService:
                 return discarded_after_reset()
             replay = self.store.get_idempotent_response(idempotency_key)
             if replay is not None:
+                if _card_confirmation is not None:
+                    _card_confirmation.validate_replay(replay, dispatch_context)
                 replay = copy.deepcopy(replay)
                 replay["duplicate"] = True
                 return replay

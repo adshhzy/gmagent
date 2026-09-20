@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-20 **GF-38 创建权限变更**：新增草稿 `POST /special-scenarios/group-formation/drafts/{id}/confirm-card` 与旧方案 `POST /group-formations/{id}/confirm-card`，普通 events 不再创建。旧 execute/enqueue/reconcile 与 approve(executeImmediately=true) 返回 409 卡片确认要求；纯审批仍保留。标准响应新增 `analysis.cardConfirmation`，区分 applied/created，原语义与 deferred create 分开审计。参数、示例、宿主认证责任、失败恢复与测评迁移见[完整说明](group-formation-card-confirmation-gf38.md)。
+
 2026-09-18 **GF-35 生命周期生成提示**：[说明](group-formation-lifecycle-guidance-gf35.md)。没有新端点、参数、响应字段或 SQL 迁移。仅 legacy 小解析器在无草稿/有暂停草稿时追加模型输入说明，start/resume/query 的执行契约不变；1024 token、3 秒、零重试不变。宿主仍使用真实回执与最新草稿，不得把模型 start 当实际建群成功。候选测试及未解决入口问题见[验证报告](../reports/20260918_gf35_validation.md)。
 
 2026-09-18 GF-34：[零 Agent 与长字段接入说明](group-formation-zero-and-long-fields-gf34.md)。API/SQL 不变；新增进入既有澄清通道的错误码 `pending_resolution_effect_unfulfilled`，位于 `routingTrace.rejectionCode`，`failureStage=execution`，业务整批回滚、`decisionAudit.effectiveOperations=[]`，拒绝元数据可保存。不得把 HTTP 200 当作完成或剥离 opaque 待办。明确 exact0/delta至0 的存储表示仍为 forbidden/target=None；无目标不普遍等于零，clear_target 与 exact0 不互换。重复事件不重复操作或发卡片。

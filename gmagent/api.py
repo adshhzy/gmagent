@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
 from .group_formation.schema import GroupRecommendationRequest
+from .group_formation.card_confirmation import install_card_confirmation_routes, reject_direct_creation
 from .group_formation.member_editor import MemberEditorCommand, candidates as member_editor_candidates
 from .group_formation.observability import with_formation_outbox_timings, with_formation_timings
 from .group_formation.schema import (
@@ -554,6 +555,8 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningApprovalRequest,
     ) -> dict[str, Any]:
+        if request.execute_immediately:
+            reject_direct_creation()
         return await asyncio.to_thread(
             _run_provisioning_mutation,
             lambda: core.group_provisioning_service.approve_plan(
@@ -570,13 +573,7 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningExecutionRequest,
     ) -> dict[str, Any]:
-        return await asyncio.to_thread(
-            _run_provisioning_mutation,
-            lambda: core.group_provisioning_service.execute_plan(
-                plan_id,
-                request,
-            )
-        )
+        reject_direct_creation()
 
     @router.post(
         "/group-provisioning-plans/{plan_id}/enqueue",
@@ -587,10 +584,7 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningExecutionRequest,
     ) -> dict[str, Any]:
-        return await asyncio.to_thread(
-            _run_provisioning_mutation,
-            lambda: core.group_provisioning_service.enqueue_plan(plan_id, request),
-        )
+        reject_direct_creation()
 
     @router.post(
         "/group-provisioning-plans/{plan_id}/reconcile",
@@ -601,10 +595,7 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningExecutionRequest,
     ) -> dict[str, Any]:
-        return await asyncio.to_thread(
-            _run_provisioning_mutation,
-            lambda: core.group_provisioning_service.reconcile_plan(plan_id, request),
-        )
+        reject_direct_creation()
 
     @router.post(
         "/group-provisioning-plans/{plan_id}/cancel",
@@ -791,9 +782,9 @@ def create_integration_router(
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from None
 
-    def member_editor_context(group_key, requester_id):
+    def member_editor_context(group_key, requester_id, *, require_participants=True):
         service = core.participant_formation_service
-        if service is None:
+        if require_participants and service is None:
             raise HTTPException(404, detail="participant_module_disabled")
         try:
             runtime = core.get_runtime(group_key)
@@ -810,6 +801,8 @@ def create_integration_router(
                 "actorType": "human", "roles": actor.get("roles") or [], "metadata": actor.get("metadata") or {}},
             "content": {"text": "查看建群可选成员"}})
         return runtime, event, core._scenario_dispatch_context(runtime, event)
+
+    install_card_confirmation_routes(router, core, _require_orchestration_token, member_editor_context)
 
     @router.get("/special-scenarios/group-formation/drafts/{draft_id}/candidates",
                 dependencies=[Depends(_require_orchestration_token)])

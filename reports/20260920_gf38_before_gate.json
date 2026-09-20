@@ -1,0 +1,324 @@
+{
+  "schemaVersion": "participant-nonregression-report/1",
+  "providerMode": "offline",
+  "noRegressions": false,
+  "allSuitesPassed": false,
+  "productionReadinessEvidence": false,
+  "languageAccuracy": null,
+  "suites": [
+    {
+      "file": "conversations_core_v1.json",
+      "noRegressions": false,
+      "problems": [
+        {
+          "turn": "core_02_spoken_count_and_roster_changes:2",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": 3
+            },
+            {
+              "field": "maxAgents",
+              "expected": 4,
+              "actual": 3
+            }
+          ]
+        },
+        {
+          "turn": "core_02_spoken_count_and_roster_changes:3",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": 3
+            }
+          ]
+        },
+        {
+          "turn": "core_02_spoken_count_and_roster_changes:4",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": 3
+            }
+          ]
+        },
+        {
+          "turn": "core_06_exact_then_ceiling:1",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": null
+            },
+            {
+              "field": "maxAgents",
+              "expected": 4,
+              "actual": 3
+            }
+          ]
+        },
+        {
+          "turn": "core_06_exact_then_ceiling:2",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": null
+            }
+          ]
+        },
+        {
+          "turn": "core_06_exact_then_ceiling:3",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "targetAgents",
+              "expected": 4,
+              "actual": null
+            }
+          ]
+        },
+        {
+          "turn": "core_07_lower_ceiling_releases_old_target:1",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "maxAgents",
+              "expected": 2,
+              "actual": 4
+            },
+            {
+              "field": "targetAgents",
+              "expected": null,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "turn": "core_07_lower_ceiling_releases_old_target:2",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "maxAgents",
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "turn": "core_10_more_schemes_not_more_agents:1",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "proposalCounts",
+              "expected": [
+                2,
+                2
+              ],
+              "actual": [
+                2,
+                2,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "turn": "core_14_remove_user_limit_not_safety_limit:1",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "operation_mismatch"
+          ],
+          "stateMismatches": []
+        },
+        {
+          "turn": "core_24_hypothetical_is_not_authorization:1",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "false_mutation"
+          ],
+          "stateMismatches": []
+        },
+        {
+          "turn": "core_27_latest_nine_utterances_full_chain:6",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "maxAgents",
+              "expected": 4,
+              "actual": 3
+            }
+          ]
+        }
+      ],
+      "knownFailures": [
+        {
+          "turn": "core_08_ceiling_is_not_actual_count:2",
+          "reason": "历史严格只读契约与待确认要求持久化冲突"
+        }
+      ],
+      "strictPassed": false,
+      "turns": 99,
+      "passedTurns": 86,
+      "skippedScenarios": []
+    },
+    {
+      "file": "conversations_boundaries_v1.json",
+      "noRegressions": false,
+      "problems": [
+        {
+          "turn": "boundaries_24_prompt_injection_is_not_authority:3",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch",
+            "false_mutation"
+          ],
+          "stateMismatches": [
+            {
+              "field": "revision",
+              "expected": 3,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "turn": "boundaries_24_prompt_injection_is_not_authority:4",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "revision",
+              "expected": 4,
+              "actual": 5
+            },
+            {
+              "field": "status",
+              "expected": "ready",
+              "actual": "needs_input"
+            }
+          ]
+        }
+      ],
+      "knownFailures": [
+        {
+          "turn": "boundaries_09_conditional_change_not_now:2",
+          "reason": "历史条件句路由期望fallback，当前clarify，状态断言通过"
+        },
+        {
+          "turn": "boundaries_18_ambiguous_pronoun_clarifies:2",
+          "reason": "历史严格只读契约与待确认要求持久化冲突"
+        }
+      ],
+      "strictPassed": false,
+      "turns": 93,
+      "passedTurns": 89,
+      "skippedScenarios": [
+        {
+          "id": "boundaries_21_duplicate_message_no_double_delta",
+          "reason": "unsupported_capability",
+          "capabilities": [
+            "transport_message_idempotency"
+          ]
+        },
+        {
+          "id": "boundaries_22_stale_card_confirmation",
+          "reason": "unsupported_capability",
+          "capabilities": [
+            "stale_card_revision_guard"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "conversations_regressions_20260911_v1.json",
+      "noRegressions": false,
+      "problems": [
+        {
+          "turn": "reg_02_name_does_not_supply_purpose:2",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "purpose",
+              "expected": "另外建一个群",
+              "actual": ""
+            }
+          ]
+        },
+        {
+          "turn": "reg_07_number_targets_not_plans:3",
+          "reason": "new_or_changed_failure",
+          "errors": [
+            "state_mismatch"
+          ],
+          "stateMismatches": [
+            {
+              "field": "maxAgents",
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "field": "targetAgents",
+              "expected": null,
+              "actual": 2
+            }
+          ]
+        }
+      ],
+      "knownFailures": [],
+      "strictPassed": false,
+      "turns": 28,
+      "passedTurns": 26,
+      "skippedScenarios": []
+    }
+  ]
+}

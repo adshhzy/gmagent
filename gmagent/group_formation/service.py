@@ -2322,7 +2322,7 @@ class GroupFormationService:
                     names = [item.display_name for item in team.agents]
                     break
             return (
-                f"已选择方案：{'、'.join(names)}。回复“确认建群”后会检查并执行建群计划；"
+                f"已选择方案：{'、'.join(names)}。请在卡片上点击确认建群；"
                 "仅策略要求时需要额外审批，也可以继续调整或说“取消”。"
             )
         if session.status == "cancelled":

@@ -805,7 +805,7 @@ class GroupFormationScenarioModule:
                 kind="explanation",
                 content=(
                     "已回到之前的 Agent 组队会话，当前方案和选择保持不变。"
-                    "你可以继续调整人数、职责、预算或选择方案；只有明确确认建群才会执行。"
+                    "你可以继续调整人数、职责、预算或选择方案；实际建群须在卡片上点击确认。"
                 ),
             ),
             reason_codes=claim.reason_codes,
@@ -919,38 +919,52 @@ class GroupFormationScenarioModule:
         )
         if selected_session is None:
             return None
+        if confirmed_session is not None:
+            # The interpreted object can be stale after a concurrent edit.
+            # Refresh only the read projection, never execute a changed plan.
+            try:
+                current = self.formation_service.get_session(selected_session.id)
+            except KeyError:
+                current = None
+            if current is not None and not isinstance(current, GroupFormationSession):
+                current = current.session
+            if current is None or (current.tenant_id, current.platform, current.origin_group_key,
+                    current.requester_id) != (context.tenant_id, context.platform, context.origin_group_key,
+                    context.requester_id):
+                return self._provisioning_result(context, plan=None, session=None,
+                    content="当前建群会话已不可用，请查看本群最新卡片。",
+                    reason_codes=("group_provisioning_blocked", "card_confirmation_scope_mismatch"))
+            if current.revision != selected_session.revision:
+                from ..group_formation.participant_creation_policy import CARD_CONFIRMATION_NOTICE
+                result = self._formation_result(context, current,
+                    reason_codes=("group_provisioning_blocked", "card_confirmation_required", "group_formation_card_refreshed"),
+                    confidence=1.0)
+                return replace(result, content="组队方案已更新，请先核对最新卡片。" + CARD_CONFIRMATION_NOTICE,
+                    compatibility_payload={**result.compatibility_payload,
+                        "creationGate": {"policy": "card_only/1", "status": "awaiting_card_confirmation",
+                            "authorized": False, "requestedAction": "create", "requiredAction": "card_confirm"},
+                        "executionAudit": {"source": "non_card_request", "executedActions": [],
+                            "deferredActions": ["create"], "outcome": "awaiting_card_confirmation"}})
+            selected_session = current
         if selected_session.status != "selected":
             return self._provisioning_result(
                 context,
                 plan=None,
                 session=selected_session,
-                content="请先在当前组队会话中选择一个完整方案，再确认建群。",
+                content="请先在当前组队会话中选择一个完整方案；请在卡片上点击确认建群。",
                 reason_codes=("group_provisioning_selection_required",),
             )
-        try:
-            plan = self.provisioning_service.confirm_session(
-                selected_session,
-                actor_id=context.requester_id,
-                actor_permissions=list(context.requester_permissions),
-                source_message_id=context.message_id,
-                enqueue=self.background_provisioning,
-            )
-        except (ProvisioningApprovalRequiredError, ProvisioningStateError,
-                ProvisioningRevisionConflictError) as exc:
-            return self._provisioning_result(
-                context,
-                plan=None,
-                session=selected_session,
-                content=f"建群计划暂时无法执行：{exc}。",
-                reason_codes=("group_provisioning_blocked",),
-            )
-        return self._provisioning_result(
-            context,
-            plan=plan,
-            session=selected_session,
-            content=self.provisioning_service.render_plan_message(plan),
-            reason_codes=(f"group_provisioning_{plan.status}",),
-        )
+        # GF38: both deterministic text confirmation and LLM confirmation
+        # arrive here. Neither carries the trusted card-click authority.
+        from ..group_formation.participant_creation_policy import CARD_CONFIRMATION_NOTICE
+        result = self._formation_result(context, selected_session,
+            reason_codes=("card_confirmation_required",), confidence=1.0)
+        return replace(result, content=CARD_CONFIRMATION_NOTICE,
+            compatibility_payload={**result.compatibility_payload,
+                "creationGate": {"policy": "card_only/1", "status": "awaiting_card_confirmation",
+                    "authorized": False, "requestedAction": "create", "requiredAction": "card_confirm"},
+                "executionAudit": {"source": "non_card_request", "executedActions": [],
+                    "deferredActions": ["create"], "outcome": "awaiting_card_confirmation"}})
 
     def _select_and_confirm(
         self,

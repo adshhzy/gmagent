@@ -185,6 +185,12 @@ function bindEvents() {
     appState.messageAutoFollow = isMessageTimelineNearBottom();
   }, { passive: true });
   elements.messageTimeline.addEventListener("click", async (event) => {
+    const cardConfirmation = event.target.closest("[data-card-confirmation]");
+    if (cardConfirmation) {
+      event.preventDefault();
+      await handleFormationCardConfirmation(cardConfirmation);
+      return;
+    }
     const memberAction = event.target.closest("[data-member-edit]");
     if (memberAction) {
       event.preventDefault();
@@ -1631,13 +1637,22 @@ async function hydrateGroupWorkflowArtifacts() {
 }
 
 async function handleFormationAction(button) {
-  if (appState.workflowRequesting || appState.submitting || appState.autoRunning) return;
+  if (button.disabled || appState.workflowRequesting || appState.submitting || appState.autoRunning) return;
   const action = button.dataset.formationAction;
+  // Old rendered buttons must never turn a click into a natural-language confirmation.
+  if (action === "confirm") {
+    showToast("请刷新后在最新卡片上点击确认建群。", "error");
+    return;
+  }
   const session = appState.formationSession;
   const replyToMessageId = button.dataset.replyToMessageId || session?.sourceMessageId;
   if (action === "enter") {
     const groupKey = button.dataset.groupKey;
     if (groupKey) window.location.href = `/chat-simulator?groupKey=${encodeURIComponent(groupKey)}`;
+    return;
+  }
+  if (action === "load-plan-session") {
+    await loadPlanConfirmationContext();
     return;
   }
   if (["approve-plan", "retry-plan", "reconcile-plan", "cancel-plan"].includes(action)) {
@@ -1655,7 +1670,6 @@ async function handleFormationAction(button) {
   const textByAction = {
     select: button.dataset.messageText,
     feedback: button.dataset.messageText,
-    confirm: "确认建群",
     cancel: "取消",
     restore: "恢复",
   };
@@ -1664,26 +1678,98 @@ async function handleFormationAction(button) {
   await sendWorkflowMessage(text, replyToMessageId);
 }
 
+async function refreshFormationCardScope(groupKey, requesterId, result = null) {
+  const current = () => groupKey === appState.groupKey && requesterId === appState.selectedMemberId;
+  const [snapshot, outbox] = await Promise.all([
+    fetchJson(`/api/state?groupKey=${encodeURIComponent(groupKey)}`),
+    fetchJson(`/api/v1/outbox?channel=im&status=&limit=500&groupKey=${encodeURIComponent(groupKey)}`),
+  ]);
+  // The user may have changed conversations while either request was in flight.
+  if (!current()) return false;
+  if (snapshot.group?.groupKey && snapshot.group.groupKey !== groupKey) return false;
+  appState.snapshot = snapshot;
+  const items = new Map((appState.outboxItems || []).filter(item => item?.id).map(item => [String(item.id), item]));
+  (outbox.items || []).forEach(item => { if (item?.id) items.set(String(item.id), item); });
+  appState.outboxItems = [...items.values()].sort((left, right) =>
+    Date.parse(left.createdAt || left.updatedAt || "") - Date.parse(right.createdAt || right.updatedAt || ""));
+  if (result) captureGroupWorkflowArtifacts(result);
+  appState.messageFeedSignature = "";
+  renderRuntime();
+  return true;
+}
+
+async function handleFormationCardConfirmation(button) {
+  if (button.disabled || button.dataset.unavailable === "true"
+      || appState.workflowRequesting || appState.submitting || appState.autoRunning) return;
+  const {cardConfirmation: kind, instanceId, revision, groupKey, requesterId, planId, planRevision} = button.dataset;
+  const current = () => groupKey === appState.groupKey && requesterId === appState.selectedMemberId;
+  if (!current() || !groupKey || !requesterId || !instanceId || !["participant", "legacy"].includes(kind)
+      || !Number.isInteger(Number(revision)) || Number(revision) < 1
+      || ((planId || planRevision) && (!planId || !Number.isInteger(Number(planRevision)) || Number(planRevision) < 1))) {
+    showToast("群组、发言人或卡片已变化，请在当前最新卡片上确认。", "error");
+    return;
+  }
+  // A newly approved/retried plan is a new explicit click even when its parent
+  // session revision is unchanged. Network retries on that same card reuse it.
+  const key = JSON.stringify([kind, groupKey, requesterId, instanceId, Number(revision), planId || "", planRevision || ""]);
+  // Survives rerendering and uncertain transport failures; a retry uses the same operation ID.
+  const commands = appState.cardConfirmationCommands ||= new Map();
+  if (!commands.has(key)) commands.set(key, {
+    expectedRevision: Number(revision), operationId: `card-confirm-${crypto.randomUUID()}`,
+    ...(kind === "participant" ? {draftId: instanceId} : {actorId: requesterId, groupKey}),
+    ...(kind === "legacy" && planId ? {planId, expectedPlanRevision: Number(planRevision)} : {}),
+  });
+  const command = commands.get(key);
+  const url = kind === "participant"
+    ? participantEditorUrl(participantEditorScope(instanceId, groupKey, requesterId), "confirm-card")
+    : `/api/v1/group-formations/${encodeURIComponent(instanceId)}/confirm-card`;
+  button.disabled = true;
+  appState.workflowRequesting = true;
+  setBusy(true, "正在确认卡片中的建群名单…");
+  try {
+    const result = await postJson(url, command);
+    if (!current()) return;
+    const outcome = result.analysis?.cardConfirmation;
+    if (outcome?.applied !== true) throw new Error(outcome?.message || "未收到卡片确认回执，请使用相同操作重试。");
+    button.dataset.unavailable = "true";
+    const created = outcome.created === true;
+    try { await refreshFormationCardScope(groupKey, requesterId, result); }
+    catch { if (current()) showToast("已收到确认结果，卡片刷新暂时失败；请刷新查看，不必重复建群。", "error"); return; }
+    if (current()) showToast(created ? "群已创建，请查看结果卡片。" : (outcome.message || "确认已受理，请查看卡片中的执行状态。"), "success");
+  } catch (error) {
+    if (!current()) return;
+    showToast(error.status === 409 ? "确认未完成或卡片已变化，请核对最新卡片中的执行状态。" : error.message, "error");
+    if (error.status === 409) {
+      try { await refreshFormationCardScope(groupKey, requesterId); } catch { /* Keep the same operation for an uncertain retry. */ }
+    }
+  } finally {
+    appState.workflowRequesting = false;
+    setBusy(false);
+    if (button.isConnected && current()) button.disabled = button.dataset.unavailable === "true";
+  }
+}
+
 async function mutateProvisioningPlan(action) {
+  if (!["approve-plan", "cancel-plan"].includes(action)) {
+    showToast("请刷新后在最新计划卡片上点击确认建群。", "error");
+    return;
+  }
   const plan = appState.provisioningPlan;
-  const actor = activeMembers().find((item) => item.id === appState.selectedMemberId)
-    || activeMembers().find((item) => item.id === plan?.requesterId)
-    || firstHumanMember(activeMembers());
+  const actor = activeMembers().find((item) => item.id === appState.selectedMemberId);
+  const groupKey = appState.groupKey, requesterId = appState.selectedMemberId;
   if (!plan?.id || !actor) {
     showToast("建群计划或操作人尚未载入", "error");
     return;
   }
   const operation = {
     "approve-plan": "approve",
-    "retry-plan": "enqueue",
-    "reconcile-plan": "reconcile",
     "cancel-plan": "cancel",
   }[action];
   const permissions = Array.isArray(actor.metadata?.permissions)
     ? actor.metadata.permissions
     : [];
   appState.workflowRequesting = true;
-  setBusy(true, action === "approve-plan" ? "正在提交建群确认…" : "正在更新建群计划…");
+  setBusy(true, action === "approve-plan" ? "正在审批计划（不会创建群）…" : "正在更新建群计划…");
   try {
     const updated = await postJson(
       `/api/v1/group-provisioning-plans/${encodeURIComponent(plan.id)}/${operation}`,
@@ -1692,24 +1778,47 @@ async function mutateProvisioningPlan(action) {
         actorId: actor.id,
         actorPermissions: permissions,
         sourceMessageId: `simulator:${operation}:${Date.now()}`,
-        ...(action === "approve-plan" ? { executeImmediately: true, executeAsync: true } : {}),
+        ...(action === "approve-plan" ? { executeImmediately: false, executeAsync: false } : {}),
         ...(action === "cancel-plan" ? { reason: "cancelled_from_chat_simulator" } : {}),
       },
     );
+    if (groupKey !== appState.groupKey || requesterId !== appState.selectedMemberId) return;
     adoptProvisioningPlan(updated);
     appState.messageFeedSignature = "";
     renderMessages({ forceFollow: true });
     showToast(
-      updated.status === "active" ? "Agent 群已创建，可以进入新群"
+      action === "approve-plan" ? "审批已提交，尚未建群；请发起人在最新卡片上点击确认建群。"
+        : updated.status === "active" ? "Agent 群已创建，可以进入新群"
         : updated.status === "queued" ? "建群已受理，完成后自动更新卡片" : "建群计划已更新",
       "success",
     );
   } catch (error) {
-    showToast(`计划操作失败：${error.message}`, "error");
+    if (groupKey === appState.groupKey && requesterId === appState.selectedMemberId) showToast(`计划操作失败：${error.message}`, "error");
   } finally {
     appState.workflowRequesting = false;
     setBusy(false);
   }
+}
+
+async function loadPlanConfirmationContext() {
+  const plan = appState.provisioningPlan;
+  const groupKey = appState.groupKey, requesterId = appState.selectedMemberId;
+  if (!plan?.sessionId || requesterId !== plan.requesterId) return;
+  appState.workflowRequesting = true;
+  setBusy(true, "正在载入计划对应的确认信息…");
+  try {
+    const session = await fetchJson(`/api/v1/group-formations/${encodeURIComponent(plan.sessionId)}`);
+    if (groupKey !== appState.groupKey || requesterId !== appState.selectedMemberId
+        || appState.provisioningPlan?.id !== plan.id) return;
+    if (session.id !== plan.sessionId || session.originGroupKey !== groupKey || session.requesterId !== requesterId) {
+      throw new Error("计划与当前群或发起人不一致，不能确认。");
+    }
+    adoptFormationSession(session);
+    appState.messageFeedSignature = "";
+    renderMessages();
+  } catch (error) {
+    if (groupKey === appState.groupKey && requesterId === appState.selectedMemberId) showToast(error.message, "error");
+  } finally { appState.workflowRequesting = false; setBusy(false); }
 }
 
 async function sendWorkflowMessage(text, replyToMessageId) {
@@ -2136,6 +2245,10 @@ function participantDraftCardHtml(draft, current = true, historical = false) {
       && question.prompt.trim() && Number(question.revision) === Number(draft.revision)) : [];
   const questionPrompts = new Set(pendingQuestions.map(question => question.prompt.trim()));
   const issues = (draft.issues || []).filter(issue => !questionPrompts.has(String(issue).trim()));
+  const blockingQuestions = pendingQuestions.filter(question => question.field !== "confirmation");
+  const confirmationReady = draft.status === "ready" && canContinue && !blockingQuestions.length
+    && !issues.length && !unresolved.length && !(draft.pendingRequirements || []).length;
+  const canConfirm = confirmationReady && editable && draft.originGroupKey === appState.groupKey;
   const tone = draft.status === "created" ? "success" : draft.status === "ready" ? "ready"
     : ["blocked", "needs_input"].includes(draft.status) ? "attention" : "neutral";
   const memberRows = list => `<ul class="participant-members">${list.map(p => `<li class="participant-member">
@@ -2181,7 +2294,8 @@ function participantDraftCardHtml(draft, current = true, historical = false) {
     ${pendingQuestions.length ? `<div class="participant-callout participant-questions"><strong>${historical ? "当时待补充" : dormant ? "保留的待回答问题" : "等你补充"}</strong>${pendingQuestions.map(question => `<p>${escapeHtml(question.prompt)}</p>`).join("")}</div>` : ""}
     ${(draft.pendingRequirements || []).length && !terminal ? `<div class="participant-callout participant-pending"><strong>尚未执行的要求</strong><p>补充具体内容，或只撤回不再需要的那一项；撤回不会建群。</p>${draft.pendingRequirements.map((item, index) => `<p><span>第 ${index + 1} 条：${escapeHtml(item.text)}</span>${editable && item.id ? ` <button type="button" class="participant-remove" data-member-edit="requirement" ${editAttrs} data-requirement-id="${escapeHtml(item.id)}" aria-label="撤回第${index + 1}条待处理要求">撤回这一项</button>` : ""}</p>`).join("")}</div>` : ""}
     ${issues.length ? `<div class="participant-callout"><strong>${historical ? "当时的提示" : draft.status === "blocked" ? "暂不能执行" : dormant ? "草稿提示" : "下一步"}</strong>${issues.map(issue => `<p>${escapeHtml(issue)}</p>`).join("")}</div>` : ""}
-    ${draft.status === "ready" && canContinue && !pendingQuestions.length ? '<div class="participant-next"><strong>名单已准备好，等你确认</strong><p>输入 <code>确认建群</code> 即可继续；也可以说“加入某人”“去掉某人”或“取消建群”。</p></div>' : ""}
+    ${confirmationReady ? `<div class="participant-next"><strong>名单已准备好，等你确认</strong><p>实际建群仅能在卡片上点击完成。也可以继续说“加入某人”“去掉某人”或“取消建群”。</p>
+      <button type="button" class="formation-action primary" aria-label="确认建群" data-card-confirmation="participant" data-instance-id="${escapeHtml(draft.id)}" data-revision="${Number(draft.revision)}" data-group-key="${escapeHtml(draft.originGroupKey || "")}" data-requester-id="${escapeHtml(draft.requesterId)}" data-unavailable="${canConfirm ? "false" : "true"}" ${!canConfirm || appState.workflowRequesting ? "disabled" : ""}>确认建群</button></div>` : ""}
     <footer class="participant-footer"><p class="participant-safety">${draft.executionMode === "mock" ? '<span>Mock 演示</span> 未向真实 IM 发送邀请。' : draft.status === "created" ? "创建结果请以各成员的邀请状态为准。" : "当前仅核对草稿，尚未发送邀请。"}</p>
       ${draft.groupKey && draft.status === "created" && !historical ? workflowEnterButton(draft.groupKey) : ""}
       <details class="participant-details"><summary>用途与匹配依据 <span>v${Number(draft.revision)}</span></summary><p>${escapeHtml(draft.purpose || "未填写建群用途")}</p>
@@ -2456,6 +2570,9 @@ function formationSessionCardHtml(context) {
       </div>
     `;
   } else if (session.status === "selected") {
+    const canConfirmSession = session.requesterId === appState.selectedMemberId
+      && session.originGroupKey === appState.groupKey
+      && (!session.expiresAt || Date.parse(session.expiresAt) > Date.now());
     const activePlan = appState.provisioningPlan?.sessionId === session.id
       ? appState.provisioningPlan
       : null;
@@ -2475,7 +2592,7 @@ function formationSessionCardHtml(context) {
             : `
               ${workflowActionButton("reply", "继续调整", session.sourceMessageId, "", "quiet")}
               ${workflowActionButton("cancel", "取消", session.sourceMessageId, "", "danger")}
-              ${workflowActionButton("confirm", "确认建群", session.sourceMessageId, "", "primary")}
+              <button type="button" class="formation-action primary" aria-label="确认建群" data-card-confirmation="legacy" data-instance-id="${escapeHtml(session.id)}" data-revision="${Number(session.revision)}" data-group-key="${escapeHtml(session.originGroupKey || "")}" data-requester-id="${escapeHtml(session.requesterId)}" data-unavailable="${canConfirmSession ? "false" : "true"}" ${appState.workflowRequesting || !canConfirmSession ? "disabled" : ""}>确认建群</button>
             `)}
       </div>
     `;
@@ -2557,6 +2674,22 @@ function formationTeamHtml(team, index, session) {
   `;
 }
 
+function planCardConfirmationButton(plan, label = "确认建群") {
+  if (appState.selectedMemberId !== plan.requesterId) return '<span class="formation-linked-plan">请发起人在卡片上确认执行。</span>';
+  const session = appState.formationSession;
+  if (!session || session.id !== plan.sessionId) return workflowActionButton("load-plan-session", "载入确认信息", "", "", "quiet");
+  const approved = plan.adapterPayload?.approvedInput?.session;
+  const current = session.originGroupKey === appState.groupKey && session.requesterId === plan.requesterId
+    && !!plan.id && Number.isInteger(Number(plan.revision)) && Number(plan.revision) >= 1
+    && session.status === "selected" && Number(session.revision) >= 1
+    && Number(approved?.revision) === Number(session.revision)
+    && session.selectedRecommendationId === plan.selectedRecommendationId
+    && JSON.stringify(session.selectedAgentIds || []) === JSON.stringify(plan.selectedAgentIds || [])
+    && (!session.expiresAt || Date.parse(session.expiresAt) > Date.now());
+  if (!current) return '<span class="formation-linked-plan">计划与当前方案版本不一致或已失效，请重新核对方案；尚未建群。</span>';
+  return `<button type="button" class="formation-action primary" data-card-confirmation="legacy" data-instance-id="${escapeHtml(session.id)}" data-revision="${Number(session.revision)}" data-group-key="${escapeHtml(session.originGroupKey)}" data-requester-id="${escapeHtml(session.requesterId)}" data-plan-id="${escapeHtml(plan.id)}" data-plan-revision="${Number(plan.revision)}" data-unavailable="false" ${appState.workflowRequesting ? "disabled" : ""}>${escapeHtml(label)}</button>`;
+}
+
 function provisioningPlanCardHtml(context) {
   const plan = appState.provisioningPlan;
   if (!plan || plan.id !== context.planId) {
@@ -2603,9 +2736,14 @@ function provisioningPlanCardHtml(context) {
         ${plan.requiredApprovalPermission ? `<code>${escapeHtml(plan.requiredApprovalPermission)}</code>` : ""}
       </div>`;
     actions = `
-      ${canApprove ? workflowActionButton("approve-plan", plan.highRisk ? "审批并创建" : "确认创建", "", "", "primary") : ""}
+      ${plan.requiredApprovalPermission
+        ? (canApprove ? workflowActionButton("approve-plan", "审批通过（不创建群）", "", "", "primary") : "")
+        : planCardConfirmationButton(plan)}
       ${workflowActionButton("cancel-plan", "取消计划", "", "", "danger")}
     `;
+  } else if (plan.status === "approved") {
+    callout = '<div class="provisioning-callout"><strong>审批已通过，尚未建群</strong><p>请发起人核对名单后，在本卡片上点击确认建群。</p></div>';
+    actions = planCardConfirmationButton(plan);
   } else if (plan.status === "failed") {
     const compensation = (plan.steps || []).find((step) => step.name === "compensate_external_group");
     const failureTitle = compensation?.status === "succeeded" ? "建群失败，外部群已补偿处理"
@@ -2613,12 +2751,12 @@ function provisioningPlanCardHtml(context) {
         : "建群执行失败";
     callout = `<div class="provisioning-callout risk"><strong>${escapeHtml(failureTitle)}</strong><p>${escapeHtml(plan.lastError || "未知错误")}</p></div>`;
     actions = `
-      ${workflowActionButton("retry-plan", "重试建群", "", "", "primary")}
+      ${planCardConfirmationButton(plan, "确认重试建群")}
       ${workflowActionButton("cancel-plan", "取消计划", "", "", "danger")}
     `;
   } else if (plan.status === "needs_reconciliation") {
     callout = `<div class="provisioning-callout risk"><strong>外部执行结果尚待核对</strong><p>${escapeHtml(plan.lastError || "请核对实际群组状态，系统不会重复创建。")}</p></div>`;
-    actions = workflowActionButton("reconcile-plan", "重新核对结果", "", "", "primary");
+    actions = planCardConfirmationButton(plan, "确认核对结果");
   } else if (plan.status === "queued") {
     callout = '<div class="provisioning-callout"><strong>建群请求已受理</strong><p>后台执行完成后会自动更新结果，可继续聊天。</p></div>';
     actions = workflowActionButton("cancel-plan", "取消计划", "", "", "danger");
