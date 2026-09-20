@@ -58,6 +58,7 @@ def _audit(meta, wire, *, status):
         "original_output": original, "parsed_proposal": deepcopy(wire.last_proposal),
         "output_token_budget": MAX_OUTPUT_TOKENS, "semantic_repairs": 0,
         "model_redecision_limit": 1 if wire.version == "i11" else 0,
+        "availability": deepcopy(wire.payload.get("independent_entry_availability")),
     }
     calls = (0 if meta.get("usedMock") or meta.get("used_mock") else
              int(meta.get("attempt_count") or (1 if status == "accepted" or meta.get("llm_called") else 0)))

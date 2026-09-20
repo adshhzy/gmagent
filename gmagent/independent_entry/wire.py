@@ -9,6 +9,7 @@ from ..openai_compatible_chat import StructuredOutputError
 from ..protocol_compat import normalize_protocol_output, protocol_compat_enabled
 from ..protocol_compat.json_codec import strict_json_loads
 from .prompt import instructions
+from .directory_availability import ambiguous_ids, attach_unavailability, INSTRUCTIONS
 
 CONTRACT = "independent_new_text_request.i1"
 
@@ -31,11 +32,14 @@ class IntakeWire:
         if not ids or any(not isinstance(v, str) or not v for v in ids) or len(set(ids)) != len(ids):
             raise ValueError("independent_entry_requires_unique_message_ids")
         directory = self.payload.get("group_directory", [])
-        directory_ids = [v.get("id") for v in directory if v.get("id")]
-        if len(set(directory_ids)) != len(directory_ids):
+        conflicts = ambiguous_ids(directory)
+        if conflicts and version != "i11":
             raise ValueError("independent_entry_ambiguous_directory_identity")
+        if conflicts:
+            attach_unavailability(self.payload, conflicts)
+            self.instructions += '\n\n' + INSTRUCTIONS
         self.agents = {v["id"]: v for v in directory
-                       if v.get("id") and v.get("actor_type") == "agent" and v.get("capability_ids")}
+                       if not conflicts and v.get("id") and v.get("actor_type") == "agent" and v.get("capability_ids")}
         index = {"type": "integer", "minimum": 0, "maximum": len(ids) - 1}
         handoff = object_schema({"message_index": index, "handoff": {"type": "boolean", "enum": [True]}})
         item_schema = handoff
