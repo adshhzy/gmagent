@@ -4,7 +4,11 @@ from ..intent_shared.directory_identity import same_directory_identity
 
 
 def permits_lifecycle_answer(observation, payload, indexes=(), *, explicit_target=False):
-    if selected_version() not in {"i13", "i14"} or observation.execution_followup not in {
+    if selected_version() == 'i16':
+        from .narrow import scope
+        if scope(observation, payload) is None:
+            return False
+    if selected_version() not in {"i13", "i14", "i16"} or observation.execution_followup not in {
         "compatible_update", "status_query", "result_query", "failure_query",
     }:
         return False

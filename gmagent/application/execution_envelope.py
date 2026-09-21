@@ -63,6 +63,10 @@ def _project(
         "updated_at": str(item.get("updated_at") or ""),
     }
     _put(projected, "progress", item.get("execution_progress"))
+    from ..lifecycle_contract import selected_version
+    if selected_version() == 'i16':
+        # Persisted provenance, never inferred from an ID, name or message text.
+        _put(projected, 'request_contract', item.get('request_contract'))
     if item.get('execution_control'):
         projected['execution_control'] = dict(item['execution_control'])
     if item.get('wait_for_stop_agent_task_ids'):
