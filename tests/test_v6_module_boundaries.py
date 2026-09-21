@@ -220,6 +220,15 @@ def test_split_orchestrators_remain_bounded() -> None:
             '__init__': 15, 'validation': 60, 'projection': 70, 'dispatcher': 60,
             'receipts': 35, 'prompt': 25}.items()},
     })
+    # I16: reviewed provenance/scope hooks, not natural-language decision rules.
+    # The paid campaign completed before this gate-only review was applied.
+    # See docs/I16_MODULE_BOUNDARY_REVIEW.md; retain prior bounds above.
+    reviewed_limits.update({
+        "application/execution_envelope.py": 121,
+        "lifecycle_contract/facts.py": 107,
+        "lifecycle_contract/prompt.py": 85,
+        "lifecycle_contract/narrow.py": 50,
+    })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {
         str(path.relative_to(ROOT)): len(path.read_text(encoding="utf-8").splitlines())

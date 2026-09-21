@@ -1,0 +1,50 @@
+{
+  "runtime_commit": "03b27c165b5f4161384bf91237ea8475b81fa473",
+  "runtime_changed_after_campaign": false,
+  "frozen_plan_sha256": "9334e38943abf1059e44aa2bf36696e2cd6b1d1480c87af06f08f9f46dfd054e",
+  "llm_campaign": {
+    "completed_first_attempts": 78,
+    "expected_first_attempts": 78,
+    "processed_messages": 330,
+    "expected_messages": 330,
+    "physical_http_posts": 791,
+    "reported_total_tokens": 4789366,
+    "unprocessed_messages": 0,
+    "external_agent_im_dispatcher_executed": false,
+    "promoted_default": false
+  },
+  "offline_tests": {
+    "initial": {
+      "passed": 3045,
+      "failed": 1,
+      "skipped": 95,
+      "failure": "test_split_orchestrators_remain_bounded: three small scope/provenance hooks exceeded previous explicit limits"
+    },
+    "final": {
+      "command": "python -B -X utf8 -m pytest -q --junitxml=eval_i16_20260921/offline_final.xml",
+      "passed": 3050,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 95,
+      "subtests_passed": 7,
+      "junit_test_entries_including_subtests": 3152,
+      "terminal_duration_seconds": 185.78,
+      "junit_file_sha256": "c45668ac09eebcc70ff5016990dfb2f166e6e15ac558d3d384c19c8d8134de95"
+    }
+  },
+  "score_adapter": {
+    "reason": "Primary golden cohort has35 cases within39-case runtime bundle; initial old scorer correctly rejected unequal bundle hashes.",
+    "scope": "Offline only. Exact selected input, contract and clock equality verified before original runtime hash/clock validation. Diagnostics excluded from golden scores.",
+    "unit_tests_added": 4,
+    "llm_calls": 0,
+    "frozen_gold_modified": false
+  },
+  "known_limitations": [
+    "Single paired run per case; not full119 or a statistically established non-inferiority result.",
+    "Historical best uses saved same-case results, not simultaneous new model calls.",
+    "One control model run invalid despite completed message sequence; never counted as valid silence.",
+    "Five diagnostic follow-up responses contain future notification promises unsupported by recorded evidence.",
+    "Both arms retain four-line active objective after updating poem deliverable to two lines.",
+    "No default service change or deployment performed."
+  ]
+}

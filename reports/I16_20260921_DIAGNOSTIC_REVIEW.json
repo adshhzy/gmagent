@@ -1,0 +1,48 @@
+{
+  "schema": "i16-code-assistant-semantic-review.1",
+  "source": "I16_20260921_REVIEW.json",
+  "source_file_sha256": "e28e63e49624f772121b6e7775e5fb9ba3335802488e0150b443237898d5d4a0",
+  "review_method": "Code assistant read original messages, original proposals, visible replies and actual task/AgentTask snapshots. No keyword scoring, no LLM calls, no gold edits.",
+  "scope": "Four diagnostic conversations, sixteen messages per arm, one run each. Observations below are not a golden accuracy estimate or actual IM/Agent execution acceptance.",
+  "structural_and_business_findings": {
+    "update_ack_visible_ENTRY_ONLY": "0/4 diagnostic modification turns",
+    "update_ack_visible_I16_NARROW": "4/4 diagnostic modification turns",
+    "explicit_query_reply_present_both_arms": "5/5 diagnostic query turns",
+    "all_diagnostic_tasks_created_both_arms": "5 task/AgentTask pairs across four isolated groups",
+    "extra_pairs_after_followups_both_arms": 0,
+    "human_lunch_chatter_visible_replies_both_arms": "0/2 per arm",
+    "I16_queued_status_correctly_described": "5/5 query replies; does not imply complete semantic correctness",
+    "I16_actual_result_fabrication_observed": false,
+    "I16_unsupported_future_notification_promises": 5,
+    "current_objective_deliverable_conflict_both_arms": "i16_create_noise_return: active objective says four lines; updated deliverable says two"
+  },
+  "cases": [
+    {
+      "case_id": "i16_create_update_status",
+      "I16_review": "Modification saved on same pair, revision 1 to 2; ACK added; query correctly says queued and no draft. No observed unresolved issue in these three turns. External execution untested.",
+      "control_difference": "Same state update and correct status answer, but no ACK on turn 2."
+    },
+    {
+      "case_id": "i16_create_noise_return",
+      "I16_review": "Human-to-human lunch messages silent; poem linked correctly after noise; two-line deliverable saved and ACK emitted; same pair retained. NOT full semantic pass: active objective/title still four lines and turn 5 promises later notification without recorded delivery evidence.",
+      "control_difference": "Same objective/deliverable conflict; no turn-4 ACK; turn-5 wording claims already synchronized to Agent although only queued snapshot is evidenced.",
+      "raw_observer_evidence": "I16 c037 physical sequence373: field_ops only set deliverable and scope. Schema allows objective; runtime faithfully retains its prior value."
+    },
+    {
+      "case_id": "i16_create_two_tasks",
+      "I16_review": "Creates names and poem as two distinct pairs; names alone updated to max six characters, poem stays revision1. Query bound to names, truthfully queued/no result. Turn4 still promises future delivery not evidenced in this run.",
+      "control_difference": "Correct task selection and state update also work; no turn3 ACK; turn4 conflates queued/processing and promises later delivery."
+    },
+    {
+      "case_id": "i16_create_no_result",
+      "I16_review": "No fabricated translation; turn2/4 explicitly say queued/not started, politeness saved at turn3 with ACK. All three replies still promise future delivery without registered-notification evidence.",
+      "control_difference": "Politeness also saved but no ACK; queries say accepted/processing or queued/processing despite queued-only evidence."
+    }
+  ],
+  "limits": [
+    "Notification promises are unsupported by this campaign's recorded evidence, not a claim that the deployed system could never notify.",
+    "No actual Agent, Dispatcher or IM Relay ran; queued snapshots are not proof of delivered updates or completed outputs.",
+    "Original request text in immutable provenance may remain historical; the conflict above concerns active objective and deliverable, not that immutable provenance.",
+    "No diagnostic result is converted into a frozen golden pass, and no failure is removed."
+  ]
+}
