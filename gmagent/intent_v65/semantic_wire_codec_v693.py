@@ -27,6 +27,7 @@ ACT_KEYS = {
     "requested_service": "s", "durability": "u",
 }
 DELTA_KEYS = {
+    "current_instruction": "ci",
     "event_type": "ev", "work_ref": "w",
     "parent": "p", "task_kind": "k", "required_capabilities": "c",
     "formation_signal": "f", "execution_commitment": "x",
@@ -47,6 +48,8 @@ def compact_semantic_schema(domain_schema: dict[str, Any]) -> dict[str, Any]:
     result = schema["properties"]["message_results"]["items"]
     act = result["properties"]["message_acts"]["items"]
     delta = result["properties"]["task_deltas"]["items"]
+    from ..lifecycle_contract.instruction_wire import compact_constraints
+    compact_constraints(domain_schema["properties"]["message_results"]["items"]["properties"]["task_deltas"]["items"], delta)
     parent = _object_variant(delta["properties"]["parent"])
     field_op = delta["properties"]["field_ops"]["items"]
     context_link = result["properties"]["context_links"]["items"]

@@ -1113,7 +1113,8 @@ def _normalize_task(task: dict[str, Any]) -> dict[str, Any]:
 
 def _planner_task_payload(task: dict[str, Any]) -> dict[str, Any]:
     """Remove upstream matching hints that are not planner catalog contracts."""
-    payload = dict(task)
+    from .lifecycle_contract.instruction_context import planning_view
+    payload = dict(planning_view(task))
     recommended_team = [
         {
             key: item.get(key)
@@ -1251,6 +1252,11 @@ def _recommended_capability_aliases(
 
 def _validate_source_task(task: dict[str, Any]) -> None:
     issues: list[str] = []
+    from .lifecycle_contract.instruction_context import planning_view
+    try:
+        planning_view(task)
+    except ValueError as exc:
+        issues.append(str(exc))
     if not str(task.get("title") or task.get("objective") or task.get("description") or "").strip():
         issues.append("任务缺少 title/objective/description")
     if task.get("has_unresolved_conflicts"):

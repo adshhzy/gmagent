@@ -227,7 +227,11 @@ def test_split_orchestrators_remain_bounded() -> None:
         "application/execution_envelope.py": 121,
         "lifecycle_contract/facts.py": 107,
         "lifecycle_contract/prompt.py": 85,
-        "lifecycle_contract/narrow.py": 50,
+        # I17: versioned text-instruction wire/projection, no semantic repair.
+        "lifecycle_contract/narrow.py": 65,
+        "lifecycle_contract/instruction_context.py": 65,
+        "lifecycle_contract/instruction_wire.py": 75,
+        "intent_v65/semantic_wire_runtime.py": 95,  # I17 unsupported-wire guard only.
     })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {

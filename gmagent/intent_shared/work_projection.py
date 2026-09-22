@@ -42,7 +42,8 @@ def work_view(
     plan = compact_execution_plan(description)
     if plan is not None:
         view["user_execution_plan"] = plan
-    return view
+    from ..lifecycle_contract.instruction_context import attach_work_contract
+    return attach_work_contract(view, record)
 
 
 def work_phase(kind: str, record: dict[str, Any]) -> str:

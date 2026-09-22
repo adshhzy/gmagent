@@ -64,7 +64,7 @@ def _project(
     }
     _put(projected, "progress", item.get("execution_progress"))
     from ..lifecycle_contract import selected_version
-    if selected_version() == 'i16':
+    if selected_version() in {'i16', 'i17'}:
         # Persisted provenance, never inferred from an ID, name or message text.
         _put(projected, 'request_contract', item.get('request_contract'))
     if item.get('execution_control'):

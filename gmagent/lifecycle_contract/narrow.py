@@ -1,5 +1,6 @@
 """I16 rollout boundary: existing independent-request lineage, not text rules."""
 from .facts_v14 import receipt
+from . import selected_version
 
 REQUEST_CONTRACT = 'oneshot_new_text_request.v1'
 FOLLOWUPS = frozenset({'compatible_update', 'status_query', 'result_query', 'failure_query'})
@@ -23,7 +24,8 @@ def scope(observation, payload):
         if refs.issubset(e.get('source_work_refs') or [])]
     if len(matches) != 1 or matches[0].get('request_contract') != REQUEST_CONTRACT:
         return None
-    return {'version': 'i16', 'phase': 'before_plan_commit',
+    return {'version': selected_version(), 'phase': 'before_plan_commit',
+        **({'future_result_delivery_evidence': 'unverified'} if selected_version() == 'i17' else {}),
         'execution_followup': observation.execution_followup,
         'source_work_refs': sorted(refs), 'execution_receipts': [receipt(matches[0], facts)]}
 
@@ -47,4 +49,9 @@ def instructions(base, observation, payload):
     from .prompt import _LEGACY_FRAGMENTS
     for old, new in _LEGACY_FRAGMENTS:
         base = base.replace(old, new)
-    return base + '\n\n' + INSTRUCTIONS
+    result = base + '\n\n' + INSTRUCTIONS
+    if selected_version() == 'i17':
+        result += ('\n本轮 future_result_delivery_evidence=unverified：没有已验证的结果通知登记。'
+            '回答止于已确认的当前状态和已提交要求；不要附加“完成后我会通知/发到群里”。'
+            '也不要反过来宣称系统绝不会通知。排队未开始时，只说明暂未产出，不能说Agent已接收或正在处理。')
+    return result

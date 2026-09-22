@@ -59,7 +59,7 @@ ACTION_INSTRUCTIONS = """
 
 def lifecycle_instructions(base, observation, payload):
     from . import selected_version
-    if selected_version() == 'i16':
+    if selected_version() in {'i16', 'i17'}:
         from .narrow import instructions
         return instructions(base, observation, payload)
     if selected_version() == "i14":

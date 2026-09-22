@@ -5,7 +5,7 @@ from . import enabled, selected_version
 
 
 def lifecycle_action_scope(observation, payload):
-    if selected_version() == 'i16':
+    if selected_version() in {'i16', 'i17'}:
         from .narrow import scope
         return scope(observation, payload)
     if not enabled():
@@ -59,7 +59,7 @@ def attach_lifecycle_facts(payload, observation):
 def acknowledgement_delta_indexes(observation, payload):
     """Allow a reply beside an exact lifecycle effect, not a new work action."""
     from .receipt_contract import enabled as receipt_enabled
-    if selected_version() == 'i16':
+    if selected_version() in {'i16', 'i17'}:
         scope = lifecycle_action_scope(observation, payload)
         refs = set(scope['source_work_refs']) if scope else set()
         return frozenset(i for i, d in enumerate(observation.task_deltas)

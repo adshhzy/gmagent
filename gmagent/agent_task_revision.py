@@ -35,6 +35,7 @@ _PLANNING_INPUT_FIELDS = (
     "source_track_id",
     "source_task_id",
     "planning_request_type",
+    "text_instruction_contract",
 )
 
 

@@ -54,6 +54,9 @@ class SemanticWireRuntime:
 
 def semantic_wire_runtime(payload: dict[str, Any]) -> SemanticWireRuntime:
     version = semantic_wire_version()
+    from ..lifecycle_contract.instruction_context import marked_ids
+    if marked_ids(payload) and version not in {"6.9", "6.9.3"}:
+        raise ValueError("complete_instruction_requires_sparse_semantic_wire")
     if version == "6.9.3":
         domain_schema = build_sparse_semantic_schema(payload)
         return SemanticWireRuntime(

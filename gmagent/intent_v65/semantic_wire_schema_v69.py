@@ -107,7 +107,8 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
     })
     schema = inline_local_schema_refs(schema, copy.deepcopy(rich.get("$defs") or {}))
     _scope_sparse_identity(schema, payload)
-    return schema
+    from ..lifecycle_contract.instruction_wire import constrain
+    return constrain(schema, payload)
 
 
 def _field_operation_schema(payload: dict[str, Any] | None = None) -> dict[str, Any]:

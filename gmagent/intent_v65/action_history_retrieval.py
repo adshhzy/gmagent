@@ -10,7 +10,7 @@ from .action_context import compact_recent_interventions
 def attach_task_interaction_history(
     payload, observation, work_items, decisions,
 ):
-    if selected_version() not in {"i13", "i14", "i16"} or not lifecycle_action_scope(
+    if selected_version() not in {"i13", "i14", "i16", "i17"} or not lifecycle_action_scope(
         observation, payload,
     ):
         return payload

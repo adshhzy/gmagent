@@ -139,7 +139,7 @@ def active_work_index(
             key: item.view[key]
             for key in (
                 "type", "id", "work_intent_id", "phase", "status",
-                "revision", "title",
+                "revision", "title", "text_instruction_contract", "current_instruction",
             )
             if item.view.get(key) not in (None, "")
         }

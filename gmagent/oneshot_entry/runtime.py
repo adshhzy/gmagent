@@ -65,6 +65,8 @@ def apply_request(request: dict, item: Any, store: Any, context: Any, snapshot) 
             "source_message_revision": context.message_revision,
             "oneshot_request": deepcopy(request),
         }
+        from ..lifecycle_contract.instruction_context import creation_metadata
+        source.update(creation_metadata())
         task.update({**source, "group_id": item.message.group_id})
         envelope.update({**deepcopy(source), "target_agent_id": request["agent_ref"]})
         result["effective_outcome"]["execution_effects"] = deepcopy(envelopes)

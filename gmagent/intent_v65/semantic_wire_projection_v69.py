@@ -57,6 +57,7 @@ def _project_delta(
         message_id,
         *(str(item) for item in raw.get("prior_evidence_message_ids") or []),
     ]))
+    from ..lifecycle_contract.instruction_wire import projected_operations
     operations = [
         TaskFieldOperation.model_validate({
             "field": item["field"],
@@ -66,9 +67,9 @@ def _project_delta(
             "conflict_key": None,
             "target_fact_ids": [],
             "evidence_message_ids": evidence,
-            "reason": "",
+            "reason": item.get("projection_contract", ""),
         })
-        for item in raw.get("field_ops") or []
+        for item in projected_operations(raw, payload)
     ]
     link_type = str(raw["link_type"])
     return ObservedTaskDelta.model_validate({
