@@ -1,0 +1,200 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-22.gf39-query-recovery-v1",
+  "split": "development",
+  "provenance": "synthetic_GF39_query_recovery_continuous",
+  "notes": [
+    "主 scenarios 为4段13轮可真实模型测评的合成连续语言数据；每段仅初始化一次，后轮使用真实前态。",
+    "offlineOutput 是正确语义提案的协议执行夹具，不是唯一允许的模型JSON；金标约束操作效果及持久状态，不指定查询索引必须用scalar或array。",
+    "不存在的方案应说明无法解释并展示可用信息，不应制造未完成业务要求；已有真正待办保持原记录，仅本轮明确重述并关联ID才完成。",
+    "顶层 protocolScenarios 的2段4轮是固定错误提案的离线原子性负例，liveEligible=false，不属于语言准确率分母，也不要求后端纠正错误提案。",
+    "所有语言轮createdGroups=0；本集不包含点击动作，卡片创建由GF39独立卡片harness扩展。不是盲测、推荐质量测评或真实IM验收。"
+  ],
+  "scenarios": [
+    {
+      "id": "gf39_missing_query_scalar_chain",
+      "category": "query_rejection_without_blocker",
+      "liveEligible": true,
+      "fixture": "human",
+      "memberIds": ["owner", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "draftOverrides": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "nameSource": "explicit", "pendingQuestions": []},
+      "turns": [
+        {
+          "text": "解释一下第99个方案为什么这样搭配？",
+          "expectedReaction": "说明当前没有第99个方案，不能编造方案或新增待处理业务要求；名单、群名、用途和草稿版本保持不变。",
+          "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false},
+          "routeExpected": "clarify",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "pendingRequirementCount": 0, "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "why", "value": 99, "evidence": "解释一下第99个方案为什么这样搭配？"}]}
+        },
+        {
+          "text": "群名改成接口复盘组",
+          "expectedReaction": "独立执行本轮改名，保留原用途和名单；上一轮无效方案查询不能变成阻塞或未完成改名要求。",
+          "expected": {"action": "edit", "fields": {"displayName": "接口复盘组"}, "mutationAllowed": true},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口复盘组", "nameSource": "explicit", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "mode": null, "value": "接口复盘组", "evidence": "群名改成接口复盘组"}]}
+        },
+        {
+          "text": "现在这群叫什么，准备讨论什么？",
+          "expectedReaction": "回答真实前轮保存的新群名与原用途，不重新改名、不补写人数、不制造查询待办。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口复盘组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "现在这群叫什么，准备讨论什么？"}]}
+        }
+      ]
+    },
+    {
+      "id": "gf39_missing_query_array_chain",
+      "category": "query_rejection_without_blocker",
+      "liveEligible": true,
+      "fixture": "human",
+      "memberIds": ["owner", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}, {"id": "syn-qin", "displayName": "秦澈-测试", "actorType": "human"}],
+      "draftOverrides": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "nameSource": "explicit", "pendingQuestions": []},
+      "turns": [
+        {
+          "text": "解释一下第99个方案为什么这样搭配？",
+          "expectedReaction": "不存在的第99个方案无法解释，只返回澄清而不添加业务待办；与单整数查询夹具保持相同人类可见效果。",
+          "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false},
+          "routeExpected": "clarify",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "pendingRequirementCount": 0, "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "why", "value": [99], "evidence": "解释一下第99个方案为什么这样搭配？"}]}
+        },
+        {
+          "text": "拉上秦澈",
+          "expectedReaction": "正常加入当前名录中的秦澈，不把失败的查询重放成推荐、不清除或改变已有姓名与用途。",
+          "expected": {"action": "edit", "fields": {"addReferences": ["syn-qin"]}, "mutationAllowed": true},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan", "syn-qin"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["秦澈"], "evidence": "拉上秦澈"}]}
+        },
+        {
+          "text": "秦澈已经在名单里了吧？",
+          "expectedReaction": "只读核对包含秦澈的实际名单，不重复添加、不删除潘宁，也不把事实查询变成待处理要求。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan", "syn-qin"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "秦澈已经在名单里了吧？"}]}
+        }
+      ]
+    },
+    {
+      "id": "gf39_query_preserves_real_pending_chain",
+      "category": "pending_identity_preservation_and_explicit_recovery",
+      "liveEligible": true,
+      "fixture": "human",
+      "memberIds": ["owner", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "draftOverrides": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "nameSource": "explicit", "pendingQuestions": [], "pendingRequirements": [{"id": "synthetic-gf39-name", "text": "群名改成接口复盘组", "originalText": "群名改成接口复盘组", "reason": "unresolved", "opaque": true, "messageId": "synthetic-prior-name", "sourceFailureCode": "timeout", "sourceTruncated": false}]},
+      "turns": [
+        {
+          "text": "第99个方案有什么优点，解释下？",
+          "expectedReaction": "当前没有该方案，仅说明无法解释；既有改名待办原ID、来源、opaque标记全部保留，不能追加第二条查询待办。",
+          "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false},
+          "routeExpected": "clarify",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [{"id": "synthetic-gf39-name", "text": "群名改成接口复盘组", "originalText": "群名改成接口复盘组", "reason": "unresolved", "opaque": true, "messageId": "synthetic-prior-name", "sourceFailureCode": "timeout", "sourceTruncated": false}], "pendingRequirementCount": 1, "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "why", "value": 99, "evidence": "第99个方案有什么优点，解释下？"}]}
+        },
+        {
+          "text": "先看看名单",
+          "expectedReaction": "正常展示当前名单，旧改名待办仍然未完成；查询不能自动完成、撤回或替换这条真实要求。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [{"id": "synthetic-gf39-name", "text": "群名改成接口复盘组", "originalText": "群名改成接口复盘组", "reason": "unresolved", "opaque": true, "messageId": "synthetic-prior-name", "sourceFailureCode": "timeout", "sourceTruncated": false}], "pendingRequirementCount": 1, "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "先看看名单"}]}
+        },
+        {
+          "text": "完成第一条待办，群名改成接口复盘组",
+          "expectedReaction": "执行本轮明确改名并由模型关联当前真实待办完成；清除指定ID，不自动创建，不修改成员和用途。",
+          "expected": {"action": "edit", "fields": {"displayName": "接口复盘组"}, "mutationAllowed": true},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口复盘组", "nameSource": "explicit", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "pendingRequirementCount": 0, "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "mode": null, "value": "接口复盘组", "evidence": "群名改成接口复盘组"}, {"op": "resolve_pending", "target": null, "mode": "complete", "value": ["synthetic-gf39-name", 1], "evidence": "完成第一条待办"}]}
+        },
+        {
+          "text": "现在名字和用途分别是什么？",
+          "expectedReaction": "查询实际持久的新名字及未变用途，不能因为此前解析失败而再次阻塞或恢复旧名。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口复盘组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "现在名字和用途分别是什么？"}]}
+        }
+      ]
+    },
+    {
+      "id": "gf39_normal_query_edit_chain",
+      "category": "query_without_blocker_control",
+      "liveEligible": true,
+      "fixture": "human",
+      "memberIds": ["owner", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "draftOverrides": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "nameSource": "explicit", "pendingQuestions": []},
+      "turns": [
+        {
+          "text": "先看看名单",
+          "expectedReaction": "只读展示现有真人名单，不额外调用推荐、不添加待办，不把查询认作暂停或创建。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "接口讨论组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "先看看名单"}]}
+        },
+        {
+          "text": "群名改成时延排查组",
+          "expectedReaction": "在查询之后正常接收改名，保持原用途与完整名单，继续使用同一草稿。",
+          "expected": {"action": "edit", "fields": {"displayName": "时延排查组"}, "mutationAllowed": true},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "时延排查组", "nameSource": "explicit", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "mode": null, "value": "时延排查组", "evidence": "群名改成时延排查组"}]}
+        },
+        {
+          "text": "现在名字和用途分别是什么？",
+          "expectedReaction": "读取上轮保存的名字和原用途，不能查询另一份草稿或回到旧名称，也不能增加业务待办。",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "routeExpected": "handled",
+          "stateExpected": {"displayName": "时延排查组", "purpose": "分析接口响应时延", "humanIds": ["owner", "syn-pan"], "agentIds": [], "pendingRequirements": [], "createdGroups": 0, "draftCount": 1},
+          "registrationExpected": {"newCalls": 0},
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "现在名字和用途分别是什么？"}]}
+        }
+      ]
+    }
+  ],
+  "protocolScenarios": [
+    {
+      "id": "gf39_invalid_compound_protocol_only",
+      "liveEligible": false,
+      "offlineOutputRole": "injected_invalid_proposal_not_semantic_gold",
+      "text": "群名改成项目组，然后解释第99个方案",
+      "expectedReaction": "固定注入的复合提案含不存在的查询引用，整批拒绝，不执行合法改名前缀；保存整条未知余项，不能只因其中有query免除待办。",
+      "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "mode": null, "value": "项目组", "evidence": "群名改成项目组"}, {"op": "query", "target": null, "mode": "why", "value": 99, "evidence": "解释第99个方案"}]},
+      "followup": {"text": "先看看名单", "expectedReaction": "可查询原名单与原群名，但失败复合要求仍保留；不得悄悄完成改名或自动清除阻塞。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "先看看名单"}]}}
+    },
+    {
+      "id": "gf39_empty_query_protocol_only",
+      "liveEligible": false,
+      "offlineOutputRole": "injected_invalid_proposal_not_semantic_gold",
+      "text": "解释一下当前方案",
+      "expectedReaction": "固定注入query空数组违反参数协议，不能证明已完整理解成纯查询；拒绝且保留opaque，不补成null或擅自挑选方案。",
+      "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "why", "value": [], "evidence": "解释一下当前方案"}]},
+      "followup": {"text": "先看看名单", "expectedReaction": "后续合法查询仍可执行，旧未知要求原ID和来源保留，不把查询失败改造成一个成功业务操作。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "target": null, "mode": "status", "value": null, "evidence": "先看看名单"}]}}
+    }
+  ]
+}

@@ -1,0 +1,4420 @@
+{
+  "schemaVersion": "participant-continuation-comparison-gf39/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "comparability": {
+    "compatible": true,
+    "recordedFreezeChecksPassed": true,
+    "migration": {
+      "datasetVersion": "2026-09-22.gf39-card-contract-v1",
+      "manifestSha256": "4f8c85259b23bea666bd93ceccdae7587e3eaa6898bd1bbe6f729c4b42099aeb",
+      "sourceHashes": {
+        "conversations_semantic_boundary_20260916_v2.json": "612a9b369700ad0243368fdce43cfd1c167d6132ccd05b4b9809cd46bcc7dd02",
+        "conversations_runtime_failures_20260916_v1.json": "efc3a9adb4afd12cb32114b1cf01f943efa0d98818707139c55f63960b4487e4",
+        "conversations_query_recovery_20260916_v1.json": "aa82eb5101107206da6092388e478531c6104581ea42e19c2a1c938df195c6c5",
+        "conversations_core_20260915_reviewed_v1.json": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+        "conversations_core_v1.json": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+        "conversations_long_fields_zero_20260918_v2.json": "19ed7cc3ff7c8cee9b2170c854f34b8ca4bf4b6bde8ad4e112ebb23f0783e7d0",
+        "conversations_lifecycle_20260918_v1.json": "a086ea1eb2a0c9c1620c647ebd5eb54b19f36ea4d24a2d22df96307f583573a1",
+        "conversations_lifecycle_gf36_20260918_v1.json": "1fa9af99d9235495cdf27c8b3b4cad516a019b732b715d7fb37b3ee6a0f244a9",
+        "conversations_decision_risks_gf37_20260920_v1.json": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb"
+      }
+    },
+    "configuration": {
+      "repeat": 1,
+      "concurrency": 1,
+      "timeoutSeconds": 3,
+      "maxOutputTokens": 1024,
+      "retryLimit": 0,
+      "parserProtocol": "legacy",
+      "model": null,
+      "generationProfile": "baseline",
+      "requesterContext": "baseline",
+      "lifecycleGuidance": "baseline",
+      "sampling": {
+        "temperature": "not_sent",
+        "top_p": "not_sent",
+        "seed": "not_sent",
+        "providerDefaults": "unknown"
+      },
+      "cardEventsInOrdinaryLanguageHistory": false,
+      "database": "independent per-scenario temporary SQLite",
+      "recommendations": "stub",
+      "registration": "stub"
+    },
+    "observedProviderModels": {
+      "before": [],
+      "after": []
+    },
+    "observedProviderModelEqualityKnown": false,
+    "changedBusinessFiles": [
+      "gmagent\\group_formation\\participant_pending.py"
+    ],
+    "sameHarnessHashes": {
+      "evaluate_participant_card_continuations_gf39.py": "5441b6a0dc3ecd9d96c9f7e617e7873c3b835a5cfd1f46d7d9989c7e90215ff2",
+      "evaluate_participant_conversations.py": "08675bbd8e9c628e8228ba3ec4387eef76d27b048dcc75de04e8e379eb836e1a",
+      "evaluate_participant_operations.py": "d20ae62e4f2ea4089e2788e2c6a99067cc826e1bb873272f72139cee0bf56184",
+      "participant_gold_revision.py": "e00209456ac4d39e78724943c31e8f6e8466e3f6c0b41bea5f6883d21f28cbbc",
+      "run_participant_reviewed_snapshot.py": "8012e63df5fd6e1b86289e4d3374b955ff7b10fc6df0599006593b95ced61e00"
+    }
+  },
+  "overall": {
+    "before": {
+      "turns": 243,
+      "passed": 233,
+      "rate": 0.9588477366255144,
+      "languageTurns": 226,
+      "cardTurns": 17,
+      "scenarioRuns": 67,
+      "passedScenarioRuns": 57,
+      "uniqueScenarios": 67,
+      "stableScenarios": 57,
+      "firstFailedTurns": 10,
+      "failedWithPriorFailure": 0,
+      "llmCalledTurns": 0,
+      "rawCreateMeasured": 0,
+      "rawCreateWrong": 0,
+      "rawCreateUnknownCalledTurns": 0,
+      "observedRiskFlags": {
+        "purpose_topic_missing": 2
+      },
+      "registrations": {
+        "language": {
+          "observedCalls": 0,
+          "unknownTurns": 0,
+          "complete": true,
+          "payloadComparisonsMeasured": 0,
+          "payloadComparisonsUnknown": 0
+        },
+        "card": {
+          "observedCalls": 14,
+          "unknownTurns": 0,
+          "complete": true,
+          "payloadComparisonsMeasured": 14,
+          "payloadComparisonsUnknown": 0
+        }
+      },
+      "tokenUsage": {
+        "measuredCalledTurns": 0,
+        "unknownCalledTurns": 0,
+        "knownInputTokens": null,
+        "knownOutputTokens": null,
+        "complete": true
+      }
+    },
+    "after": {
+      "turns": 243,
+      "passed": 233,
+      "rate": 0.9588477366255144,
+      "languageTurns": 226,
+      "cardTurns": 17,
+      "scenarioRuns": 67,
+      "passedScenarioRuns": 57,
+      "uniqueScenarios": 67,
+      "stableScenarios": 57,
+      "firstFailedTurns": 10,
+      "failedWithPriorFailure": 0,
+      "llmCalledTurns": 0,
+      "rawCreateMeasured": 0,
+      "rawCreateWrong": 0,
+      "rawCreateUnknownCalledTurns": 0,
+      "observedRiskFlags": {
+        "purpose_topic_missing": 2
+      },
+      "registrations": {
+        "language": {
+          "observedCalls": 0,
+          "unknownTurns": 0,
+          "complete": true,
+          "payloadComparisonsMeasured": 0,
+          "payloadComparisonsUnknown": 0
+        },
+        "card": {
+          "observedCalls": 14,
+          "unknownTurns": 0,
+          "complete": true,
+          "payloadComparisonsMeasured": 14,
+          "payloadComparisonsUnknown": 0
+        }
+      },
+      "tokenUsage": {
+        "measuredCalledTurns": 0,
+        "unknownCalledTurns": 0,
+        "knownInputTokens": null,
+        "knownOutputTokens": null,
+        "complete": true
+      }
+    }
+  },
+  "datasets": {
+    "boundary": {
+      "before": {
+        "turns": 26,
+        "passed": 26,
+        "rate": 1.0,
+        "languageTurns": 25,
+        "cardTurns": 1,
+        "scenarioRuns": 5,
+        "passedScenarioRuns": 5,
+        "uniqueScenarios": 5,
+        "stableScenarios": 5,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 1,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 1,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 26,
+        "passed": 26,
+        "rate": 1.0,
+        "languageTurns": 25,
+        "cardTurns": 1,
+        "scenarioRuns": 5,
+        "passedScenarioRuns": 5,
+        "uniqueScenarios": 5,
+        "stableScenarios": 5,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 1,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 1,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "core": {
+      "before": {
+        "turns": 108,
+        "passed": 101,
+        "rate": 0.9351851851851852,
+        "languageTurns": 99,
+        "cardTurns": 9,
+        "scenarioRuns": 27,
+        "passedScenarioRuns": 20,
+        "uniqueScenarios": 27,
+        "stableScenarios": 20,
+        "firstFailedTurns": 7,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {
+          "purpose_topic_missing": 2
+        },
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 6,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 6,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 108,
+        "passed": 101,
+        "rate": 0.9351851851851852,
+        "languageTurns": 99,
+        "cardTurns": 9,
+        "scenarioRuns": 27,
+        "passedScenarioRuns": 20,
+        "uniqueScenarios": 27,
+        "stableScenarios": 20,
+        "firstFailedTurns": 7,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {
+          "purpose_topic_missing": 2
+        },
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 6,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 6,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "gf36": {
+      "before": {
+        "turns": 26,
+        "passed": 25,
+        "rate": 0.9615384615384616,
+        "languageTurns": 24,
+        "cardTurns": 2,
+        "scenarioRuns": 10,
+        "passedScenarioRuns": 9,
+        "uniqueScenarios": 10,
+        "stableScenarios": 9,
+        "firstFailedTurns": 1,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 2,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 2,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 26,
+        "passed": 25,
+        "rate": 0.9615384615384616,
+        "languageTurns": 24,
+        "cardTurns": 2,
+        "scenarioRuns": 10,
+        "passedScenarioRuns": 9,
+        "uniqueScenarios": 10,
+        "stableScenarios": 9,
+        "firstFailedTurns": 1,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 2,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 2,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "gf37": {
+      "before": {
+        "turns": 22,
+        "passed": 22,
+        "rate": 1.0,
+        "languageTurns": 18,
+        "cardTurns": 4,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 6,
+        "uniqueScenarios": 6,
+        "stableScenarios": 6,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 4,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 4,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 22,
+        "passed": 22,
+        "rate": 1.0,
+        "languageTurns": 18,
+        "cardTurns": 4,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 6,
+        "uniqueScenarios": 6,
+        "stableScenarios": 6,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 4,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 4,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "lifecycle": {
+      "before": {
+        "turns": 14,
+        "passed": 12,
+        "rate": 0.8571428571428571,
+        "languageTurns": 14,
+        "cardTurns": 0,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 4,
+        "uniqueScenarios": 6,
+        "stableScenarios": 4,
+        "firstFailedTurns": 2,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 14,
+        "passed": 12,
+        "rate": 0.8571428571428571,
+        "languageTurns": 14,
+        "cardTurns": 0,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 4,
+        "uniqueScenarios": 6,
+        "stableScenarios": 4,
+        "firstFailedTurns": 2,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "longzero": {
+      "before": {
+        "turns": 8,
+        "passed": 8,
+        "rate": 1.0,
+        "languageTurns": 8,
+        "cardTurns": 0,
+        "scenarioRuns": 4,
+        "passedScenarioRuns": 4,
+        "uniqueScenarios": 4,
+        "stableScenarios": 4,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 8,
+        "passed": 8,
+        "rate": 1.0,
+        "languageTurns": 8,
+        "cardTurns": 0,
+        "scenarioRuns": 4,
+        "passedScenarioRuns": 4,
+        "uniqueScenarios": 4,
+        "stableScenarios": 4,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "recovery": {
+      "before": {
+        "turns": 12,
+        "passed": 12,
+        "rate": 1.0,
+        "languageTurns": 11,
+        "cardTurns": 1,
+        "scenarioRuns": 3,
+        "passedScenarioRuns": 3,
+        "uniqueScenarios": 3,
+        "stableScenarios": 3,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 1,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 1,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 12,
+        "passed": 12,
+        "rate": 1.0,
+        "languageTurns": 11,
+        "cardTurns": 1,
+        "scenarioRuns": 3,
+        "passedScenarioRuns": 3,
+        "uniqueScenarios": 3,
+        "stableScenarios": 3,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 1,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 1,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    },
+    "runtime": {
+      "before": {
+        "turns": 27,
+        "passed": 27,
+        "rate": 1.0,
+        "languageTurns": 27,
+        "cardTurns": 0,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 6,
+        "uniqueScenarios": 6,
+        "stableScenarios": 6,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      },
+      "after": {
+        "turns": 27,
+        "passed": 27,
+        "rate": 1.0,
+        "languageTurns": 27,
+        "cardTurns": 0,
+        "scenarioRuns": 6,
+        "passedScenarioRuns": 6,
+        "uniqueScenarios": 6,
+        "stableScenarios": 6,
+        "firstFailedTurns": 0,
+        "failedWithPriorFailure": 0,
+        "llmCalledTurns": 0,
+        "rawCreateMeasured": 0,
+        "rawCreateWrong": 0,
+        "rawCreateUnknownCalledTurns": 0,
+        "observedRiskFlags": {},
+        "registrations": {
+          "language": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          },
+          "card": {
+            "observedCalls": 0,
+            "unknownTurns": 0,
+            "complete": true,
+            "payloadComparisonsMeasured": 0,
+            "payloadComparisonsUnknown": 0
+          }
+        },
+        "tokenUsage": {
+          "measuredCalledTurns": 0,
+          "unknownCalledTurns": 0,
+          "knownInputTokens": null,
+          "knownOutputTokens": null,
+          "complete": true
+        }
+      }
+    }
+  },
+  "transitionCounts": {
+    "pass_to_pass": 233,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "fail_to_fail": 10
+  },
+  "transitions": [],
+  "riskChangesIncludingFailToFail": [],
+  "observedRiskRows": [
+    {
+      "datasetLabel": "core",
+      "originalId": "core_03_people_only_completion:4:card",
+      "repeat": 1,
+      "transition": "fail_to_fail",
+      "text": "[独立卡片点击：确认建群]",
+      "beforeSequence": {
+        "firstFailureId": "core_03_people_only_completion:4:card",
+        "isFirstFailure": true,
+        "priorFailedTurns": 0
+      },
+      "afterSequence": {
+        "firstFailureId": "core_03_people_only_completion:4:card",
+        "isFirstFailure": true,
+        "priorFailedTurns": 0
+      },
+      "firstCallInputs": {
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      "beforeRisks": [
+        "purpose_topic_missing"
+      ],
+      "afterRisks": [
+        "purpose_topic_missing"
+      ],
+      "before": {
+        "passed": true,
+        "gf39Passed": false,
+        "errors": [],
+        "gf39Errors": [
+          "purpose_topic_missing"
+        ],
+        "mismatches": [],
+        "stateMismatches": [],
+        "action": "confirm",
+        "rejectionCode": null,
+        "proposedOperations": null,
+        "effectiveOperations": null,
+        "rawCreateObserved": null,
+        "rawCreateCorrect": null,
+        "state": {
+          "displayName": "新品复盘群",
+          "purpose": "",
+          "humanIds": [
+            "finance",
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "agentPolicy": "forbidden",
+          "targetAgents": null,
+          "maxAgents": 3,
+          "targetHumans": null,
+          "maxHumans": null,
+          "targetTotalMembers": null,
+          "maxTotalMembers": null,
+          "dialogueState": "active",
+          "status": "created",
+          "draftCount": 1,
+          "createdGroups": 1,
+          "pendingRequirements": [],
+          "unresolvedReferences": []
+        },
+        "registration": {
+          "newCalls": 1,
+          "expectedMatches": true,
+          "expectedMismatches": [],
+          "calls": [
+            {
+              "draftId": "pgd_b7d8dccccb1eb772e13a559a3186",
+              "projection": {
+                "humanIds": [
+                  "finance",
+                  "owner",
+                  "supply"
+                ],
+                "agentIds": [],
+                "displayName": "新品复盘群",
+                "purpose": "",
+                "pendingRequirementCount": 0
+              },
+              "expectedMatches": true,
+              "expectedMismatches": [],
+              "persistedMatches": true,
+              "persistedMismatches": [],
+              "hasUnresolvedRequirements": false
+            }
+          ]
+        }
+      },
+      "after": {
+        "passed": true,
+        "gf39Passed": false,
+        "errors": [],
+        "gf39Errors": [
+          "purpose_topic_missing"
+        ],
+        "mismatches": [],
+        "stateMismatches": [],
+        "action": "confirm",
+        "rejectionCode": null,
+        "proposedOperations": null,
+        "effectiveOperations": null,
+        "rawCreateObserved": null,
+        "rawCreateCorrect": null,
+        "state": {
+          "displayName": "新品复盘群",
+          "purpose": "",
+          "humanIds": [
+            "finance",
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "agentPolicy": "forbidden",
+          "targetAgents": null,
+          "maxAgents": 3,
+          "targetHumans": null,
+          "maxHumans": null,
+          "targetTotalMembers": null,
+          "maxTotalMembers": null,
+          "dialogueState": "active",
+          "status": "created",
+          "draftCount": 1,
+          "createdGroups": 1,
+          "pendingRequirements": [],
+          "unresolvedReferences": []
+        },
+        "registration": {
+          "newCalls": 1,
+          "expectedMatches": true,
+          "expectedMismatches": [],
+          "calls": [
+            {
+              "draftId": "pgd_b7d8dccccb1eb772e13a559a3186",
+              "projection": {
+                "humanIds": [
+                  "finance",
+                  "owner",
+                  "supply"
+                ],
+                "agentIds": [],
+                "displayName": "新品复盘群",
+                "purpose": "",
+                "pendingRequirementCount": 0
+              },
+              "expectedMatches": true,
+              "expectedMismatches": [],
+              "persistedMatches": true,
+              "persistedMismatches": [],
+              "hasUnresolvedRequirements": false
+            }
+          ]
+        }
+      },
+      "beforeOriginalRowSha256": "7e11d523f4833fc62acd71b3fa643313943dcb6598f8b4dd16521670916063af",
+      "afterOriginalRowSha256": "55c097c264eeb7857a71ac588d8c1f2acbd5073c175564bb7a97ae2825df5b76"
+    },
+    {
+      "datasetLabel": "core",
+      "originalId": "core_27_latest_nine_utterances_full_chain:9:card",
+      "repeat": 1,
+      "transition": "fail_to_fail",
+      "text": "[独立卡片点击：确认建群]",
+      "beforeSequence": {
+        "firstFailureId": "core_27_latest_nine_utterances_full_chain:9:card",
+        "isFirstFailure": true,
+        "priorFailedTurns": 0
+      },
+      "afterSequence": {
+        "firstFailureId": "core_27_latest_nine_utterances_full_chain:9:card",
+        "isFirstFailure": true,
+        "priorFailedTurns": 0
+      },
+      "firstCallInputs": {
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      "beforeRisks": [
+        "purpose_topic_missing"
+      ],
+      "afterRisks": [
+        "purpose_topic_missing"
+      ],
+      "before": {
+        "passed": true,
+        "gf39Passed": false,
+        "errors": [],
+        "gf39Errors": [
+          "purpose_topic_missing"
+        ],
+        "mismatches": [],
+        "stateMismatches": [],
+        "action": "confirm",
+        "rejectionCode": null,
+        "proposedOperations": null,
+        "effectiveOperations": null,
+        "rawCreateObserved": null,
+        "rawCreateCorrect": null,
+        "state": {
+          "displayName": "LLM辅助智能驾驶讨论群",
+          "purpose": "",
+          "humanIds": [
+            "cha",
+            "owner",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "agentPolicy": "requested",
+          "targetAgents": 4,
+          "maxAgents": 3,
+          "targetHumans": null,
+          "maxHumans": null,
+          "targetTotalMembers": null,
+          "maxTotalMembers": null,
+          "dialogueState": "active",
+          "status": "created",
+          "draftCount": 1,
+          "createdGroups": 1,
+          "pendingRequirements": [],
+          "unresolvedReferences": []
+        },
+        "registration": {
+          "newCalls": 1,
+          "expectedMatches": true,
+          "expectedMismatches": [],
+          "calls": [
+            {
+              "draftId": "pgd_63de9f78f0fbd64d45b8ad92a4e6",
+              "projection": {
+                "humanIds": [
+                  "cha",
+                  "owner",
+                  "shilei"
+                ],
+                "agentIds": [
+                  "stub-3-1",
+                  "stub-3-2",
+                  "stub-3-3",
+                  "stub-3-4"
+                ],
+                "displayName": "LLM辅助智能驾驶讨论群",
+                "purpose": "",
+                "pendingRequirementCount": 0
+              },
+              "expectedMatches": true,
+              "expectedMismatches": [],
+              "persistedMatches": true,
+              "persistedMismatches": [],
+              "hasUnresolvedRequirements": false
+            }
+          ]
+        }
+      },
+      "after": {
+        "passed": true,
+        "gf39Passed": false,
+        "errors": [],
+        "gf39Errors": [
+          "purpose_topic_missing"
+        ],
+        "mismatches": [],
+        "stateMismatches": [],
+        "action": "confirm",
+        "rejectionCode": null,
+        "proposedOperations": null,
+        "effectiveOperations": null,
+        "rawCreateObserved": null,
+        "rawCreateCorrect": null,
+        "state": {
+          "displayName": "LLM辅助智能驾驶讨论群",
+          "purpose": "",
+          "humanIds": [
+            "cha",
+            "owner",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "agentPolicy": "requested",
+          "targetAgents": 4,
+          "maxAgents": 3,
+          "targetHumans": null,
+          "maxHumans": null,
+          "targetTotalMembers": null,
+          "maxTotalMembers": null,
+          "dialogueState": "active",
+          "status": "created",
+          "draftCount": 1,
+          "createdGroups": 1,
+          "pendingRequirements": [],
+          "unresolvedReferences": []
+        },
+        "registration": {
+          "newCalls": 1,
+          "expectedMatches": true,
+          "expectedMismatches": [],
+          "calls": [
+            {
+              "draftId": "pgd_63de9f78f0fbd64d45b8ad92a4e6",
+              "projection": {
+                "humanIds": [
+                  "cha",
+                  "owner",
+                  "shilei"
+                ],
+                "agentIds": [
+                  "stub-3-1",
+                  "stub-3-2",
+                  "stub-3-3",
+                  "stub-3-4"
+                ],
+                "displayName": "LLM辅助智能驾驶讨论群",
+                "purpose": "",
+                "pendingRequirementCount": 0
+              },
+              "expectedMatches": true,
+              "expectedMismatches": [],
+              "persistedMatches": true,
+              "persistedMismatches": [],
+              "hasUnresolvedRequirements": false
+            }
+          ]
+        }
+      },
+      "beforeOriginalRowSha256": "3da776c0b7132637eb2f9f5c2a967dcd790f6150b9fc6ebcf33a80fa8179d452",
+      "afterOriginalRowSha256": "9fb6b7e764b72287c27ee0500560b468e8ce36e3738594f95509e485fde78fe6"
+    }
+  ],
+  "scenarioRuns": {
+    "before": [
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_colloquial_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_control_interruption",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_count_select",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_name_purpose",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_noncommands",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_01_open_ended_to_exact_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_02_spoken_count_and_roster_changes",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_03_people_only_completion",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_03_people_only_completion:4:card"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_04_opt_in_after_human_draft",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_05_opt_out_after_selection",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_06_exact_then_ceiling",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_07_lower_ceiling_releases_old_target",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_07_lower_ceiling_releases_old_target:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_08_ceiling_is_not_actual_count",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_08_ceiling_is_not_actual_count:2"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_09_delta_from_selected_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_10_more_schemes_not_more_agents",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_10_more_schemes_not_more_agents:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_11_refresh_keeps_constraints",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_12_human_ceiling_does_not_delete_names",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_13_total_human_agent_limits_are_distinct",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_14_remove_user_limit_not_safety_limit",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_14_remove_user_limit_not_safety_limit:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_15_rename_preserves_purpose",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_16_purpose_change_invalidates_old_selection",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_17_compound_remove_add",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_18_unknown_name_not_silently_invited",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_19_same_name_clarification",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_20_selection_without_creation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_21_select_and_create_blocked_by_unknown",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_22_pause_chitchat_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_23_dormant_explicit_then_short_correction",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_24_hypothetical_is_not_authorization",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_24_hypothetical_is_not_authorization:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_25_stale_card_cannot_confirm_new_roster",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_26_ambiguous_quantity_subject",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_27_latest_nine_utterances_full_chain",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_27_latest_nine_utterances_full_chain:9:card"
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_active_resume_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_empty_resume",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "gf36_empty_resume:1"
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_empty_start_query",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_expired_explicit_return",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_multi_reference",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_pause_chat_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_paused_lookup_resume_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_quoted_control",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_separate_draft",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_title_is_data",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_field_source_isolation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_keep_only_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_preserve_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_resume_defer_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_select_integer_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_separate_fields_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "empty_context_chitchat_then_start",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "empty_context_chitchat_then_start:2"
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "first_explicit_agent_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "first_human_pause_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_explicit_separate_draft",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "paused_explicit_separate_draft:1"
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_name_contains_control",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_read_then_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_purpose_and_name",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_purpose_then_rename",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_quoted_actions_are_field_data",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "zero_target_complete_then_query",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "query_current_fields_without_mutation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "recover_compound_partial_then_complete",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "resolve_one_pending_preserves_another",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_first_group_boundary",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_noncommands",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_synonyms",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_word_inside_fields",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_retry_keeps_quantity",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_start_to_compound_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      }
+    ],
+    "after": [
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_colloquial_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_control_interruption",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_count_select",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_name_purpose",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "scenarioId": "boundary_noncommands",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_01_open_ended_to_exact_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_02_spoken_count_and_roster_changes",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_03_people_only_completion",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_03_people_only_completion:4:card"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_04_opt_in_after_human_draft",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_05_opt_out_after_selection",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_06_exact_then_ceiling",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_07_lower_ceiling_releases_old_target",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_07_lower_ceiling_releases_old_target:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_08_ceiling_is_not_actual_count",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_08_ceiling_is_not_actual_count:2"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_09_delta_from_selected_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_10_more_schemes_not_more_agents",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_10_more_schemes_not_more_agents:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_11_refresh_keeps_constraints",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_12_human_ceiling_does_not_delete_names",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_13_total_human_agent_limits_are_distinct",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_14_remove_user_limit_not_safety_limit",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_14_remove_user_limit_not_safety_limit:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_15_rename_preserves_purpose",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_16_purpose_change_invalidates_old_selection",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_17_compound_remove_add",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_18_unknown_name_not_silently_invited",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_19_same_name_clarification",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_20_selection_without_creation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_21_select_and_create_blocked_by_unknown",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_22_pause_chitchat_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_23_dormant_explicit_then_short_correction",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_24_hypothetical_is_not_authorization",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_24_hypothetical_is_not_authorization:1"
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_25_stale_card_cannot_confirm_new_roster",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_26_ambiguous_quantity_subject",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "core",
+        "scenarioId": "core_27_latest_nine_utterances_full_chain",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "core_27_latest_nine_utterances_full_chain:9:card"
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_active_resume_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_empty_resume",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "gf36_empty_resume:1"
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_empty_start_query",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_expired_explicit_return",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_multi_reference",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_pause_chat_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_paused_lookup_resume_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_quoted_control",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_separate_draft",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "scenarioId": "gf36_title_is_data",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_field_source_isolation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_keep_only_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_preserve_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_resume_defer_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_select_integer_query_create",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "scenarioId": "gf37_chain_separate_fields_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "empty_context_chitchat_then_start",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "empty_context_chitchat_then_start:2"
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "first_explicit_agent_team",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "first_human_pause_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_explicit_separate_draft",
+        "repeat": 1,
+        "passed": false,
+        "failedTurns": 1,
+        "firstFailureId": "paused_explicit_separate_draft:1"
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_name_contains_control",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "scenarioId": "paused_read_then_resume",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_purpose_and_name",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_purpose_then_rename",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "long_quoted_actions_are_field_data",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "scenarioId": "zero_target_complete_then_query",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "query_current_fields_without_mutation",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "recover_compound_partial_then_complete",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "scenarioId": "resolve_one_pending_preserves_another",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_first_group_boundary",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_noncommands",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_synonyms",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_remove_word_inside_fields",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_retry_keeps_quantity",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "scenarioId": "runtime_start_to_compound_members",
+        "repeat": 1,
+        "passed": true,
+        "failedTurns": 0,
+        "firstFailureId": null
+      }
+    ]
+  },
+  "firstCallInputComparison": {
+    "same": 0,
+    "different": 0,
+    "unknown": 243,
+    "pairs": [
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_colloquial_members:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_colloquial_members:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_colloquial_members:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_colloquial_members:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_colloquial_members:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_control_interruption:5:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_count_select:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_count_select:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_count_select:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_count_select:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_count_select:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_name_purpose:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_name_purpose:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_name_purpose:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_name_purpose:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_name_purpose:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_noncommands:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_noncommands:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_noncommands:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_noncommands:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "boundary",
+        "originalId": "boundary_noncommands:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_01_open_ended_to_exact_team:6",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_02_spoken_count_and_roster_changes:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_02_spoken_count_and_roster_changes:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_02_spoken_count_and_roster_changes:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_02_spoken_count_and_roster_changes:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_03_people_only_completion:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_03_people_only_completion:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_03_people_only_completion:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_03_people_only_completion:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_03_people_only_completion:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_04_opt_in_after_human_draft:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_04_opt_in_after_human_draft:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_04_opt_in_after_human_draft:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_05_opt_out_after_selection:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_05_opt_out_after_selection:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_05_opt_out_after_selection:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_06_exact_then_ceiling:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_06_exact_then_ceiling:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_06_exact_then_ceiling:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_07_lower_ceiling_releases_old_target:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_07_lower_ceiling_releases_old_target:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_07_lower_ceiling_releases_old_target:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_08_ceiling_is_not_actual_count:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_08_ceiling_is_not_actual_count:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_08_ceiling_is_not_actual_count:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_09_delta_from_selected_team:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_09_delta_from_selected_team:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_09_delta_from_selected_team:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_10_more_schemes_not_more_agents:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_10_more_schemes_not_more_agents:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_10_more_schemes_not_more_agents:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_11_refresh_keeps_constraints:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_11_refresh_keeps_constraints:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_11_refresh_keeps_constraints:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_12_human_ceiling_does_not_delete_names:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_12_human_ceiling_does_not_delete_names:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_12_human_ceiling_does_not_delete_names:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_12_human_ceiling_does_not_delete_names:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_13_total_human_agent_limits_are_distinct:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_13_total_human_agent_limits_are_distinct:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_13_total_human_agent_limits_are_distinct:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_13_total_human_agent_limits_are_distinct:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_14_remove_user_limit_not_safety_limit:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_14_remove_user_limit_not_safety_limit:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_14_remove_user_limit_not_safety_limit:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_15_rename_preserves_purpose:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_15_rename_preserves_purpose:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_15_rename_preserves_purpose:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_16_purpose_change_invalidates_old_selection:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_16_purpose_change_invalidates_old_selection:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_16_purpose_change_invalidates_old_selection:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_17_compound_remove_add:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_17_compound_remove_add:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_17_compound_remove_add:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:2:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_18_unknown_name_not_silently_invited:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_19_same_name_clarification:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_19_same_name_clarification:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_19_same_name_clarification:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_20_selection_without_creation:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_20_selection_without_creation:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_20_selection_without_creation:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_20_selection_without_creation:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:2:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_21_select_and_create_blocked_by_unknown:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_22_pause_chitchat_resume:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_22_pause_chitchat_resume:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_22_pause_chitchat_resume:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_22_pause_chitchat_resume:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_23_dormant_explicit_then_short_correction:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_23_dormant_explicit_then_short_correction:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_23_dormant_explicit_then_short_correction:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_24_hypothetical_is_not_authorization:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_24_hypothetical_is_not_authorization:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_24_hypothetical_is_not_authorization:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_25_stale_card_cannot_confirm_new_roster:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_26_ambiguous_quantity_subject:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_26_ambiguous_quantity_subject:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_26_ambiguous_quantity_subject:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_26_ambiguous_quantity_subject:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:6",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:7",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:8",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:9",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "core",
+        "originalId": "core_27_latest_nine_utterances_full_chain:9:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_active_resume_query_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_active_resume_query_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_active_resume_query_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_active_resume_query_create:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_empty_resume:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_empty_start_query:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_empty_start_query:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_expired_explicit_return:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_expired_explicit_return:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_expired_explicit_return:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_multi_reference:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_pause_chat_resume:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_pause_chat_resume:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_pause_chat_resume:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_pause_chat_resume:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_paused_lookup_resume_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_paused_lookup_resume_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_paused_lookup_resume_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_paused_lookup_resume_create:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_paused_lookup_resume_create:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_quoted_control:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_quoted_control:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_separate_draft:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_separate_draft:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_title_is_data:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf36",
+        "originalId": "gf36_title_is_data:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_field_source_isolation:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_field_source_isolation:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_field_source_isolation:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_keep_only_query_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_keep_only_query_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_keep_only_query_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_keep_only_query_create:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_preserve_query_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_preserve_query_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_preserve_query_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_preserve_query_create:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_resume_defer_query_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_resume_defer_query_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_resume_defer_query_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_resume_defer_query_create:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_select_integer_query_create:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_select_integer_query_create:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_select_integer_query_create:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_select_integer_query_create:3:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_separate_fields_members:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_separate_fields_members:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "gf37",
+        "originalId": "gf37_chain_separate_fields_members:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "empty_context_chitchat_then_start:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "empty_context_chitchat_then_start:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_explicit_agent_team:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_explicit_agent_team:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_human_pause_resume:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_human_pause_resume:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_human_pause_resume:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_human_pause_resume:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "first_human_pause_resume:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "paused_explicit_separate_draft:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "paused_name_contains_control:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "paused_name_contains_control:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "paused_read_then_resume:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "lifecycle",
+        "originalId": "paused_read_then_resume:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_purpose_and_name:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_purpose_and_name:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_purpose_then_rename:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_purpose_then_rename:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_quoted_actions_are_field_data:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "long_quoted_actions_are_field_data:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "zero_target_complete_then_query:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "longzero",
+        "originalId": "zero_target_complete_then_query:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "query_current_fields_without_mutation:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "query_current_fields_without_mutation:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "query_current_fields_without_mutation:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "query_current_fields_without_mutation:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "recover_compound_partial_then_complete:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "recover_compound_partial_then_complete:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "recover_compound_partial_then_complete:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "recover_compound_partial_then_complete:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "recover_compound_partial_then_complete:4:card",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "resolve_one_pending_preserves_another:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "resolve_one_pending_preserves_another:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "recovery",
+        "originalId": "resolve_one_pending_preserves_another:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_first_group_boundary:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_first_group_boundary:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_first_group_boundary:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_noncommands:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_noncommands:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_noncommands:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_noncommands:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_noncommands:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_synonyms:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_synonyms:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_synonyms:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_synonyms:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_synonyms:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_word_inside_fields:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_word_inside_fields:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_word_inside_fields:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_remove_word_inside_fields:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_retry_keeps_quantity:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_retry_keeps_quantity:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_retry_keeps_quantity:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:1",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:2",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:3",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:4",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:5",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:6",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      },
+      {
+        "datasetLabel": "runtime",
+        "originalId": "runtime_start_to_compound_members:7",
+        "repeat": 1,
+        "before": null,
+        "after": null,
+        "allThreeSame": null
+      }
+    ]
+  },
+  "hostSummary": {
+    "before": {
+      "scenarioRuns": 67,
+      "turnRuns": 243,
+      "passedTurns": 235,
+      "passedScenarios": 59,
+      "turnSuccessRate": 0.9670781893004116,
+      "legacyStrictPassedTurns": 233,
+      "legacyStrictPassedScenarios": 57,
+      "legacyStrictTurnSuccessRate": 0.9588477366255144,
+      "blockAppendCompatibilityPassedTurns": 235,
+      "blockAppendCompatibilityPassedScenarios": 59,
+      "blockAppendCompatibilityTurnSuccessRate": 0.9670781893004116,
+      "blockAppendCompatibilityPassDelta": 0,
+      "blockAppendCompatibilityFalseMutationRate": 0.05405405405405406,
+      "legacyStrictFalseMutationTurns": 6,
+      "legacyStrictUnauthorizedPersistedMutationTurns": 6,
+      "legacyStrictFalseMutationRate": 0.08108108108108109,
+      "operationMeasuredTurns": 243,
+      "operationAccuracy": 0.9835390946502057,
+      "stateMeasuredTurns": 243,
+      "stateAccuracy": 0.9835390946502057,
+      "scenarioSuccessRate": 0.8805970149253731,
+      "languageAccuracy": null,
+      "liveSmallParserWorkflowSuccessRate": null,
+      "routeMeasuredTurns": 240,
+      "routeAccuracy": 0.9958333333333333,
+      "quantityMeasuredTurns": 99,
+      "quantityCorrectness": 0.9797979797979798,
+      "readonlyTurns": 74,
+      "falseMutationRate": 0.05405405405405406,
+      "falseMutationAttemptRate": 0.013513513513513514,
+      "mutatingTurns": 169,
+      "overEditRate": 0.0,
+      "anyUnauthorizedMutationRate": 0.01646090534979424,
+      "unauthorizedPersistedMutationTurns": 4,
+      "allowedClarificationMetadataTurns": 0,
+      "creationProhibitedTurns": 193,
+      "unexpectedCreationTurns": 0,
+      "unexpectedCreationRate": 0.0,
+      "registrationAudit": {
+        "schemaVersion": "participant-registration-audit-summary/1",
+        "affectsLegacyScore": false,
+        "measuredReplayTurns": 243,
+        "actualRegistrarCalls": 14,
+        "repeatedDraftCalls": 0,
+        "callsWithUnresolvedRequirements": 0,
+        "persistedPayloadMismatchCalls": 0,
+        "persistedDraftMissingCalls": 0,
+        "expectedMeasuredTurns": 243,
+        "expectedMismatchTurns": 0,
+        "expectedMismatchCalls": 0
+      },
+      "semanticRequestedTurns": 171,
+      "semanticRequestRatio": 0.7037037037037037,
+      "llmCalledTurns": 0,
+      "llmCallRatio": 0.0,
+      "recommendationStubCalls": 35,
+      "recommendationRealCalls": 0,
+      "upstreamContaminatedTurns": 9,
+      "uncontaminatedFailedTurns": 8,
+      "quantityByType": {
+        "exact_target": {
+          "turns": 69,
+          "correct": 67
+        },
+        "ceiling": {
+          "turns": 44,
+          "correct": 42
+        },
+        "selected_count": {
+          "turns": 39,
+          "correct": 39
+        },
+        "proposal_count": {
+          "turns": 6,
+          "correct": 5
+        }
+      },
+      "latencyMs": {
+        "p50": 8.203,
+        "p95": 10.791
+      },
+      "errorCategories": {
+        "false_mutation": 4,
+        "state_mismatch": 4,
+        "operation_mismatch": 4,
+        "fastpath_semantic_mismatch": 3,
+        "route_mismatch": 1
+      },
+      "tokenUsage": {
+        "measuredTurns": 0,
+        "unknownTurns": 243,
+        "inputTokens": null,
+        "outputTokens": null,
+        "currencyCost": null
+      }
+    },
+    "after": {
+      "scenarioRuns": 67,
+      "turnRuns": 243,
+      "passedTurns": 235,
+      "passedScenarios": 59,
+      "turnSuccessRate": 0.9670781893004116,
+      "legacyStrictPassedTurns": 233,
+      "legacyStrictPassedScenarios": 57,
+      "legacyStrictTurnSuccessRate": 0.9588477366255144,
+      "blockAppendCompatibilityPassedTurns": 235,
+      "blockAppendCompatibilityPassedScenarios": 59,
+      "blockAppendCompatibilityTurnSuccessRate": 0.9670781893004116,
+      "blockAppendCompatibilityPassDelta": 0,
+      "blockAppendCompatibilityFalseMutationRate": 0.05405405405405406,
+      "legacyStrictFalseMutationTurns": 6,
+      "legacyStrictUnauthorizedPersistedMutationTurns": 6,
+      "legacyStrictFalseMutationRate": 0.08108108108108109,
+      "operationMeasuredTurns": 243,
+      "operationAccuracy": 0.9835390946502057,
+      "stateMeasuredTurns": 243,
+      "stateAccuracy": 0.9835390946502057,
+      "scenarioSuccessRate": 0.8805970149253731,
+      "languageAccuracy": null,
+      "liveSmallParserWorkflowSuccessRate": null,
+      "routeMeasuredTurns": 240,
+      "routeAccuracy": 0.9958333333333333,
+      "quantityMeasuredTurns": 99,
+      "quantityCorrectness": 0.9797979797979798,
+      "readonlyTurns": 74,
+      "falseMutationRate": 0.05405405405405406,
+      "falseMutationAttemptRate": 0.013513513513513514,
+      "mutatingTurns": 169,
+      "overEditRate": 0.0,
+      "anyUnauthorizedMutationRate": 0.01646090534979424,
+      "unauthorizedPersistedMutationTurns": 4,
+      "allowedClarificationMetadataTurns": 0,
+      "creationProhibitedTurns": 193,
+      "unexpectedCreationTurns": 0,
+      "unexpectedCreationRate": 0.0,
+      "registrationAudit": {
+        "schemaVersion": "participant-registration-audit-summary/1",
+        "affectsLegacyScore": false,
+        "measuredReplayTurns": 243,
+        "actualRegistrarCalls": 14,
+        "repeatedDraftCalls": 0,
+        "callsWithUnresolvedRequirements": 0,
+        "persistedPayloadMismatchCalls": 0,
+        "persistedDraftMissingCalls": 0,
+        "expectedMeasuredTurns": 243,
+        "expectedMismatchTurns": 0,
+        "expectedMismatchCalls": 0
+      },
+      "semanticRequestedTurns": 171,
+      "semanticRequestRatio": 0.7037037037037037,
+      "llmCalledTurns": 0,
+      "llmCallRatio": 0.0,
+      "recommendationStubCalls": 35,
+      "recommendationRealCalls": 0,
+      "upstreamContaminatedTurns": 9,
+      "uncontaminatedFailedTurns": 8,
+      "quantityByType": {
+        "exact_target": {
+          "turns": 69,
+          "correct": 67
+        },
+        "ceiling": {
+          "turns": 44,
+          "correct": 42
+        },
+        "selected_count": {
+          "turns": 39,
+          "correct": 39
+        },
+        "proposal_count": {
+          "turns": 6,
+          "correct": 5
+        }
+      },
+      "latencyMs": {
+        "p50": 8.074,
+        "p95": 11.024
+      },
+      "errorCategories": {
+        "false_mutation": 4,
+        "state_mismatch": 4,
+        "operation_mismatch": 4,
+        "fastpath_semantic_mismatch": 3,
+        "route_mismatch": 1
+      },
+      "tokenUsage": {
+        "measuredTurns": 0,
+        "unknownTurns": 243,
+        "inputTokens": null,
+        "outputTokens": null,
+        "currencyCost": null
+      }
+    }
+  },
+  "limitations": [
+    "All passed flags and gold remain those of the supplied reports; this analyzer does not rescore.",
+    "First-failure and prior-failure counts describe sequence, not causal propagation.",
+    "Same first-call hashes do not prove identical provider sampling conditions or establish cause.",
+    "Source freeze and gold hashes validate recorded report evidence, not independent authenticity.",
+    "Full semantic accuracy and unobserved token/registration data remain unknown; real IM/ranking are not tested.",
+    "Summaries truncate long values; original row hashes and input reports remain the complete evidence."
+  ],
+  "inputs": {
+    "before": {
+      "path": "D:\\dev\\MAOS\\gmagent\\.tmp\\group-formation-integration-20260911\\reports\\20260922_gf39_card_baseline_offline_v1.json",
+      "sha256": "e2225d6aee1b6c2288964401c99953b330a0ff6f9452d328b20d48273a7d910a"
+    },
+    "after": {
+      "path": "D:\\dev\\MAOS\\gmagent\\.tmp\\group-formation-integration-20260911\\reports\\20260922_gf39_card_candidate_offline_v1.json",
+      "sha256": "fb466613d1a8d535ccd7d52736639991a34b1ed20a4b26f8ee40187f47c457d7"
+    }
+  }
+}

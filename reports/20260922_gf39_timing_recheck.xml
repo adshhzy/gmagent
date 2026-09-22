@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.652" timestamp="2026-09-22T19:36:23.496712+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_group_formation_im_client" name="test_wait_retains_receipt_without_reposting_on_timeout" time="0.028"><failure message="AssertionError: assert [] == ['GET']&#10;  &#10;  Right contains one more item: 'GET'&#10;  Use -v to get more diff">def test_wait_retains_receipt_without_reposting_on_timeout():
+        calls = []
+        async def run():
+            async def slow(request):
+                calls.append(request.method)
+                await asyncio.sleep(1)
+                return httpx.Response(200, json={"receiptId": "r", "status": "processing"})
+            async with httpx.AsyncClient(transport=httpx.MockTransport(slow), base_url="http://test") as http:
+                pending = classify_response({"receiptId": "r", "status": "queued"})
+                result = await FormationIMClient(http).wait(pending, timeout=0.03, poll_interval=0.01)
+                assert result.receipt_id == "r" and not result.allow_generic_fallback
+                assert result.disposition == "pending"
+        asyncio.run(run())
+&gt;       assert calls == ["GET"]
+E       AssertionError: assert [] == ['GET']
+E         
+E         Right contains one more item: 'GET'
+E         Use -v to get more diff
+
+tests\test_group_formation_im_client.py:49: AssertionError</failure></testcase></testsuite></testsuites>

@@ -62,8 +62,12 @@ def readonly_failure(context, edit):
     return bool(proposal.ops) and all(
         operation.op == "query" and not operation.protocol_errors()
         and operation.evidence in context.text
-        and (operation.value is None or (isinstance(operation.value, list)
-             and all(type(index) is int and index >= 1 for index in operation.value)))
+        # The existing query protocol accepts one integer or a nonempty list.
+        # A valid index missing from the current proposals is a failed read,
+        # not unfinished business. Malformed values still prove nothing.
+        and (operation.value is None or (type(operation.value) is int and operation.value >= 1)
+             or (isinstance(operation.value, list) and bool(operation.value)
+                 and all(type(index) is int and index >= 1 for index in operation.value)))
         for operation in proposal.ops)
 
 

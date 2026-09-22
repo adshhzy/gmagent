@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "gf39-pytest-comparison/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "before": {
+    "passed": 3869,
+    "failed": 1100
+  },
+  "after": {
+    "passed": 3868,
+    "failed": 1101
+  },
+  "sharedCases": 4969,
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "afterRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "failure": "E   AssertionError: assert [] == ['GET']\n      \n      Right contains one more item: 'GET'\n      Use -v to get more diff"
+    }
+  ],
+  "newCases": [],
+  "removedCases": [],
+  "newSharedFailures": 1,
+  "sourceHashes": {
+    "before": "07d28cd8d63f1468073b0f820d428f536b1fefb355f6a304ae4f47a17962be18",
+    "after": "dd35bc8b7cf61787f88498b016d8b7e1747a818989c94c8af94126118f6778de"
+  },
+  "limitations": [
+    "JUnit status comparison is not model accuracy or semantic attribution.",
+    "Runtime timestamp normalization applies only to the documented legacy parameterized test.",
+    "Same failed status may conceal a changed failure cause; review raw XML for touched areas."
+  ]
+}

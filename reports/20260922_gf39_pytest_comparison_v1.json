@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "gf39-pytest-comparison/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "before": {
+    "passed": 3868,
+    "failed": 1101
+  },
+  "after": {
+    "passed": 3915,
+    "failed": 1100
+  },
+  "sharedCases": 4969,
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": "failed",
+      "after": "passed",
+      "beforeRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "afterRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "failure": null
+    }
+  ],
+  "newCases": [
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_duplicate_identity_is_rejected",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_duplicate_identity_is_rejected",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_empty_report_is_not_success",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_empty_report_is_not_success",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_failed_error_skipped_and_new_are_not_passes",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_failed_error_skipped_and_new_are_not_passes",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_only_exact_legacy_timestamp_parameter_is_normalized",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_only_exact_legacy_timestamp_parameter_is_normalized",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[99]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[99]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[indices1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[indices1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[mixed]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[mixed]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[unknown]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[unknown]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[0]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[99]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[99]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[True]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices0]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices3]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices3]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices4]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices4]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices6]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices6]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices8]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices8]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices9]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices9]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-candidates]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-candidates]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-compare]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-compare]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-status]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-status]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-why]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-why]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-candidates]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-candidates]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-compare]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-compare]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-status]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-status]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-why]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-why]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[ask]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[ask]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[empty_ops]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[empty_ops]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[extra_field]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[extra_field]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_mode]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_mode]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_target]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_target]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_audit]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_audit]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_evidence]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_evidence]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[route]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[route]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-indices2]",
+      "status": "passed",
+      "failure": null
+    }
+  ],
+  "removedCases": [],
+  "newSharedFailures": 0,
+  "sourceHashes": {
+    "before": "dd35bc8b7cf61787f88498b016d8b7e1747a818989c94c8af94126118f6778de",
+    "after": "9443d34a38e293f6f36e0e14c2f34331f6b24938e2e41ba470dc04b041b4681c"
+  },
+  "limitations": [
+    "JUnit status comparison is not model accuracy or semantic attribution.",
+    "Runtime timestamp normalization applies only to the documented legacy parameterized test.",
+    "Same failed status may conceal a changed failure cause; review raw XML for touched areas."
+  ]
+}

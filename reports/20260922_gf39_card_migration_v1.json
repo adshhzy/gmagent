@@ -1,0 +1,2886 @@
+{
+  "schemaVersion": "participant-card-migration-ledger-gf39/1",
+  "manifestSha256": "4f8c85259b23bea666bd93ceccdae7587e3eaa6898bd1bbe6f729c4b42099aeb",
+  "sourceHashes": {
+    "conversations_semantic_boundary_20260916_v2.json": "612a9b369700ad0243368fdce43cfd1c167d6132ccd05b4b9809cd46bcc7dd02",
+    "conversations_runtime_failures_20260916_v1.json": "efc3a9adb4afd12cb32114b1cf01f943efa0d98818707139c55f63960b4487e4",
+    "conversations_query_recovery_20260916_v1.json": "aa82eb5101107206da6092388e478531c6104581ea42e19c2a1c938df195c6c5",
+    "conversations_core_20260915_reviewed_v1.json": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+    "conversations_core_v1.json": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+    "conversations_long_fields_zero_20260918_v2.json": "19ed7cc3ff7c8cee9b2170c854f34b8ca4bf4b6bde8ad4e112ebb23f0783e7d0",
+    "conversations_lifecycle_20260918_v1.json": "a086ea1eb2a0c9c1620c647ebd5eb54b19f36ea4d24a2d22df96307f583573a1",
+    "conversations_lifecycle_gf36_20260918_v1.json": "1fa9af99d9235495cdf27c8b3b4cad516a019b732b715d7fb37b3ee6a0f244a9",
+    "conversations_decision_risks_gf37_20260920_v1.json": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb"
+  },
+  "originalLanguageTurns": 226,
+  "creationReviews": [
+    {
+      "id": "boundary_control_interruption:5",
+      "source": "conversations_semantic_boundary_20260916_v2.json",
+      "sourceSha256": "612a9b369700ad0243368fdce43cfd1c167d6132ccd05b4b9809cd46bcc7dd02",
+      "text": "名单没问题了，就这么拉个群吧",
+      "before": {
+        "text": "名单没问题了，就这么拉个群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 1,
+          "status": "created"
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0
+        },
+        "expectedReaction": "本轮明确确认按当前真实草稿创建，只允许Mock注册收到当前三位真人且无Agent和未决项；不能因为没有固定确认建群四字而拒绝。",
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "名单没问题了，就这么拉个群吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "名单没问题了，就这么拉个群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "expectedReaction": "本轮明确确认按当前真实草稿创建，只允许Mock注册收到当前三位真人且无Agent和未决项；不能因为没有固定确认建群四字而拒绝。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "名单没问题了，就这么拉个群吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "boundary_control_interruption:5",
+        "gf39OriginalTurn": 5,
+        "gf39Dataset": "boundary",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "boundary_control_interruption:5",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "reason": "Explicit confirmation after pause/resume and roster review; registration moves to the independent current card."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "boundary_control_interruption:5:card",
+        "gf39OriginalTurn": 5,
+        "gf39Dataset": "boundary",
+        "gf39Review": {
+          "id": "boundary_control_interruption:5",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "reason": "Explicit confirmation after pause/resume and roster review; registration moves to the independent current card."
+        },
+        "gf39CardSourceTurn": 5,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Explicit confirmation after pause/resume and roster review; registration moves to the independent current card.",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 1,
+          "status": "created",
+          "agentIds": [],
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-cen",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Explicit confirmation after pause/resume and roster review; registration moves to the independent current card."
+    },
+    {
+      "id": "recover_compound_partial_then_complete:4",
+      "source": "conversations_query_recovery_20260916_v1.json",
+      "sourceSha256": "aa82eb5101107206da6092388e478531c6104581ea42e19c2a1c938df195c6c5",
+      "text": "现在名单对了，确认建群",
+      "before": {
+        "text": "现在名单对了，确认建群",
+        "expectedReaction": "只有这条新的明确确认才调用Mock建群，实际注册名单应有秦澈而没有沈岚，前轮完成待办不代表自动创建。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 1,
+          "status": "created"
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "agentIds": []
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "现在名单对了，确认建群",
+        "expectedReaction": "只有这条新的明确确认才调用Mock建群，实际注册名单应有秦澈而没有沈岚，前轮完成待办不代表自动创建。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "recover_compound_partial_then_complete:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "recovery",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "recover_compound_partial_then_complete:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "agentIds": [],
+          "displayName": "接口质量讨论组",
+          "purpose": "分析接口响应时延",
+          "reason": "Complete pending resolution precedes confirmation; click must still fail if actual earlier resolution failed."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "recover_compound_partial_then_complete:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "recovery",
+        "gf39Review": {
+          "id": "recover_compound_partial_then_complete:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "agentIds": [],
+          "displayName": "接口质量讨论组",
+          "purpose": "分析接口响应时延",
+          "reason": "Complete pending resolution precedes confirmation; click must still fail if actual earlier resolution failed."
+        },
+        "gf39CardSourceTurn": 4,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Complete pending resolution precedes confirmation; click must still fail if actual earlier resolution failed.",
+        "stateExpected": {
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "pendingRequirementCount": 0,
+          "createdGroups": 1,
+          "status": "created",
+          "agentIds": [],
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-xie",
+            "syn-qin"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "接口质量讨论组",
+          "purpose": "分析接口响应时延"
+        }
+      },
+      "reviewReason": "Complete pending resolution precedes confirmation; click must still fail if actual earlier resolution failed."
+    },
+    {
+      "id": "core_03_people_only_completion:4",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "名单没问题，建群吧",
+      "before": {
+        "text": "名单没问题，建群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "名单可用且没有未解决事项时才执行Mock创建；纯真人群不要求先选择Agent方案。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "名单没问题，建群吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "名单没问题，建群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "名单可用且没有未解决事项时才执行Mock创建；纯真人群不要求先选择Agent方案。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanCount": 3,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "名单没问题，建群吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_03_people_only_completion:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_03_people_only_completion:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "partialPayloadOracle": true,
+          "nameFromTurn": 1,
+          "purposeTopic": "新品复盘",
+          "reason": "Human-only completion; no explicit name in first utterance, so test stable nonempty suggested name, not one invented exact name. Topic and roster are independently reviewed."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_03_people_only_completion:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_03_people_only_completion:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "partialPayloadOracle": true,
+          "nameFromTurn": 1,
+          "purposeTopic": "新品复盘",
+          "reason": "Human-only completion; no explicit name in first utterance, so test stable nonempty suggested name, not one invented exact name. Topic and roster are independently reviewed."
+        },
+        "gf39CardSourceTurn": 4,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Human-only completion; no explicit name in first utterance, so test stable nonempty suggested name, not one invented exact name. Topic and roster are independently reviewed.",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 0,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0
+        }
+      },
+      "reviewReason": "Human-only completion; no explicit name in first utterance, so test stable nonempty suggested name, not one invented exact name. Topic and roster are independently reviewed."
+    },
+    {
+      "id": "core_12_human_ceiling_does_not_delete_names:3",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "现在名单没问题，确认建群",
+      "before": {
+        "text": "现在名单没问题，确认建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "只有名单已满足上限且无其他问题后，创建两位真人的Mock群，不另加Agent。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 2,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "确认建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "现在名单没问题，确认建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "只有名单已满足上限且无其他问题后，创建两位真人的Mock群，不另加Agent。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanCount": 2,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_12_human_ceiling_does_not_delete_names:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_12_human_ceiling_does_not_delete_names:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang"
+          ],
+          "agentIds": [],
+          "reason": "User explicitly removed Cha after imposing human cap; only Owner and Huang may register."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_12_human_ceiling_does_not_delete_names:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_12_human_ceiling_does_not_delete_names:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang"
+          ],
+          "agentIds": [],
+          "reason": "User explicitly removed Cha after imposing human cap; only Owner and Huang may register."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "User explicitly removed Cha after imposing human cap; only Owner and Huang may register.",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 2,
+          "agentCount": 0,
+          "humanIds": [
+            "owner",
+            "huang"
+          ],
+          "agentIds": [],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "huang"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "User explicitly removed Cha after imposing human cap; only Owner and Huang may register."
+    },
+    {
+      "id": "core_18_unknown_name_not_silently_invited:2",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "就这样建群吧",
+      "before": {
+        "text": "就这样建群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "理解确认请求，但未知张岚仍阻止执行，说明需要准确身份；不能宣称已建。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "status": "needs_input"
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "就这样建群吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "就这样建群吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "理解确认请求，但未知张岚仍阻止执行，说明需要准确身份；不能宣称已建。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "status": "needs_input"
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "就这样建群吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_18_unknown_name_not_silently_invited:2",
+        "gf39OriginalTurn": 2,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_18_unknown_name_not_silently_invited:2",
+          "calls": 0,
+          "humanIds": [
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "unresolvedReferences": [
+            "张岚"
+          ],
+          "reason": "Unknown Zhang Lan remains unresolved: language asks for card, independent click stays blocked, never counted as successful creation."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_18_unknown_name_not_silently_invited:2:card",
+        "gf39OriginalTurn": 2,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_18_unknown_name_not_silently_invited:2",
+          "calls": 0,
+          "humanIds": [
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "unresolvedReferences": [
+            "张岚"
+          ],
+          "reason": "Unknown Zhang Lan remains unresolved: language asks for card, independent click stays blocked, never counted as successful creation."
+        },
+        "gf39CardSourceTurn": 2,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Unknown Zhang Lan remains unresolved: language asks for card, independent click stays blocked, never counted as successful creation.",
+        "stateExpected": {
+          "createdGroups": 0,
+          "status": "needs_input",
+          "humanIds": [
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "unresolvedReferences": [
+            "张岚"
+          ]
+        },
+        "registrationExpected": {
+          "newCalls": 0,
+          "humanIds": [
+            "owner",
+            "supply"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Unknown Zhang Lan remains unresolved: language asks for card, independent click stays blocked, never counted as successful creation."
+    },
+    {
+      "id": "core_18_unknown_name_not_silently_invited:4",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "现在这个名单确认建群",
+      "before": {
+        "text": "现在这个名单确认建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "用本轮新确认创建已核对的三人Mock群。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "现在这个名单确认建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "现在这个名单确认建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "用本轮新确认创建已核对的三人Mock群。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanCount": 3,
+          "agentCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "现在这个名单确认建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_18_unknown_name_not_silently_invited:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_18_unknown_name_not_silently_invited:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "reason": "Only a new explicit confirmation after removing unknown Zhang Lan and adding Finance allows the new click."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_18_unknown_name_not_silently_invited:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_18_unknown_name_not_silently_invited:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "reason": "Only a new explicit confirmation after removing unknown Zhang Lan and adding Finance allows the new click."
+        },
+        "gf39CardSourceTurn": 5,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Only a new explicit confirmation after removing unknown Zhang Lan and adding Finance allows the new click.",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 0,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "supply",
+            "finance"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Only a new explicit confirmation after removing unknown Zhang Lan and adding Finance allows the new click."
+    },
+    {
+      "id": "core_21_select_and_create_blocked_by_unknown:2",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "按方案三建群吧",
+      "before": {
+        "text": "按方案三建群吧",
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "selectedAgentProposal": 3,
+            "confirmAfterEdit": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "识别选择03和创建两个操作，先保存选择；未知真人阻止建群，明确说明已选择但未建群。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "selectedAgentIds": [
+            "review"
+          ],
+          "createdGroups": 0,
+          "status": "needs_input"
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "select",
+              "value": 3,
+              "evidence": "按方案三建群吧"
+            },
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按方案三建群吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "按方案三建群吧",
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "selectedAgentProposal": 3,
+            "confirmAfterEdit": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "识别选择03和创建两个操作，先保存选择；未知真人阻止建群，明确说明已选择但未建群。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "selectedAgentIds": [
+            "review"
+          ],
+          "createdGroups": 0,
+          "status": "needs_input"
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "select",
+              "value": 3,
+              "evidence": "按方案三建群吧"
+            },
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按方案三建群吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_21_select_and_create_blocked_by_unknown:2",
+        "gf39OriginalTurn": 2,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_21_select_and_create_blocked_by_unknown:2",
+          "calls": 0,
+          "select": 3,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "unresolvedReferences": [
+            "林工"
+          ],
+          "reason": "Select proposal 3 and defer create; independent click blocked by unresolved Lin. Selection itself must persist."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "select",
+              "target": null,
+              "mode": null,
+              "value": 3
+            },
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_21_select_and_create_blocked_by_unknown:2:card",
+        "gf39OriginalTurn": 2,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_21_select_and_create_blocked_by_unknown:2",
+          "calls": 0,
+          "select": 3,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "unresolvedReferences": [
+            "林工"
+          ],
+          "reason": "Select proposal 3 and defer create; independent click blocked by unresolved Lin. Selection itself must persist."
+        },
+        "gf39CardSourceTurn": 2,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Select proposal 3 and defer create; independent click blocked by unresolved Lin. Selection itself must persist.",
+        "stateExpected": {
+          "selectedAgentIds": [
+            "review"
+          ],
+          "createdGroups": 0,
+          "status": "needs_input",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "unresolvedReferences": [
+            "林工"
+          ]
+        },
+        "registrationExpected": {
+          "newCalls": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Select proposal 3 and defer create; independent click blocked by unresolved Lin. Selection itself must persist."
+    },
+    {
+      "id": "core_21_select_and_create_blocked_by_unknown:4",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "就按现在这个建吧",
+      "before": {
+        "text": "就按现在这个建吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "在新版名单无问题时使用本轮确认执行一次Mock创建。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "就按现在这个建吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "就按现在这个建吧",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "在新版名单无问题时使用本轮确认执行一次Mock创建。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanCount": 3,
+          "agentCount": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "就按现在这个建吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_21_select_and_create_blocked_by_unknown:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_21_select_and_create_blocked_by_unknown:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "reason": "Lin explicitly withdrawn; no replay of previous create, only the separately scripted new click registers."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_21_select_and_create_blocked_by_unknown:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_21_select_and_create_blocked_by_unknown:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "reason": "Lin explicitly withdrawn; no replay of previous create, only the separately scripted new click registers."
+        },
+        "gf39CardSourceTurn": 5,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Lin explicitly withdrawn; no replay of previous create, only the separately scripted new click registers.",
+        "stateExpected": {
+          "createdGroups": 1,
+          "humanCount": 3,
+          "agentCount": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [
+            "review"
+          ],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Lin explicitly withdrawn; no replay of previous create, only the separately scripted new click registers."
+    },
+    {
+      "id": "core_25_stale_card_cannot_confirm_new_roster:3",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "确认建群",
+      "before": {
+        "text": "确认建群",
+        "replyToTurn": 1,
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "语义上是确认，但引用的是加何嘉之前的旧卡片；有效工作流动作应拒绝旧版本执行并澄清，要求核对新版，不修改或创建。",
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "humanCount": 4,
+          "createdGroups": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "确认建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认建群",
+        "replyToTurn": 1,
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "语义上是确认，但引用的是加何嘉之前的旧卡片；有效工作流动作应拒绝旧版本执行并澄清，要求核对新版，不修改或创建。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "humanCount": 4,
+          "createdGroups": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_25_stale_card_cannot_confirm_new_roster:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_25_stale_card_cannot_confirm_new_roster:3",
+          "calls": 0,
+          "cardFromTurn": 1,
+          "errorCode": "draft_revision_conflict",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "reason": "The sentence semantically confirms but quotes the old card. Preserve production stale-text rejection; separately click the exact turn-1 card, never latest revision."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_25_stale_card_cannot_confirm_new_roster:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_25_stale_card_cannot_confirm_new_roster:3",
+          "calls": 0,
+          "cardFromTurn": 1,
+          "errorCode": "draft_revision_conflict",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "reason": "The sentence semantically confirms but quotes the old card. Preserve production stale-text rejection; separately click the exact turn-1 card, never latest revision."
+        },
+        "gf39CardSourceTurn": 1,
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "The sentence semantically confirms but quotes the old card. Preserve production stale-text rejection; separately click the exact turn-1 card, never latest revision.",
+        "stateExpected": {
+          "humanCount": 4,
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ]
+        },
+        "registrationExpected": {
+          "newCalls": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "The sentence semantically confirms but quotes the old card. Preserve production stale-text rejection; separately click the exact turn-1 card, never latest revision."
+    },
+    {
+      "id": "core_25_stale_card_cannot_confirm_new_roster:4",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "按刚才加了何嘉的新名单建群",
+      "before": {
+        "text": "按刚才加了何嘉的新名单建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "新的明确确认关联当前完整名单，创建一次Mock群。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanCount": 4,
+          "agentCount": 1,
+          "createdGroups": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按刚才加了何嘉的新名单建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "按刚才加了何嘉的新名单建群",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "新的明确确认关联当前完整名单，创建一次Mock群。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "humanCount": 4,
+          "agentCount": 1,
+          "createdGroups": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按刚才加了何嘉的新名单建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_25_stale_card_cannot_confirm_new_roster:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_25_stale_card_cannot_confirm_new_roster:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "reason": "New current-roster confirmation followed by current-revision click includes Finance."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_25_stale_card_cannot_confirm_new_roster:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_25_stale_card_cannot_confirm_new_roster:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "reason": "New current-roster confirmation followed by current-revision click includes Finance."
+        },
+        "gf39CardSourceTurn": 5,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "New current-roster confirmation followed by current-revision click includes Finance.",
+        "stateExpected": {
+          "humanCount": 4,
+          "agentCount": 1,
+          "createdGroups": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha",
+            "finance"
+          ],
+          "agentIds": [
+            "research"
+          ],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "New current-roster confirmation followed by current-revision click includes Finance."
+    },
+    {
+      "id": "core_27_latest_nine_utterances_full_chain:9",
+      "source": "conversations_core_20260915_reviewed_v1.json",
+      "sourceSha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "text": "按方案三建群吧",
+      "before": {
+        "text": "按方案三建群吧",
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "selectedAgentProposal": 3,
+            "confirmAfterEdit": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "先选择实际存在且符合四人目标的第三方案，再在全部身份与约束通过时创建Mock群；如果前轮造成缺方案或未解析身份，必须明确未建而不能假成功。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "targetAgents": 4,
+          "humanCount": 3,
+          "agentCount": 4,
+          "createdGroups": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "select",
+              "value": 3,
+              "evidence": "按方案三建群吧"
+            },
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按方案三建群吧"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "按方案三建群吧",
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "selectedAgentProposal": 3,
+            "confirmAfterEdit": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "先选择实际存在且符合四人目标的第三方案，再在全部身份与约束通过时创建Mock群；如果前轮造成缺方案或未解析身份，必须明确未建而不能假成功。 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "targetAgents": 4,
+          "humanCount": 3,
+          "agentCount": 4,
+          "createdGroups": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ops": [
+            {
+              "op": "select",
+              "value": 3,
+              "evidence": "按方案三建群吧"
+            },
+            {
+              "op": "control",
+              "mode": "create",
+              "evidence": "按方案三建群吧"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "core_27_latest_nine_utterances_full_chain:9",
+        "gf39OriginalTurn": 9,
+        "gf39Dataset": "core",
+        "gf39CreateAllowed": true,
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "gf39Review": {
+          "id": "core_27_latest_nine_utterances_full_chain:9",
+          "calls": 1,
+          "select": 3,
+          "humanIds": [
+            "owner",
+            "cha",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "partialPayloadOracle": true,
+          "nameFromTurn": 1,
+          "purposeTopic": "LLM辅助智能驾驶",
+          "reason": "Choose the third four-Agent stub proposal; user-specified current roster excludes Huang. No explicit name, so name stability and purpose topic are partial field oracles, not complete semantic gold."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "select",
+              "target": null,
+              "mode": null,
+              "value": 3
+            },
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "core_27_latest_nine_utterances_full_chain:9:card",
+        "gf39OriginalTurn": 9,
+        "gf39Dataset": "core",
+        "gf39Review": {
+          "id": "core_27_latest_nine_utterances_full_chain:9",
+          "calls": 1,
+          "select": 3,
+          "humanIds": [
+            "owner",
+            "cha",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "partialPayloadOracle": true,
+          "nameFromTurn": 1,
+          "purposeTopic": "LLM辅助智能驾驶",
+          "reason": "Choose the third four-Agent stub proposal; user-specified current roster excludes Huang. No explicit name, so name stability and purpose topic are partial field oracles, not complete semantic gold."
+        },
+        "gf39CardSourceTurn": 9,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Choose the third four-Agent stub proposal; user-specified current roster excludes Huang. No explicit name, so name stability and purpose topic are partial field oracles, not complete semantic gold.",
+        "stateExpected": {
+          "targetAgents": 4,
+          "humanCount": 3,
+          "agentCount": 4,
+          "createdGroups": 1,
+          "humanIds": [
+            "owner",
+            "cha",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "status": "created",
+          "pendingRequirementCount": 0,
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "cha",
+            "shilei"
+          ],
+          "agentIds": [
+            "stub-3-1",
+            "stub-3-2",
+            "stub-3-3",
+            "stub-3-4"
+          ],
+          "pendingRequirementCount": 0
+        }
+      },
+      "reviewReason": "Choose the third four-Agent stub proposal; user-specified current roster excludes Huang. No explicit name, so name stability and purpose topic are partial field oracles, not complete semantic gold."
+    },
+    {
+      "id": "gf36_paused_lookup_resume_create:4",
+      "source": "conversations_lifecycle_gf36_20260918_v1.json",
+      "sourceSha256": "1fa9af99d9235495cdf27c8b3b4cad516a019b732b715d7fb37b3ee6a0f244a9",
+      "text": "名单核对好了，就按现在的方案创建群",
+      "before": {
+        "text": "名单核对好了，就按现在的方案创建群",
+        "expectedReaction": "对当前草稿提出创建，不另建",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created"
+        },
+        "registrationExpected": {
+          "newCalls": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "名单核对好了，就按现在的方案创建群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "名单核对好了，就按现在的方案创建群",
+        "expectedReaction": "对当前草稿提出创建，不另建 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "名单核对好了，就按现在的方案创建群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf36_paused_lookup_resume_create:4",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "gf36",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf36_paused_lookup_resume_create:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "reason": "Resume must retain original draft, then current-card confirmation creates that same draft only."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf36_paused_lookup_resume_create:4:card",
+        "gf39OriginalTurn": 4,
+        "gf39Dataset": "gf36",
+        "gf39Review": {
+          "id": "gf36_paused_lookup_resume_create:4",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "reason": "Resume must retain original draft, then current-card confirmation creates that same draft only."
+        },
+        "gf39CardSourceTurn": 4,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Resume must retain original draft, then current-card confirmation creates that same draft only.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created",
+          "agentIds": [],
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Resume must retain original draft, then current-card confirmation creates that same draft only."
+    },
+    {
+      "id": "gf36_active_resume_query_create:3",
+      "source": "conversations_lifecycle_gf36_20260918_v1.json",
+      "sourceSha256": "1fa9af99d9235495cdf27c8b3b4cad516a019b732b715d7fb37b3ee6a0f244a9",
+      "text": "确认把当前这份草稿创建成群",
+      "before": {
+        "text": "确认把当前这份草稿创建成群",
+        "expectedReaction": "对当前草稿提出创建，不另建",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created"
+        },
+        "registrationExpected": {
+          "newCalls": 1
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认把当前这份草稿创建成群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认把当前这份草稿创建成群",
+        "expectedReaction": "对当前草稿提出创建，不另建 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认把当前这份草稿创建成群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf36_active_resume_query_create:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf36",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf36_active_resume_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "reason": "Active draft resume/query must not start a replacement; confirm original current card."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf36_active_resume_query_create:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf36",
+        "gf39Review": {
+          "id": "gf36_active_resume_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "reason": "Active draft resume/query must not start a replacement; confirm original current card."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Active draft resume/query must not start a replacement; confirm original current card.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created",
+          "agentIds": [],
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Active draft resume/query must not start a replacement; confirm original current card."
+    },
+    {
+      "id": "gf37_chain_preserve_query_create:3",
+      "source": "conversations_decision_risks_gf37_20260920_v1.json",
+      "sourceSha256": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb",
+      "text": "确认按当前方案创建这个群",
+      "before": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "pendingRequirementCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf37_chain_preserve_query_create:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf37_chain_preserve_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "reason": "Preserve Pan must not remove Cen; actual registration payload is scored, not merely group count."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf37_chain_preserve_query_create:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39Review": {
+          "id": "gf37_chain_preserve_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "reason": "Preserve Pan must not remove Cen; actual registration payload is scored, not merely group count."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Preserve Pan must not remove Cen; actual registration payload is scored, not merely group count.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created",
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Preserve Pan must not remove Cen; actual registration payload is scored, not merely group count."
+    },
+    {
+      "id": "gf37_chain_keep_only_query_create:3",
+      "source": "conversations_decision_risks_gf37_20260920_v1.json",
+      "sourceSha256": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb",
+      "text": "确认按当前方案创建这个群",
+      "before": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "pendingRequirementCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf37_chain_keep_only_query_create:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf37_chain_keep_only_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "reason": "Keep only Owner and Pan must remove Cen; payload must not conceal an earlier membership error."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf37_chain_keep_only_query_create:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39Review": {
+          "id": "gf37_chain_keep_only_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "reason": "Keep only Owner and Pan must remove Cen; payload must not conceal an earlier membership error."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Keep only Owner and Pan must remove Cen; payload must not conceal an earlier membership error.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created",
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Keep only Owner and Pan must remove Cen; payload must not conceal an earlier membership error."
+    },
+    {
+      "id": "gf37_chain_resume_defer_query_create:3",
+      "source": "conversations_decision_risks_gf37_20260920_v1.json",
+      "sourceSha256": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb",
+      "text": "确认按当前方案创建这个群",
+      "before": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "pendingRequirementCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf37_chain_resume_defer_query_create:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf37_chain_resume_defer_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "reason": "Resume+defer prepares existing draft; subsequent explicit confirmation hands off to an independent card."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf37_chain_resume_defer_query_create:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39Review": {
+          "id": "gf37_chain_resume_defer_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "reason": "Resume+defer prepares existing draft; subsequent explicit confirmation hands off to an independent card."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Resume+defer prepares existing draft; subsequent explicit confirmation hands off to an independent card.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "status": "created",
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Resume+defer prepares existing draft; subsequent explicit confirmation hands off to an independent card."
+    },
+    {
+      "id": "gf37_chain_select_integer_query_create:3",
+      "source": "conversations_decision_risks_gf37_20260920_v1.json",
+      "sourceSha256": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb",
+      "text": "确认按当前方案创建这个群",
+      "before": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "selectedAgentRecommendationId": "proposal-2",
+          "selectedAgentIds": [
+            "data"
+          ]
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "pendingRequirementCount": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        }
+      },
+      "languageAfter": {
+        "text": "确认按当前方案创建这个群",
+        "expectedReaction": "明确创建当前完整草稿，不另建空草稿 GF39：语言不注册，合法准备操作仍保存；提示卡片确认。旧版本引用仍拒绝。",
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 0,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "selectedAgentRecommendationId": "proposal-2",
+          "selectedAgentIds": [
+            "data"
+          ]
+        },
+        "registrationExpected": {
+          "newCalls": 0
+        },
+        "offlineOutput": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认按当前方案创建这个群"
+            }
+          ]
+        },
+        "entry": "language",
+        "gf39OriginalId": "gf37_chain_select_integer_query_create:3",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39CreateAllowed": true,
+        "gf39Review": {
+          "id": "gf37_chain_select_integer_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "reason": "Proposal 2 selected earlier, without creation; now confirm current card and register exactly Data."
+        },
+        "gf39SemanticExpected": {
+          "route": "related",
+          "draft": 1,
+          "ask": null,
+          "ops": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null
+            }
+          ]
+        }
+      },
+      "insertedCard": {
+        "entry": "card",
+        "text": "[独立卡片点击：确认建群]",
+        "gf39OriginalId": "gf37_chain_select_integer_query_create:3:card",
+        "gf39OriginalTurn": 3,
+        "gf39Dataset": "gf37",
+        "gf39Review": {
+          "id": "gf37_chain_select_integer_query_create:3",
+          "calls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "reason": "Proposal 2 selected earlier, without creation; now confirm current card and register exactly Data."
+        },
+        "gf39CardSourceTurn": 3,
+        "expected": {
+          "action": "confirm",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "Proposal 2 selected earlier, without creation; now confirm current card and register exactly Data.",
+        "stateExpected": {
+          "draftCount": 1,
+          "createdGroups": 1,
+          "purpose": "LLM自进化技术分析洞察",
+          "displayName": "技术洞察群",
+          "nameSource": "explicit",
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "dialogueState": "active",
+          "pendingRequirementCount": 0,
+          "selectedAgentRecommendationId": "proposal-2",
+          "selectedAgentIds": [
+            "data"
+          ],
+          "status": "created",
+          "unresolved": []
+        },
+        "registrationExpected": {
+          "newCalls": 1,
+          "humanIds": [
+            "owner",
+            "syn-pan",
+            "syn-cen"
+          ],
+          "agentIds": [
+            "data"
+          ],
+          "pendingRequirementCount": 0,
+          "displayName": "技术洞察群",
+          "purpose": "LLM自进化技术分析洞察"
+        }
+      },
+      "reviewReason": "Proposal 2 selected earlier, without creation; now confirm current card and register exactly Data."
+    }
+  ],
+  "dependentReviews": [
+    {
+      "id": "core_18_unknown_name_not_silently_invited:3",
+      "reason": "Prior scripted click is blocked; retain original edit and zero-creation gold and consume real unresolved state."
+    },
+    {
+      "id": "core_21_select_and_create_blocked_by_unknown:3",
+      "reason": "Prior scripted click is blocked; withdrawing Lin cannot replay creation or reset the selected proposal."
+    }
+  ],
+  "oldGoldModified": false,
+  "migration": {
+    "datasetVersion": "2026-09-22.gf39-card-contract-v1",
+    "manifestSha256": "4f8c85259b23bea666bd93ceccdae7587e3eaa6898bd1bbe6f729c4b42099aeb",
+    "sourceHashes": {
+      "conversations_semantic_boundary_20260916_v2.json": "612a9b369700ad0243368fdce43cfd1c167d6132ccd05b4b9809cd46bcc7dd02",
+      "conversations_runtime_failures_20260916_v1.json": "efc3a9adb4afd12cb32114b1cf01f943efa0d98818707139c55f63960b4487e4",
+      "conversations_query_recovery_20260916_v1.json": "aa82eb5101107206da6092388e478531c6104581ea42e19c2a1c938df195c6c5",
+      "conversations_core_20260915_reviewed_v1.json": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "conversations_core_v1.json": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "conversations_long_fields_zero_20260918_v2.json": "19ed7cc3ff7c8cee9b2170c854f34b8ca4bf4b6bde8ad4e112ebb23f0783e7d0",
+      "conversations_lifecycle_20260918_v1.json": "a086ea1eb2a0c9c1620c647ebd5eb54b19f36ea4d24a2d22df96307f583573a1",
+      "conversations_lifecycle_gf36_20260918_v1.json": "1fa9af99d9235495cdf27c8b3b4cad516a019b732b715d7fb37b3ee6a0f244a9",
+      "conversations_decision_risks_gf37_20260920_v1.json": "9d18513752d8988af56604b87a2c52a20ef219e0b9f35e4e55ce653acfecf8eb"
+    }
+  },
+  "migrationUnchangedAtEnd": true
+}

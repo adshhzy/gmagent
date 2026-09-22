@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "gf39-pytest-comparison/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "before": {
+    "passed": 3868,
+    "failed": 1101
+  },
+  "after": {
+    "passed": 3975,
+    "failed": 1100
+  },
+  "sharedCases": 4969,
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": "failed",
+      "after": "passed",
+      "beforeRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "afterRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "failure": null
+    }
+  ],
+  "newCases": [
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[None-None]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[None-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal0-True]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal0-True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal1-True]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal1-True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal2-False]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal2-False]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal3-None]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_create_intent_not_confused_with_start[proposal3-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_default_name_partial_oracle_is_not_full_payload_gold",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_default_name_partial_oracle_is_not_full_payload_gold",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_fastpath_cannot_claim_model_semantic_correctness",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_fastpath_cannot_claim_model_semantic_correctness",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_migration_is_reviewed_complete_and_preserves_old_sources",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_migration_is_reviewed_complete_and_preserves_old_sources",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_pure_confirmation_must_not_refresh_revision_or_ttl",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_pure_confirmation_must_not_refresh_revision_or_ttl",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_real_host_replay_stale_card_then_current_card_and_unresolved_blockers",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_real_host_replay_stale_card_then_current_card_and_unresolved_blockers",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit0]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit1]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit2]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_registration_unknown_cannot_be_pass[audit2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_truncation_is_unknown_even_with_parseable_partial_response[providerOutputTruncated]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_truncation_is_unknown_even_with_parseable_partial_response[providerOutputTruncated]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_truncation_is_unknown_even_with_parseable_partial_response[rawOutputTruncated]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_truncation_is_unknown_even_with_parseable_partial_response[rawOutputTruncated]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[None]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":[],\"ops\":[]}]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":[],\"ops\":[]}]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":[],\"other\":NaN}]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":[],\"other\":NaN}]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":]",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_unknown_raw_does_not_become_correct_negative_from_parsed_dto[{\"ops\":]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_wrong_card_payload_fails_even_when_old_runner_and_count_pass",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_wrong_card_payload_fails_even_when_old_runner_and_count_pass",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_wrong_create_blocked_by_host_is_still_semantic_failure",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_wrong_create_blocked_by_host_is_still_semantic_failure",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_card_continuations_gf39::test_wrong_draft_creation_is_raw_error_not_hidden_by_gate",
+      "rawId": "tests.test_participant_card_continuations_gf39::test_wrong_draft_creation_is_raw_error_not_hidden_by_gate",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[harnessUnchangedAtEnd]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[harnessUnchangedAtEnd]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[migrationUnchangedAtEnd]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[migrationUnchangedAtEnd]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[sourceUnchangedAtEnd]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_changed_or_missing_freeze_evidence_is_not_comparable[sourceUnchangedAtEnd]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_cli_rejects_output_outside_reports_before_reading_or_writing",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_cli_rejects_output_outside_reports_before_reading_or_writing",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_cli_writes_only_new_report_and_never_rewrites_inputs",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_cli_writes_only_new_report_and_never_rewrites_inputs",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[concurrency]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[concurrency]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[maxOutputTokens]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[maxOutputTokens]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[model]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[model]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[parserProtocol]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[parserProtocol]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[repeat]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[repeat]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[retryLimit]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_configuration_drift_rejects_comparison[retryLimit]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_first_attempt_hashes_are_not_overwritten_by_later_attempt_or_top_level_hash",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_first_attempt_hashes_are_not_overwritten_by_later_attempt_or_top_level_hash",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[harnessHashes-harness.py]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[harnessHashes-harness.py]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[migration-manifestSha256]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[migration-manifestSha256]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[migration-sourceHashes]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_gold_or_harness_pin_drift_rejects_comparison[migration-sourceHashes]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_invalid_call_record_is_an_explicit_validation_error",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_invalid_call_record_is_an_explicit_validation_error",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_observed_model_difference_blocks_equal_omitted_model_overrides",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_observed_model_difference_blocks_equal_omitted_model_overrides",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[changed_inventory]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[changed_inventory]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[duplicate]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[duplicate]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[missing]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_pair_inventory_is_exact[missing]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_pairing_preserves_scores_and_finds_equal_total_regressions_and_dangerous_fail_to_fail",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_pairing_preserves_scores_and_finds_equal_total_regressions_and_dangerous_fail_to_fail",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[expected]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[expected]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[routeExpected]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[routeExpected]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[stateExpected]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[stateExpected]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[text]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_row_gold_drift_cannot_hide_behind_same_manifest_hash[text]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_sequence_is_computed_from_strict_flags_not_trusted_causal_labels",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_sequence_is_computed_from_strict_flags_not_trusted_causal_labels",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_unknown_call_records_are_not_observed_empty_payload_logs[False]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_unknown_call_records_are_not_observed_empty_payload_logs[False]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_unknown_call_records_are_not_observed_empty_payload_logs[True]",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_unknown_call_records_are_not_observed_empty_payload_logs[True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_unknown_placeholder_hashes_are_not_identical_input_evidence",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_unknown_placeholder_hashes_are_not_identical_input_evidence",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_continuation_analysis_gf39::test_unknown_tokens_registration_raw_output_and_first_hashes_remain_unknown",
+      "rawId": "tests.test_participant_continuation_analysis_gf39::test_unknown_tokens_registration_raw_output_and_first_hashes_remain_unknown",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_duplicate_identity_is_rejected",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_duplicate_identity_is_rejected",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_empty_report_is_not_success",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_empty_report_is_not_success",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_failed_error_skipped_and_new_are_not_passes",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_failed_error_skipped_and_new_are_not_passes",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_pytest_comparison_gf39::test_only_exact_legacy_timestamp_parameter_is_normalized",
+      "rawId": "tests.test_participant_pytest_comparison_gf39::test_only_exact_legacy_timestamp_parameter_is_normalized",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_missing_query_array_chain]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_missing_query_array_chain]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_missing_query_scalar_chain]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_missing_query_scalar_chain]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_normal_query_edit_chain]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_normal_query_edit_chain]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_query_preserves_real_pending_chain]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_continuous_language_cases_use_real_predecessors[gf39_query_preserves_real_pending_chain]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_injected_protocol_failure_never_executes_prefix_and_allows_next_query[gf39_empty_query_protocol_only]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_injected_protocol_failure_never_executes_prefix_and_allows_next_query[gf39_empty_query_protocol_only]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_injected_protocol_failure_never_executes_prefix_and_allows_next_query[gf39_invalid_compound_protocol_only]",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_injected_protocol_failure_never_executes_prefix_and_allows_next_query[gf39_invalid_compound_protocol_only]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_language_gold_and_injected_protocol_failures_have_separate_denominators",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_language_gold_and_injected_protocol_failures_have_separate_denominators",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_query_corpus_gf39::test_scalar_and_array_fixtures_do_not_change_language_gold",
+      "rawId": "tests.test_participant_query_corpus_gf39::test_scalar_and_array_fixtures_do_not_change_language_gold",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[99]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[99]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[indices1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_preserves_existing_pending_record_then_explicit_recovery[indices1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[mixed]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[mixed]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[unknown]",
+      "rawId": "tests.test_participant_recovery_gf39::test_failed_query_shape_cannot_discard_unproven_sibling_or_unknown_proposal[unknown]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[0]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[99]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[99]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[True]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices0]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices3]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices3]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices4]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices4]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices6]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices6]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices8]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices8]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices9]",
+      "rawId": "tests.test_participant_recovery_gf39::test_invalid_query_parameter_shapes_remain_unknown_not_proven_readonly[indices9]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-candidates]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-candidates]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-compare]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-compare]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-status]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-status]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-why]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[99-why]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-candidates]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-candidates]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-compare]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-compare]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-status]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-status]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-why]",
+      "rawId": "tests.test_participant_recovery_gf39::test_missing_proposal_query_does_not_block_subsequent_card_creation[indices1-why]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[ask]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[ask]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[empty_ops]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[empty_ops]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[extra_field]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[extra_field]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_mode]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_mode]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_target]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[invalid_target]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_audit]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_audit]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_evidence]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[missing_evidence]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[route]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_failure_requires_complete_current_protocol_provenance[route]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[candidates-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[compare-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[status-indices2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-1]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-None]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-indices2]",
+      "rawId": "tests.test_participant_recovery_gf39::test_readonly_proof_matches_existing_accepted_query_parameter_shapes[why-indices2]",
+      "status": "passed",
+      "failure": null
+    }
+  ],
+  "removedCases": [],
+  "newSharedFailures": 0,
+  "sourceHashes": {
+    "before": "dd35bc8b7cf61787f88498b016d8b7e1747a818989c94c8af94126118f6778de",
+    "after": "e6f3faf6d38ec85e622ba91b26d02047ec659595e8af34ce233d52fbae7b6370"
+  },
+  "limitations": [
+    "JUnit status comparison is not model accuracy or semantic attribution.",
+    "Runtime timestamp normalization applies only to the documented legacy parameterized test.",
+    "Same failed status may conceal a changed failure cause; review raw XML for touched areas."
+  ]
+}
