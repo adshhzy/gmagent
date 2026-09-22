@@ -1,0 +1,42 @@
+{
+  "schema": "i17-structural-audit.1",
+  "runtime_commit": "060622bfe6551b12cf7f5c0db118ed579dcefda6",
+  "plan_sha256": "4338fbdee5ec48c194ad58ae7a11dc2e35a55b543f61c4fb9b67df74be46c788",
+  "bundle_sha256": "dca8df6a0858d0af254e8e884c988f6948c75888a448bb36f741e5ca10fb403d",
+  "counts": {
+    "I16_CONTROL": {
+      "conversations": 41,
+      "model_valid": 40,
+      "messages": 171,
+      "diagnostic_final_tasks": 7,
+      "diagnostic_final_agent_tasks": 7
+    },
+    "I17_INSTRUCTION": {
+      "conversations": 41,
+      "model_valid": 41,
+      "messages": 171,
+      "valid_native_task_snapshots": 25,
+      "valid_native_queued_snapshots": 25,
+      "diagnostic_final_tasks": 7,
+      "diagnostic_final_agent_tasks": 7
+    }
+  },
+  "cumulative_cost_including_aborted": {
+    "I16_CONTROL": {
+      "physical_requests": 419,
+      "reported_total_tokens": 2534292,
+      "charged_tokens": 2534292
+    },
+    "I17_INSTRUCTION": {
+      "physical_requests": 414,
+      "reported_total_tokens": 2483988,
+      "charged_tokens": 2528392
+    }
+  },
+  "aborted_plan_sha256": "b808413335af5ed3774d67b24c6aabf686c1ef60e0bfdd65cf14a8ae9183bec0",
+  "aborted_runtime": "854454cfdbf701275d03f2cea085e7a0c26496eb",
+  "aborted_reason": "HTTP400: Required properties must match all properties in the object",
+  "calls_performed_by_validation": 0,
+  "limits": "Queued synthetic diagnostics only; mirror equality is not semantic accuracy. No Agent/IM execution. HTTP400 usage unknown; reported and reserved tokens differ.",
+  "sha256": "7d7cf2592be754baac3be9304aa6dbf70d66b4815a85fa8d1665685e02f06173"
+}

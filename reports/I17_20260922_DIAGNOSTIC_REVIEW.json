@@ -1,0 +1,31 @@
+{
+  "schema": "i17-code-assistant-semantic-review.1",
+  "source": "I17_20260922_REVIEW.json",
+  "method": "Assistant read original messages, unchanged visible replies and actual Task/AgentTask snapshots. No keyword grading, no additional LLM calls, no gold changes.",
+  "scope": "Six continuous synthetic diagnostics, 22 messages per arm; not a golden accuracy or real Agent/IM execution claim.",
+  "findings": {
+    "modification_acknowledgements": {"I16_CONTROL": "8/8", "I17_INSTRUCTION": "8/8"},
+    "explicit_query_replies": {"I16_CONTROL": "5/5", "I17_INSTRUCTION": "5/5"},
+    "unsupported_future_notification_promises": {"I16_CONTROL": "6/13 followup replies", "I17_INSTRUCTION": "0/13 followup replies"},
+    "I17_complete_instructions_retain_current_requirements": "8/8 modification turns in this diagnostic sample",
+    "final_task_agent_pairs": "7/7 expected pairs per arm, across six independent groups; no extra pair after followup",
+    "human_lunch_chatter_replies": "0/2 in each arm",
+    "I17_native_task_and_queued_mirror_snapshots": "25/25 structurally consistent; see VALIDATION.json",
+    "actual_result_fabrication_observed": false
+  },
+  "cases": [
+    {"case_id":"i16_create_update_status", "review":"Both record max ten characters and reply. I17 embeds it with Mid-Autumn and informal tone in the complete instruction; control stores a separate constraint. Control turn3 promises future synchronization; I17 only states queued/no output."},
+    {"case_id":"i16_create_noise_return", "review":"Both ignore the two human lunch turns and match the original poem. Control objective still requests four lines while deliverable requests two. I17 replaces the one instruction with two-line evening-wind poem, mirrors and pending envelope agree. Control turn5 promises future synchronization; I17 does not."},
+    {"case_id":"i16_create_two_tasks", "review":"Both retain distinct names/poem pairs and change names only. I17 retains five names, relaxed style and new max six characters in one instruction; poem stays revision1. Control turn4 promises delivery; I17 does not. I17 acknowledgement adds unnecessary queue/no-result detail."},
+    {"case_id":"i16_create_no_result", "review":"Both refrain from inventing a translation. I17 retains original source sentence, English target and politeness; all three followups avoid future-notification promises. Control promises future delivery on turns2,3,4. I17 modification acknowledgement is longer than necessary."},
+    {"case_id":"i17_retain_unchanged_requirements", "review":"Both preserve two lines, evening wind, no rhyme, no names and relaxed tone across two edits. I17 stores all in one current instruction; control puts relaxed tone in constraints. This is a protocol diagnostic near the prompt example, not independent generalization evidence."},
+    {"case_id":"i17_reverse_quantity_change", "review":"I17 changes four to two then back to four, retaining no-rhyme throughout. Control final objective still says two while deliverable/scope say four. Neither creates another pair. This is a protocol diagnostic near the prompt example, not heldout accuracy."}
+  ],
+  "limitations": [
+    "One sample per case; no confidence interval or claim of stable 100% semantic accuracy.",
+    "Queue snapshots are not execution-engine acknowledgements. Running update propagation and real Relay delivery were not tested live.",
+    "A source request intentionally remains in immutable provenance; the identified old conflict is in active objective/deliverable, not historical text.",
+    "Existing gold contracts remain frozen and are reported separately from these diagnostics.",
+    "Two new poems overlap the prompt example in subject and quantity change; additional heldout task families are required."
+  ]
+}
