@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "gf39-pytest-comparison/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "before": {
+    "passed": 3975,
+    "failed": 1100
+  },
+  "after": {
+    "passed": 3974,
+    "failed": 1101
+  },
+  "sharedCases": 5075,
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "afterRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "failure": "tests\\test_group_formation_im_client.py:49: in test_wait_retains_receipt_without_reposting_on_timeout\n    assert calls == [\"GET\"]\nE   AssertionError: assert [] == ['GET']\nE     \nE     Right contains one more item: 'GET'\nE     Use -v to get more diff"
+    }
+  ],
+  "newCases": [],
+  "removedCases": [],
+  "newSharedFailures": 1,
+  "sourceHashes": {
+    "before": "e6f3faf6d38ec85e622ba91b26d02047ec659595e8af34ce233d52fbae7b6370",
+    "after": "08980bf8ebf8fdab733872b8733f387fd023d3a6d22ae5ec549c59749b5e77f8"
+  },
+  "limitations": [
+    "JUnit status comparison is not model accuracy or semantic attribution.",
+    "Runtime timestamp normalization applies only to the documented legacy parameterized test.",
+    "Same failed status may conceal a changed failure cause; review raw XML for touched areas."
+  ]
+}

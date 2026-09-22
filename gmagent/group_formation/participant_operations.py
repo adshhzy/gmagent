@@ -626,9 +626,10 @@ def _compile_operations(result, context, drafts, resolver):
                         _fail("protocol")
                     policy_effects.add(value)
                     edit["refresh_agents"] = value == "requested"
-                # Literal extraction is part of the wire contract; no frame or
-                # negation parsing. Suggested names are explicitly generated.
-                if key != "agent_policy" and op.mode != "suggest" and value not in context.text:
+                # Explicit names remain literal; purpose is the model's full
+                # semantic value, not a second evidence span. Its current-turn
+                # evidence is checked above; never rewrite or infer the value.
+                if key == "display_name" and op.mode != "suggest" and value not in context.text:
                     _fail("evidence")
                 if key in writes and writes[key] != value:
                     _fail("mixed")

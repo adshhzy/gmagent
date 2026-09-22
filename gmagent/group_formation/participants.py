@@ -760,6 +760,12 @@ class ParticipantFormationService:
             if not (fresh or title or edit.add_references or edit.remove_references
                     or any(q.get("field") == "purpose" for q in draft.pending_questions)):
                 complete = False
+        if draft is None and fresh and title and edit.display_name and not names.explicit and not edit.purpose:
+            # An implicit title can also carry the purpose. Recognizing the
+            # title alone does not account for the entire initial request.
+            # Hand off the original utterance before saving anything; the
+            # operation model, not this partial edit, decides both fields.
+            complete = False
         if not fresh and any(q.get("field") == "human_members" for q in draft.pending_questions):
             # A bare visible name/role list answers the pending membership question.
             answer = re.sub(r"^\d+[)）.、]\s*", "", text)

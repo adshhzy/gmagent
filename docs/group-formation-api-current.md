@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-22 **GF40兼容性说明**：HTTP形状不变；隐式主题首句进入已有异步操作解析。内部`set/purpose/value`接受模型完整非空用途（≤2000字符），不要求value逐字摘取，但evidence仍须来自当前原文；显式名字/身份/卡片确认协议不变。详见[GF40](group-formation-initial-topic-gf40.md)，不要继续用旧用途逐字校验二次拒绝，亦不能由后台补用途。
+
 2026-09-20 **GF-38 创建权限变更**：新增草稿 `POST /special-scenarios/group-formation/drafts/{id}/confirm-card` 与旧方案 `POST /group-formations/{id}/confirm-card`，普通 events 不再创建。旧 execute/enqueue/reconcile 与 approve(executeImmediately=true) 返回 409 卡片确认要求；纯审批仍保留。标准响应新增 `analysis.cardConfirmation`，区分 applied/created，原语义与 deferred create 分开审计。参数、示例、宿主认证责任、失败恢复与测评迁移见[完整说明](group-formation-card-confirmation-gf38.md)。
 
 2026-09-18 **GF-35 生命周期生成提示**：[说明](group-formation-lifecycle-guidance-gf35.md)。没有新端点、参数、响应字段或 SQL 迁移。仅 legacy 小解析器在无草稿/有暂停草稿时追加模型输入说明，start/resume/query 的执行契约不变；1024 token、3 秒、零重试不变。宿主仍使用真实回执与最新草稿，不得把模型 start 当实际建群成功。候选测试及未解决入口问题见[验证报告](../reports/20260918_gf35_validation.md)。

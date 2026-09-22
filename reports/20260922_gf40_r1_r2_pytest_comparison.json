@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "gf39-pytest-comparison/1",
+  "affectsOriginalScores": false,
+  "productionReadinessEvidence": false,
+  "before": {
+    "passed": 3748,
+    "failed": 1400
+  },
+  "after": {
+    "passed": 3770,
+    "failed": 1406
+  },
+  "sharedCases": 5148,
+  "transitions": [
+    {
+      "id": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "afterRawId": "tests.test_group_formation_im_client::test_wait_retains_receipt_without_reposting_on_timeout",
+      "failure": "E   AssertionError: assert [] == ['GET']\n      \n      Right contains one more item: 'GET'\n      Use -v to get more diff"
+    },
+    {
+      "id": "tests.test_participant_decision_fidelity::test_model_value_is_not_silently_dropped_as_unchanged",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_participant_decision_fidelity::test_model_value_is_not_silently_dropped_as_unchanged",
+      "afterRawId": "tests.test_participant_decision_fidelity::test_model_value_is_not_silently_dropped_as_unchanged",
+      "failure": "E   AssertionError: assert 'edit' == 'clarify'\n      \n      - clarify\n      + edit"
+    },
+    {
+      "id": "tests.test_participant_operation_prompt_gf33::test_explicit_purpose_paraphrase_is_not_rewritten_to_the_literal_value",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_participant_operation_prompt_gf33::test_explicit_purpose_paraphrase_is_not_rewritten_to_the_literal_value",
+      "afterRawId": "tests.test_participant_operation_prompt_gf33::test_explicit_purpose_paraphrase_is_not_rewritten_to_the_literal_value",
+      "failure": "E   AssertionError: assert ('edit' == 'clarify'\n      \n      - clarify\n      + edit)"
+    },
+    {
+      "id": "tests.test_participant_operations::test_human_only_policy_does_not_authorize_an_english_purpose_code",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_participant_operations::test_human_only_policy_does_not_authorize_an_english_purpose_code",
+      "afterRawId": "tests.test_participant_operations::test_human_only_policy_does_not_authorize_an_english_purpose_code",
+      "failure": "E   AssertionError: assert ('edit' == 'clarify'\n      \n      - clarify\n      + edit)"
+    },
+    {
+      "id": "tests.test_participant_operations::test_only_unchanged_fields_are_a_readonly_status_query",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_participant_operations::test_only_unchanged_fields_are_a_readonly_status_query",
+      "afterRawId": "tests.test_participant_operations::test_only_unchanged_fields_are_a_readonly_status_query",
+      "failure": "E   AssertionError: assert 'edit' == 'clarify'\n      \n      - clarify\n      + edit"
+    },
+    {
+      "id": "tests.test_participant_recommendation_purpose_fidelity::test_invalid_sibling_does_not_recommend_or_apply_valid_name_prefix[unrequested_purpose]",
+      "before": "passed",
+      "after": "failed",
+      "beforeRawId": "tests.test_participant_recommendation_purpose_fidelity::test_invalid_sibling_does_not_recommend_or_apply_valid_name_prefix[unrequested_purpose]",
+      "afterRawId": "tests.test_participant_recommendation_purpose_fidelity::test_invalid_sibling_does_not_recommend_or_apply_valid_name_prefix[unrequested_purpose]",
+      "failure": "E   AssertionError: assert ('edit' == 'clarify'\n      \n      - clarify\n      + edit)"
+    }
+  ],
+  "newCases": [
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[ ]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[ ]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[2]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[None]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[None]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[True]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[True]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[\\n\\t]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[\\n\\t]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f\\u957f]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[bad_value6]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_empty_wrong_type_or_overlong_purpose_is_objectively_rejected[bad_value6]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[  \\u590d\\u76d8\\u63a5\\u53e3\\u8bbe\\u8ba1  ]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[  \\u590d\\u76d8\\u63a5\\u53e3\\u8bbe\\u8ba1  ]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[\\u56f4\\u7ed5\\u63a5\\u53e3\\u8bbe\\u8ba1\\u5c55\\u5f00\\u8ba8\\u8bba]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[\\u56f4\\u7ed5\\u63a5\\u53e3\\u8bbe\\u8ba1\\u5c55\\u5f00\\u8ba8\\u8bba]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[null]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_existing_draft_purpose_is_saved_exactly_without_trim_or_source_rewrite[null]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_explicit_name_literal_binding_is_not_relaxed_by_purpose_generation",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_explicit_name_literal_binding_is_not_relaxed_by_purpose_generation",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_at_existing_2000_character_limit_is_not_truncated",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_at_existing_2000_character_limit_is_not_truncated",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[\\u6b64\\u524d\\u7684\\u7528\\u9014\\u8981\\u6c42]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[\\u6b64\\u524d\\u7684\\u7528\\u9014\\u8981\\u6c42]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[\\u8fd9\\u662f\\u53e6\\u4e00\\u6761\\u6d88\\u606f\\u7684\\u5185\\u5bb9]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[\\u8fd9\\u662f\\u53e6\\u4e00\\u6761\\u6d88\\u606f\\u7684\\u5185\\u5bb9]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_still_requires_current_message_evidence[]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_survives_start_members_rename_and_independent_card",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_generated_purpose_survives_start_members_rename_and_independent_card",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling0]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling0]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling1]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling2]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling2]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling3]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling3]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling4]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_illegal_sibling_rejects_full_batch_without_executing_valid_purpose[sibling4]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_literal_41_character_name_rejects_whole_batch_with_generated_purpose",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_literal_41_character_name_rejects_whole_batch_with_generated_purpose",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_literal_explicit_name_still_accepts_exact_1_to_40_character_boundaries[1]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_literal_explicit_name_still_accepts_exact_1_to_40_character_boundaries[1]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_literal_explicit_name_still_accepts_exact_1_to_40_character_boundaries[40]",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_literal_explicit_name_still_accepts_exact_1_to_40_character_boundaries[40]",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_omitted_purpose_is_not_recovered_from_initial_text_or_later_members",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_omitted_purpose_is_not_recovered_from_initial_text_or_later_members",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_two_different_purpose_writes_are_rejected_without_last_write_wins",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_two_different_purpose_writes_are_rejected_without_last_write_wins",
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "id": "tests.test_participant_purpose_value_contract_gf40::test_wrong_but_protocol_valid_purpose_is_not_corrected_or_semantically_vetoed",
+      "rawId": "tests.test_participant_purpose_value_contract_gf40::test_wrong_but_protocol_valid_purpose_is_not_corrected_or_semantically_vetoed",
+      "status": "passed",
+      "failure": null
+    }
+  ],
+  "removedCases": [],
+  "newSharedFailures": 6,
+  "sourceHashes": {
+    "before": "b704ac86921699d7792f89e8cc1adef28392ddde7399caa34593ea5047271b8a",
+    "after": "9ffcc9c29c95826160732412eb573e634b13fe7b0eada94fa296a8e37222993c"
+  },
+  "limitations": [
+    "JUnit status comparison is not model accuracy or semantic attribution.",
+    "Runtime timestamp normalization applies only to the documented legacy parameterized test.",
+    "Same failed status may conceal a changed failure cause; review raw XML for touched areas."
+  ]
+}

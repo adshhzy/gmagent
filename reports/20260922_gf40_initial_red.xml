@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="16" skipped="0" tests="27" time="1.599" timestamp="2026-09-22T20:54:34.782954+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u5e2e\u6211\u5efa\u4e2a\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8]" time="0.040"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F50D0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '帮我建个新品复盘群', name = '新品复盘群', purpose = '新品复盘'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u5efa\u4e00\u4e2aLLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4-LLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4-LLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba]" time="0.033"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F63C0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '建一个LLM辅助智能驾驶讨论群', name = 'LLM辅助智能驾驶讨论群', purpose = 'LLM辅助智能驾驶讨论'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u521b\u5efa\u4e00\u4e2a\u91c7\u8d2d\u534f\u8c03\u7fa4-\u91c7\u8d2d\u534f\u8c03\u7fa4-\u91c7\u8d2d\u534f\u8c03]" time="0.041"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F71D0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '创建一个采购协调群', name = '采购协调群', purpose = '采购协调'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u7ec4\u5efa\u4e00\u4e2a\u8d28\u91cf\u590d\u76d8\u7fa4-\u8d28\u91cf\u590d\u76d8\u7fa4-\u8d28\u91cf\u590d\u76d8]" time="0.037"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F7EF0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '组建一个质量复盘群', name = '质量复盘群', purpose = '质量复盘'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u5e2e\u6211\u5efa\u4e2a\u9500\u552e\u5206\u6790\u7fa4\uff0c\u62c9\u4e0a\u97e9\u821f-\u9500\u552e\u5206\u6790\u7fa4-\u9500\u552e\u5206\u6790]" time="0.034"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F86C890&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '帮我建个销售分析群，拉上韩舟', name = '销售分析群', purpose = '销售分析'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_implicit_initial_topic_is_not_claimed_complete_by_title_only[\u5efa\u4e00\u4e2a\u65b0\u54c1\u590d\u76d8\u7fa4\uff0c\u4eba\u6570\u4e0a\u9650\u4e3a3\u4eba-\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8]" time="0.033"><failure message="AssertionError: An implicit title cannot prove the topic was handled.&#10;assert not True">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F86D3A0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '建一个新品复盘群，人数上限为3人', name = '新品复盘群', purpose = '新品复盘'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS)
+    def test_implicit_initial_topic_is_not_claimed_complete_by_title_only(setup, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text)
+        edit, complete = service.parse(context, None)
+&gt;       assert not complete, "An implicit title cannot prove the topic was handled."
+E       AssertionError: An implicit title cannot prove the topic was handled.
+E       assert not True
+
+tests\test_participant_initial_topic_gf40.py:58: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_initial_topic_one_parser_then_real_rename_add_query_and_card[\u5e2e\u6211\u5efa\u4e2a\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8]" time="0.034"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F7110&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F7F7B60&gt;
+text = '帮我建个新品复盘群', name = '新品复盘群', purpose = '新品复盘'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS[:2])
+    def test_initial_topic_one_parser_then_real_rename_add_query_and_card(setup, monkeypatch, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text, message_id="topic-start")
+        output = model_result([op("control", text, mode="start"),
+            op("set", text, target="name", value=name),
+            op("set", text, target="purpose", value=purpose)])
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and mode.startswith("llm")
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:73: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_initial_topic_one_parser_then_real_rename_add_query_and_card[\u5efa\u4e00\u4e2aLLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4-LLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4-LLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba]" time="0.039"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F7F6330&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F7F7C50&gt;
+text = '建一个LLM辅助智能驾驶讨论群', name = 'LLM辅助智能驾驶讨论群', purpose = 'LLM辅助智能驾驶讨论'
+
+    @pytest.mark.parametrize("text,name,purpose", IMPLICIT_TOPICS[:2])
+    def test_initial_topic_one_parser_then_real_rename_add_query_and_card(setup, monkeypatch, text, name, purpose):
+        service, base, registrations = setup
+        context = replace(base, text=text, message_id="topic-start")
+        output = model_result([op("control", text, mode="start"),
+            op("set", text, target="name", value=name),
+            op("set", text, target="purpose", value=purpose)])
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and mode.startswith("llm")
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:73: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u7fa4\uff0c\u7fa4\u540d\u53ebA\u7ec4-A\u7ec4-]" time="0.063" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u7fa4\uff0c\u7fa4\u540d\u53eb\u65b0\u54c1\u590d\u76d8\u7fa4-\u65b0\u54c1\u590d\u76d8\u7fa4-]" time="0.057" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u7fa4\uff0c\u7fa4\u540d\u53eb\u300eLLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4\u300f-LLM\u8f85\u52a9\u667a\u80fd\u9a7e\u9a76\u8ba8\u8bba\u7fa4-]" time="0.061" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u7fa4-None-]" time="0.047" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e00\u4e2a\u7fa4-None-]" time="0.039" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u7fa4\u7528\u4e8e\u91c7\u8d2d\u534f\u8c03-None-\u91c7\u8d2d\u534f\u8c03]" time="0.040" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u7fa4\u8ba8\u8bba\u65b0\u54c1\u590d\u76d8-None-\u8ba8\u8bba\u65b0\u54c1\u590d\u76d8]" time="0.040" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_no_global_purpose_requirement_or_extra_call_for_complete_shortcuts[\u5efa\u4e2a\u65b0\u54c1\u590d\u76d8\u7fa4\uff0c\u8ba8\u8bba\u65b0\u54c1\u590d\u76d8-\u65b0\u54c1\u590d\u76d8\u7fa4-\u8ba8\u8bba\u65b0\u54c1\u590d\u76d8]" time="0.039" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_explicit_name_only_can_complete_as_human_group_without_purpose" time="0.045" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_existing_draft_rename_does_not_infer_topic_from_new_name[]" time="0.046" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_existing_draft_rename_does_not_infer_topic_from_new_name[\u65e2\u6709\u72ec\u7acb\u7528\u9014]" time="0.043" /><testcase classname="tests.test_participant_initial_topic_gf40" name="test_failed_initial_model_never_saves_preparser_name_or_infers_purpose[failure0]" time="0.032"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F8DCCE0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F8DCA70&gt;
+failure = TimeoutError()
+
+    @pytest.mark.parametrize("failure", [TimeoutError(), ValueError("synthetic invalid output")])
+    def test_failed_initial_model_never_saves_preparser_name_or_infers_purpose(setup, monkeypatch, failure):
+        service, base, registrations = setup
+        context = replace(base, text="帮我建个新品复盘群")
+        calls, _ = install_model(monkeypatch, service, context, failure)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and edit.action == "clarify" and mode == "llm_unavailable"
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:183: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_failed_initial_model_never_saves_preparser_name_or_infers_purpose[failure1]" time="0.035"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F8DDEB0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F8DFF20&gt;
+failure = ValueError('synthetic invalid output')
+
+    @pytest.mark.parametrize("failure", [TimeoutError(), ValueError("synthetic invalid output")])
+    def test_failed_initial_model_never_saves_preparser_name_or_infers_purpose(setup, monkeypatch, failure):
+        service, base, registrations = setup
+        context = replace(base, text="帮我建个新品复盘群")
+        calls, _ = install_model(monkeypatch, service, context, failure)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and edit.action == "clarify" and mode == "llm_unavailable"
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:183: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_model_semantics_are_not_corrected_from_initial_rule_guess[omit_purpose]" time="0.038"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F8DEB70&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F8DE4B0&gt;
+variant = 'omit_purpose'
+
+    @pytest.mark.parametrize("variant", ["omit_purpose", "literal_wrong_fields", "unrelated", "omit_start", "invalid_sibling"])
+    def test_model_semantics_are_not_corrected_from_initial_rule_guess(setup, monkeypatch, variant):
+        service, base, registrations = setup
+        text = "建一个LLM辅助智能驾驶讨论群"
+        context = replace(base, text=text)
+        operations = [op("control", text, mode="start"),
+            op("set", text, target="name", value="LLM辅助智能驾驶讨论群")]
+        if variant == "literal_wrong_fields":
+            # Protocol-valid but semantically wrong. This test verifies fidelity,
+            # not correct understanding of the user's intended group purpose.
+            operations[1]["value"] = "智能驾驶"
+            operations.append(op("set", text, target="purpose", value="LLM"))
+        if variant == "omit_start":
+            operations = operations[1:]
+        if variant == "invalid_sibling":
+            operations.append(op("set", text, target="purpose", value=3))
+        output = model_result([] if variant == "unrelated" else operations,
+                              route="unrelated" if variant == "unrelated" else "related")
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and output == original
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:210: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_model_semantics_are_not_corrected_from_initial_rule_guess[literal_wrong_fields]" time="0.033"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F8DF890&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F8DEE70&gt;
+variant = 'literal_wrong_fields'
+
+    @pytest.mark.parametrize("variant", ["omit_purpose", "literal_wrong_fields", "unrelated", "omit_start", "invalid_sibling"])
+    def test_model_semantics_are_not_corrected_from_initial_rule_guess(setup, monkeypatch, variant):
+        service, base, registrations = setup
+        text = "建一个LLM辅助智能驾驶讨论群"
+        context = replace(base, text=text)
+        operations = [op("control", text, mode="start"),
+            op("set", text, target="name", value="LLM辅助智能驾驶讨论群")]
+        if variant == "literal_wrong_fields":
+            # Protocol-valid but semantically wrong. This test verifies fidelity,
+            # not correct understanding of the user's intended group purpose.
+            operations[1]["value"] = "智能驾驶"
+            operations.append(op("set", text, target="purpose", value="LLM"))
+        if variant == "omit_start":
+            operations = operations[1:]
+        if variant == "invalid_sibling":
+            operations.append(op("set", text, target="purpose", value=3))
+        output = model_result([] if variant == "unrelated" else operations,
+                              route="unrelated" if variant == "unrelated" else "related")
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and output == original
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:210: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_model_semantics_are_not_corrected_from_initial_rule_guess[unrelated]" time="0.034"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F918710&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F918080&gt;
+variant = 'unrelated'
+
+    @pytest.mark.parametrize("variant", ["omit_purpose", "literal_wrong_fields", "unrelated", "omit_start", "invalid_sibling"])
+    def test_model_semantics_are_not_corrected_from_initial_rule_guess(setup, monkeypatch, variant):
+        service, base, registrations = setup
+        text = "建一个LLM辅助智能驾驶讨论群"
+        context = replace(base, text=text)
+        operations = [op("control", text, mode="start"),
+            op("set", text, target="name", value="LLM辅助智能驾驶讨论群")]
+        if variant == "literal_wrong_fields":
+            # Protocol-valid but semantically wrong. This test verifies fidelity,
+            # not correct understanding of the user's intended group purpose.
+            operations[1]["value"] = "智能驾驶"
+            operations.append(op("set", text, target="purpose", value="LLM"))
+        if variant == "omit_start":
+            operations = operations[1:]
+        if variant == "invalid_sibling":
+            operations.append(op("set", text, target="purpose", value=3))
+        output = model_result([] if variant == "unrelated" else operations,
+                              route="unrelated" if variant == "unrelated" else "related")
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and output == original
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:210: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_model_semantics_are_not_corrected_from_initial_rule_guess[omit_start]" time="0.034"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F918E60&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F91B200&gt;
+variant = 'omit_start'
+
+    @pytest.mark.parametrize("variant", ["omit_purpose", "literal_wrong_fields", "unrelated", "omit_start", "invalid_sibling"])
+    def test_model_semantics_are_not_corrected_from_initial_rule_guess(setup, monkeypatch, variant):
+        service, base, registrations = setup
+        text = "建一个LLM辅助智能驾驶讨论群"
+        context = replace(base, text=text)
+        operations = [op("control", text, mode="start"),
+            op("set", text, target="name", value="LLM辅助智能驾驶讨论群")]
+        if variant == "literal_wrong_fields":
+            # Protocol-valid but semantically wrong. This test verifies fidelity,
+            # not correct understanding of the user's intended group purpose.
+            operations[1]["value"] = "智能驾驶"
+            operations.append(op("set", text, target="purpose", value="LLM"))
+        if variant == "omit_start":
+            operations = operations[1:]
+        if variant == "invalid_sibling":
+            operations.append(op("set", text, target="purpose", value=3))
+        output = model_result([] if variant == "unrelated" else operations,
+                              route="unrelated" if variant == "unrelated" else "related")
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and output == original
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:210: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_model_semantics_are_not_corrected_from_initial_rule_guess[invalid_sibling]" time="0.033"><failure message="assert (0 == 1)&#10; +  where 0 = len([])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F919B50&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E68F91BFB0&gt;
+variant = 'invalid_sibling'
+
+    @pytest.mark.parametrize("variant", ["omit_purpose", "literal_wrong_fields", "unrelated", "omit_start", "invalid_sibling"])
+    def test_model_semantics_are_not_corrected_from_initial_rule_guess(setup, monkeypatch, variant):
+        service, base, registrations = setup
+        text = "建一个LLM辅助智能驾驶讨论群"
+        context = replace(base, text=text)
+        operations = [op("control", text, mode="start"),
+            op("set", text, target="name", value="LLM辅助智能驾驶讨论群")]
+        if variant == "literal_wrong_fields":
+            # Protocol-valid but semantically wrong. This test verifies fidelity,
+            # not correct understanding of the user's intended group purpose.
+            operations[1]["value"] = "智能驾驶"
+            operations.append(op("set", text, target="purpose", value="LLM"))
+        if variant == "omit_start":
+            operations = operations[1:]
+        if variant == "invalid_sibling":
+            operations.append(op("set", text, target="purpose", value=3))
+        output = model_result([] if variant == "unrelated" else operations,
+                              route="unrelated" if variant == "unrelated" else "related")
+        calls, original = install_model(monkeypatch, service, context, output)
+        edit, mode = asyncio.run(service.interpret(context, None))
+&gt;       assert len(calls) == 1 and output == original
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_participant_initial_topic_gf40.py:210: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_gf40" name="test_force_mock_implicit_topic_does_not_execute_partial_deterministic_title" time="0.033"><failure message="AssertionError: assert ('start' == 'clarify'&#10;  &#10;  - clarify&#10;  + start)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E68F91A930&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_force_mock_implicit_topic_does_not_execute_partial_deterministic_title(setup):
+        service, base, registrations = setup
+        context = replace(base, text="帮我建个新品复盘群")
+        edit, mode = asyncio.run(service.interpret(context, None, force_mock=True))
+&gt;       assert edit.action == "clarify" and mode == "mock_clarification"
+E       AssertionError: assert ('start' == 'clarify'
+E         
+E         - clarify
+E         + start)
+
+tests\test_participant_initial_topic_gf40.py:232: AssertionError</failure></testcase></testsuite></testsuites>

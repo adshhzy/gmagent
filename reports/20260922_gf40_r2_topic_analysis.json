@@ -1,0 +1,2348 @@
+{
+  "schemaVersion": "gf40-purpose-contract-topic-review/1",
+  "method": "Read-only comparison of three complete frozen v2 corpus reports; original passed, gold, raw outputs and source reports are unchanged. No extra model calls. All R1/R2 flips, all R2 failures and all raw purpose proposals were inspected.",
+  "sources": [
+    {
+      "version": "GF39_baseline",
+      "path": "reports/20260922_gf40_topic_baseline_live_v2.json",
+      "sha256": "5ec447e474831f5f3e5ec8f58cb5bff32644181ad9c24e5cc2b331ac74d953bf",
+      "dataset": {
+        "sha256": "89868d20ec8504bb21ba0f5ea631a514f9deed0720cafb570e6309c32813e440",
+        "version": "2026-09-22.gf40-initial-topic-v2",
+        "provenance": "synthetic_GF40_initial_topic_continuous",
+        "fullScenarioCount": 10,
+        "selectedScenarioCount": 10
+      }
+    },
+    {
+      "version": "GF40_R1_routing",
+      "path": "reports/20260922_gf40_topic_candidate_live_v2.json",
+      "sha256": "b21396820106e3511305c34e38dcae1195eb472a37dc364d467f1bace5a63f14",
+      "dataset": {
+        "sha256": "89868d20ec8504bb21ba0f5ea631a514f9deed0720cafb570e6309c32813e440",
+        "version": "2026-09-22.gf40-initial-topic-v2",
+        "provenance": "synthetic_GF40_initial_topic_continuous",
+        "fullScenarioCount": 10,
+        "selectedScenarioCount": 10
+      }
+    },
+    {
+      "version": "GF40_R2_routing_and_purpose_contract",
+      "path": "reports/20260922_gf40_r2_topic_live_v2.json",
+      "sha256": "fdf4fbe7782d3a54f718a06930b23e2783f5c7925e97d7833b564d45bfdf5c7b",
+      "dataset": {
+        "sha256": "89868d20ec8504bb21ba0f5ea631a514f9deed0720cafb570e6309c32813e440",
+        "version": "2026-09-22.gf40-initial-topic-v2",
+        "provenance": "synthetic_GF40_initial_topic_continuous",
+        "fullScenarioCount": 10,
+        "selectedScenarioCount": 10
+      }
+    }
+  ],
+  "sourceAudit": {
+    "datasetsEqual": true,
+    "selectedScenariosEqual": true,
+    "sourceFrozen": true,
+    "harnessEqual": true,
+    "r1ToR2RecordedSourceDiffs": [
+      "gmagent\\group_formation\\participant_operations.py"
+    ]
+  },
+  "headlines": [
+    {
+      "version": "GF39_baseline",
+      "turns": 120,
+      "passedTurns": 50,
+      "scenarioRuns": 30,
+      "passedScenarios": 9,
+      "allThreeRepeatsPassedUniqueScenarios": 3,
+      "uniqueScenarios": 10,
+      "firstFailureRows": 21,
+      "failedAfterPriorFailure": 49,
+      "actualModelCalls": 39,
+      "actualRegistrarCalls": 0,
+      "knownInputTokens": 63655,
+      "knownOutputTokens": 4604,
+      "unknownCalledUsage": 0,
+      "hostP95Ms": 992.825
+    },
+    {
+      "version": "GF40_R1_routing",
+      "turns": 120,
+      "passedTurns": 98,
+      "scenarioRuns": 30,
+      "passedScenarios": 22,
+      "allThreeRepeatsPassedUniqueScenarios": 6,
+      "uniqueScenarios": 10,
+      "firstFailureRows": 8,
+      "failedAfterPriorFailure": 14,
+      "actualModelCalls": 54,
+      "actualRegistrarCalls": 0,
+      "knownInputTokens": 84147,
+      "knownOutputTokens": 7480,
+      "unknownCalledUsage": 0,
+      "hostP95Ms": 1170.534
+    },
+    {
+      "version": "GF40_R2_routing_and_purpose_contract",
+      "turns": 120,
+      "passedTurns": 93,
+      "scenarioRuns": 30,
+      "passedScenarios": 20,
+      "allThreeRepeatsPassedUniqueScenarios": 4,
+      "uniqueScenarios": 10,
+      "firstFailureRows": 10,
+      "failedAfterPriorFailure": 17,
+      "actualModelCalls": 53,
+      "actualRegistrarCalls": 0,
+      "knownInputTokens": 83101,
+      "knownOutputTokens": 7320,
+      "unknownCalledUsage": 0,
+      "hostP95Ms": 1144.872
+    }
+  ],
+  "pairwiseTransitions": [
+    {
+      "before": "GF39_baseline",
+      "after": "GF40_R1_routing",
+      "counts": {
+        "failToFail": 21,
+        "failToPass": 49,
+        "passToPass": 49,
+        "passToFail": 1
+      },
+      "flips": [
+        {
+          "key": "gf40_implicit_driving_topic:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_and_distinct_explicit_name:4#2",
+          "change": "passToFail",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        }
+      ]
+    },
+    {
+      "before": "GF40_R1_routing",
+      "after": "GF40_R2_routing_and_purpose_contract",
+      "counts": {
+        "failToFail": 20,
+        "passToPass": 91,
+        "passToFail": 7,
+        "failToPass": 2
+      },
+      "flips": [
+        {
+          "key": "gf40_bare_start_then_purpose_answer:2#1",
+          "change": "passToFail",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": true,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_bare_start_then_purpose_answer:3#1",
+          "change": "passToFail",
+          "sameThreeHashes": null,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_bare_start_then_purpose_answer:4#1",
+          "change": "passToFail",
+          "sameThreeHashes": false,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_topic_and_distinct_explicit_name:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#2",
+          "change": "passToFail",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": true,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_humans_then_agents:2#2",
+          "change": "passToFail",
+          "sameThreeHashes": null,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_humans_then_agents:3#2",
+          "change": "passToFail",
+          "sameThreeHashes": null,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_humans_then_agents:4#2",
+          "change": "passToFail",
+          "sameThreeHashes": null,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_control_words_are_field_values:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        }
+      ]
+    },
+    {
+      "before": "GF39_baseline",
+      "after": "GF40_R2_routing_and_purpose_contract",
+      "counts": {
+        "failToFail": 24,
+        "failToPass": 46,
+        "passToPass": 47,
+        "passToFail": 3
+      },
+      "flips": [
+        {
+          "key": "gf40_implicit_driving_topic:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_bare_start_then_purpose_answer:2#1",
+          "change": "passToFail",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": true,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_bare_start_then_purpose_answer:3#1",
+          "change": "passToFail",
+          "sameThreeHashes": null,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_bare_start_then_purpose_answer:4#1",
+          "change": "passToFail",
+          "sameThreeHashes": false,
+          "afterFirstFailure": 2,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": null
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#1",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#1",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#2",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#2",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_product_topic:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_implicit_driving_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_agent_is_training_topic:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_humans_then_agents:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:2#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:3#3",
+          "change": "failToPass",
+          "sameThreeHashes": null,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_topic_chitchat_return:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": false,
+          "afterFirstFailure": null,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        },
+        {
+          "key": "gf40_control_words_are_field_values:4#3",
+          "change": "failToPass",
+          "sameThreeHashes": true,
+          "afterFirstFailure": 1,
+          "afterIsFirstFailure": false,
+          "beforeFirstFailure": 1
+        }
+      ]
+    }
+  ],
+  "r1ToR2AllFlips": [
+    {
+      "key": "gf40_bare_start_then_purpose_answer:2#1",
+      "change": "passToFail",
+      "sameThreeHashes": true,
+      "before": {
+        "id": "gf40_bare_start_then_purpose_answer:2",
+        "repeat": 1,
+        "text": "这个群主要用来协调周末义工排班",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"协调周末义工排班\", \"evidence\": \"这个群主要用来协调周末义工排班\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "协调周末义工排班",
+        "displayName": "协调周末义工排班群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "fc39f272b018465b086a6432041e6d1ae6f6b23590f19a53c00f9f351c237fa7",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_bare_start_then_purpose_answer:2",
+        "repeat": 1,
+        "text": "这个群主要用来协调周末义工排班",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch",
+          "schema_invalid"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"set\", \"target\": null, \"mode\": \"purpose\", \"value\": \"协调周末义工排班\", \"evidence\": \"这个群主要用来协调周末义工排班\"}]}",
+        "rawSchemaValid": false,
+        "formatRepairs": [],
+        "purpose": "",
+        "displayName": "新建协作群",
+        "draftCount": 1,
+        "pendingRequirementCount": 1,
+        "firstFailureTurn": 2,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": "schema_validation_error",
+        "inputSha256": "fc39f272b018465b086a6432041e6d1ae6f6b23590f19a53c00f9f351c237fa7",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    },
+    {
+      "key": "gf40_bare_start_then_purpose_answer:3#1",
+      "change": "passToFail",
+      "sameThreeHashes": null,
+      "before": {
+        "id": "gf40_bare_start_then_purpose_answer:3",
+        "repeat": 1,
+        "text": "把秦澈拉上",
+        "passed": true,
+        "errors": [],
+        "rawOutput": null,
+        "rawSchemaValid": null,
+        "formatRepairs": null,
+        "purpose": "协调周末义工排班",
+        "displayName": "协调周末义工排班群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": null,
+        "instructionsSha256": null,
+        "schemaSha256": null
+      },
+      "after": {
+        "id": "gf40_bare_start_then_purpose_answer:3",
+        "repeat": 1,
+        "text": "把秦澈拉上",
+        "passed": false,
+        "errors": [
+          "state_mismatch"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ops\": [{\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"秦澈\"], \"evidence\": \"把秦澈拉上\"}], \"ask\": null}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "",
+        "displayName": "新建协作群",
+        "draftCount": 1,
+        "pendingRequirementCount": 1,
+        "firstFailureTurn": 2,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "939564b69b2ed29ad34f1ddedd624b98918e57661c02f4235acc06c6d4c791d8",
+        "instructionsSha256": "c2ecfc820daf39579f25e110d665ed62b080827749c72aa190b1ffe6be405b6b",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    },
+    {
+      "key": "gf40_bare_start_then_purpose_answer:4#1",
+      "change": "passToFail",
+      "sameThreeHashes": false,
+      "before": {
+        "id": "gf40_bare_start_then_purpose_answer:4",
+        "repeat": 1,
+        "text": "现在的用途和名单给我看看",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": \"status\", \"value\": null, \"evidence\": \"现在的用途和名单给我看看\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "协调周末义工排班",
+        "displayName": "协调周末义工排班群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "681c4ff5f8b24aa3747f22870badab20c75336345319b4efe34ef8284bbd0d5c",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_bare_start_then_purpose_answer:4",
+        "repeat": 1,
+        "text": "现在的用途和名单给我看看",
+        "passed": false,
+        "errors": [
+          "state_mismatch"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": \"status\", \"value\": null, \"evidence\": \"现在的用途和名单给我看看\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "",
+        "displayName": "新建协作群",
+        "draftCount": 1,
+        "pendingRequirementCount": 1,
+        "firstFailureTurn": 2,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "edc57d58b99af2f02a6e9c818fbc10d5f1d2a8349dee5f0d4ef01fcc5fd61fdc",
+        "instructionsSha256": "c2ecfc820daf39579f25e110d665ed62b080827749c72aa190b1ffe6be405b6b",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    },
+    {
+      "key": "gf40_topic_and_distinct_explicit_name:4#2",
+      "change": "failToPass",
+      "sameThreeHashes": true,
+      "before": {
+        "id": "gf40_topic_and_distinct_explicit_name:4",
+        "repeat": 2,
+        "text": "现在群名和用途分别是什么",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch",
+          "false_mutation"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": null, \"value\": null, \"evidence\": \"现在群名和用途分别是什么\"}], \"ask\": null}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "梳理回滚预案",
+        "displayName": "夜航小队",
+        "draftCount": 1,
+        "pendingRequirementCount": 1,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": "protocol",
+        "failureCategory": null,
+        "inputSha256": "253cddc5e1c1030a9e90dfaa6d84b1a67e678f4343aa7aede93c869c7df6dbd9",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_topic_and_distinct_explicit_name:4",
+        "repeat": 2,
+        "text": "现在群名和用途分别是什么",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": \"status\", \"value\": null, \"evidence\": \"现在群名和用途分别是什么\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "梳理回滚预案",
+        "displayName": "夜航小队",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "253cddc5e1c1030a9e90dfaa6d84b1a67e678f4343aa7aede93c869c7df6dbd9",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    },
+    {
+      "key": "gf40_humans_then_agents:1#2",
+      "change": "passToFail",
+      "sameThreeHashes": true,
+      "before": {
+        "id": "gf40_humans_then_agents:1",
+        "repeat": 2,
+        "text": "帮我建个接口设计讨论群，拉上潘宁",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁-工程\"], \"evidence\": \"拉上潘宁\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "接口设计讨论",
+        "displayName": "接口设计讨论群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+        "instructionsSha256": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_humans_then_agents:1",
+        "repeat": 2,
+        "text": "帮我建个接口设计讨论群，拉上潘宁",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": null, \"mode\": \"null\", \"value\": \"接口设计讨论\", \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁-工程\"], \"evidence\": \"拉上潘宁\"}], \"ask\": null}",
+        "rawSchemaValid": false,
+        "formatRepairs": [
+          "ops.1.mode:literal_null"
+        ],
+        "purpose": null,
+        "displayName": null,
+        "draftCount": 0,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": false,
+        "rejectionCode": "protocol",
+        "failureCategory": null,
+        "inputSha256": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+        "instructionsSha256": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    },
+    {
+      "key": "gf40_humans_then_agents:2#2",
+      "change": "passToFail",
+      "sameThreeHashes": null,
+      "before": {
+        "id": "gf40_humans_then_agents:2",
+        "repeat": 2,
+        "text": "加入两个Agent",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"count\", \"target\": \"agent\", \"mode\": \"delta\", \"value\": 2, \"evidence\": \"加入两个Agent\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "接口设计讨论",
+        "displayName": "接口设计讨论群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "0975671666d537181931a9d2b0abc9a05336f7904953035db9f73eb7426a1a6d",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_humans_then_agents:2",
+        "repeat": 2,
+        "text": "加入两个Agent",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch"
+        ],
+        "rawOutput": null,
+        "rawSchemaValid": null,
+        "formatRepairs": null,
+        "purpose": null,
+        "displayName": null,
+        "draftCount": 0,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": null,
+        "instructionsSha256": null,
+        "schemaSha256": null
+      }
+    },
+    {
+      "key": "gf40_humans_then_agents:3#2",
+      "change": "passToFail",
+      "sameThreeHashes": null,
+      "before": {
+        "id": "gf40_humans_then_agents:3",
+        "repeat": 2,
+        "text": "群名改成联调小队",
+        "passed": true,
+        "errors": [],
+        "rawOutput": null,
+        "rawSchemaValid": null,
+        "formatRepairs": null,
+        "purpose": "接口设计讨论",
+        "displayName": "联调小队",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": null,
+        "instructionsSha256": null,
+        "schemaSha256": null
+      },
+      "after": {
+        "id": "gf40_humans_then_agents:3",
+        "repeat": 2,
+        "text": "群名改成联调小队",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch"
+        ],
+        "rawOutput": null,
+        "rawSchemaValid": null,
+        "formatRepairs": null,
+        "purpose": null,
+        "displayName": null,
+        "draftCount": 0,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": null,
+        "instructionsSha256": null,
+        "schemaSha256": null
+      }
+    },
+    {
+      "key": "gf40_humans_then_agents:4#2",
+      "change": "passToFail",
+      "sameThreeHashes": null,
+      "before": {
+        "id": "gf40_humans_then_agents:4",
+        "repeat": 2,
+        "text": "现在用途和成员方案是什么",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": \"status\", \"value\": null, \"evidence\": \"现在用途和成员方案是什么\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "接口设计讨论",
+        "displayName": "联调小队",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "6f9f458fcd8fe1c8a1b760b97a2dd35ee60dcc85e962a425f548703d3478b40e",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_humans_then_agents:4",
+        "repeat": 2,
+        "text": "现在用途和成员方案是什么",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch"
+        ],
+        "rawOutput": null,
+        "rawSchemaValid": null,
+        "formatRepairs": null,
+        "purpose": null,
+        "displayName": null,
+        "draftCount": 0,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": null,
+        "instructionsSha256": null,
+        "schemaSha256": null
+      }
+    },
+    {
+      "key": "gf40_control_words_are_field_values:4#3",
+      "change": "failToPass",
+      "sameThreeHashes": true,
+      "before": {
+        "id": "gf40_control_words_are_field_values:4",
+        "repeat": 3,
+        "text": "现在的名字和用途是什么？",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch"
+        ],
+        "rawOutput": "{\"route\": \"unrelated\", \"draft\": 1, \"ask\": null, \"ops\": []}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "研究取消和恢复按钮的文案",
+        "displayName": "确认建群并移除Agent",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "33f979b9de6592923670c4619eee38767d7f3f3c37db966139230ef9c5aceb97",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      "after": {
+        "id": "gf40_control_words_are_field_values:4",
+        "repeat": 3,
+        "text": "现在的名字和用途是什么？",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": null, \"mode\": \"status\", \"value\": null, \"evidence\": \"现在的名字和用途是什么？\"}]}",
+        "rawSchemaValid": true,
+        "formatRepairs": [],
+        "purpose": "研究取消和恢复按钮的文案",
+        "displayName": "确认建群并移除Agent",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": true,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "33f979b9de6592923670c4619eee38767d7f3f3c37db966139230ef9c5aceb97",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    }
+  ],
+  "r1ToR2ModelInputComparability": {
+    "bothCalledRows": 52,
+    "sameInputInstructionsSchema": 49,
+    "newlyRoutedInitialRows": 15,
+    "newlyRoutedInitialSameThreeHashes": 15,
+    "firstFailureRegressions": 2,
+    "firstFailureRegressionsWithSameThreeHashes": 2,
+    "warning": "Identical visible payload/instructions/schema hashes do not prove identical provider sampling, caching or service-side conditions. No prompt/schema change was recorded; the compiler change does not directly determine a new stochastic model output."
+  },
+  "r2FailurePartition": [
+    {
+      "category": "unchanged_pre_llm_purpose_omission",
+      "turns": 12,
+      "firstFailures": 6,
+      "affected": "gf40_topic_and_distinct_explicit_name and gf40_control_words_are_field_values, turns 1-2, all three repeats",
+      "finding": "Both first requests still take deterministic shortcuts and save an empty purpose. Subsequent additions preserve that missing field. Neither R1 nor R2 expands routing for explicit-name cases."
+    },
+    {
+      "category": "valid_protocol_but_model_omits_required_purpose",
+      "turns": 8,
+      "firstFailures": 2,
+      "affected": "gf40_implicit_product_topic repeat 1 and gf40_agent_is_training_topic repeat 2, all four turns",
+      "finding": "Raw proposals contain start and name but omit set/purpose. The backend correctly does not invent the missing operation. These are semantic completeness errors, not format or budget failures; same rows also failed in R1."
+    },
+    {
+      "category": "new_schema_error_in_purpose_answer_and_persisted_consequences",
+      "turns": 3,
+      "firstFailures": 1,
+      "affected": "gf40_bare_start_then_purpose_answer repeat 1, turns 2-4",
+      "finding": "The model generated the intended purpose words but placed purpose in mode with target=null. Invalid schema leaves purpose empty and creates one opaque unresolved request; member addition/query afterward preserve that original pending ID and empty purpose. This is protocol generation failure, not evidence of misunderstanding the requested topic."
+    },
+    {
+      "category": "new_missing_set_target_in_initial_compound_and_absent_draft",
+      "turns": 4,
+      "firstFailures": 1,
+      "affected": "gf40_humans_then_agents repeat 2, turns 1-4",
+      "finding": "The raw compound has correct topic words but set.target=null and mode='null'. Existing lossless mode repair does not invent the missing target. Entire batch is rejected and no draft exists; subsequent Agent/rename/query messages all remain without a draft and make no model call. These four failures are supported by actual absent persisted state, not merely an upstream label."
+    }
+  ],
+  "r1ToR2ImprovementExplanation": [
+    {
+      "key": "gf40_topic_and_distinct_explicit_name:4#2",
+      "finding": "Query mode changed from invalid null to valid status under identical three hashes; removes query-generated pending. It is model protocol variability, not the new purpose value contract."
+    },
+    {
+      "key": "gf40_control_words_are_field_values:4#3",
+      "finding": "Raw unrelated changed to a proper status query under identical three hashes. This is a changed model routing decision, not compiler correction."
+    }
+  ],
+  "newlyRoutedInitials": [
+    {
+      "version": "GF39_baseline",
+      "rows": 15,
+      "calls": 0,
+      "passed": 0,
+      "purposeCorrect": 0,
+      "meanLatency": 7.750866666666665,
+      "inputs": 0,
+      "outputs": 0,
+      "samples": [
+        {
+          "key": "gf40_implicit_product_topic:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#3",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#3",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#3",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#3",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#3",
+          "purpose": "",
+          "passed": false,
+          "raw": null,
+          "input": null,
+          "instruction": null,
+          "schema": null,
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        }
+      ],
+      "meanKnownInputTokens": null,
+      "meanKnownOutputTokens": null
+    },
+    {
+      "version": "GF40_R1_routing",
+      "rows": 15,
+      "calls": 15,
+      "passed": 13,
+      "purposeCorrect": 13,
+      "meanLatency": 1085.5832,
+      "inputs": 20994,
+      "outputs": 2872,
+      "samples": [
+        {
+          "key": "gf40_implicit_product_topic:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"新品复盘群\", \"evidence\": \"帮我建个新品复盘群\"}], \"ask\": null}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#1",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}]}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#1",
+          "purpose": "Agent培训交流",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"Agent培训交流\", \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}]}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#1",
+          "purpose": "接口设计讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"接口设计讨论群\", \"evidence\": \"接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"p1\"], \"evidence\": \"拉上潘宁\"}], \"ask\": null}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#1",
+          "purpose": "供应链复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘\", \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"供应链复盘群\", \"evidence\": \"建个供应链复盘群\"}]}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#2",
+          "purpose": "新品复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"新品复盘\", \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"新品复盘群\", \"evidence\": \"帮我建个新品复盘群\"}]}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#2",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}], \"ask\": null}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}]}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#2",
+          "purpose": "接口设计讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁-工程\"], \"evidence\": \"拉上潘宁\"}]}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#2",
+          "purpose": "供应链复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘\", \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"供应链复盘群\", \"evidence\": \"建个供应链复盘群\"}]}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#3",
+          "purpose": "新品复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"新品复盘\", \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"新品复盘群\", \"evidence\": \"帮我建个新品复盘群\"}], \"ask\": null}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#3",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}], \"ask\": null}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#3",
+          "purpose": "Agent培训交流",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"Agent培训交流\", \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}]}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#3",
+          "purpose": "接口设计讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群，拉上潘宁\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"帮我建个接口设计讨论群，拉上潘宁\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"p1\"], \"evidence\": \"拉上潘宁\"}], \"ask\": null}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#3",
+          "purpose": "供应链复盘群",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘群\", \"evidence\": \"建个供应链复盘群\"}], \"ask\": null}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        }
+      ],
+      "meanKnownInputTokens": 1399.6,
+      "meanKnownOutputTokens": 191.46666666666667
+    },
+    {
+      "version": "GF40_R2_routing_and_purpose_contract",
+      "rows": 15,
+      "calls": 15,
+      "passed": 12,
+      "purposeCorrect": 12,
+      "meanLatency": 1086.6336,
+      "inputs": 20994,
+      "outputs": 2795,
+      "samples": [
+        {
+          "key": "gf40_implicit_product_topic:1#1",
+          "purpose": "",
+          "passed": false,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"新品复盘群\", \"evidence\": \"帮我建个新品复盘群\"}]}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#1",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}], \"ask\": null}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#1",
+          "purpose": "Agent培训交流",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"Agent培训交流\", \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}], \"ask\": null}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#1",
+          "purpose": "接口设计讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"p1\"], \"evidence\": \"拉上潘宁\"}]}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#1",
+          "purpose": "供应链复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘\", \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"供应链复盘群\", \"evidence\": \"建个供应链复盘群\"}], \"ask\": null}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#2",
+          "purpose": "新品复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"新品复盘群\", \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"新品复盘\", \"evidence\": \"帮我建个新品复盘群\"}]}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#2",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}]}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#2",
+          "purpose": "",
+          "passed": false,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}]}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#2",
+          "purpose": null,
+          "passed": false,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": null, \"mode\": \"null\", \"value\": \"接口设计讨论\", \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁-工程\"], \"evidence\": \"拉上潘宁\"}], \"ask\": null}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": null,
+          "nameSource": null
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#2",
+          "purpose": "供应链复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘\", \"evidence\": \"建个供应链复盘群\"}], \"ask\": null}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_implicit_product_topic:1#3",
+          "purpose": "新品复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个新品复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"新品复盘\", \"evidence\": \"帮我建个新品复盘群\"}], \"ask\": null}",
+          "input": "7b3df31c518c7af55a4a0433a8c3684fe946c3d1faa0bbb4ae9cdd1d14974254",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_implicit_driving_topic:1#3",
+          "purpose": "LLM辅助智能驾驶讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"LLM辅助智能驾驶讨论\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": \"suggest\", \"value\": \"LLM辅助智能驾驶讨论群\", \"evidence\": \"建一个LLM辅助智能驾驶讨论群\"}]}",
+          "input": "830b68ecfd9e0613737779652cb34da8dd76db1480e4dd34403d8b98ab71c0b7",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_agent_is_training_topic:1#3",
+          "purpose": "Agent培训交流",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"Agent培训交流\", \"evidence\": \"建个Agent培训交流群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"Agent培训交流群\", \"evidence\": \"建个Agent培训交流群\"}], \"ask\": null}",
+          "input": "783100a7a6a3e5a9b71a0bce459f95e971e2fe0b88b8de10ff2e65cbf108af50",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        },
+        {
+          "key": "gf40_humans_then_agents:1#3",
+          "purpose": "接口设计讨论",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ask\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"接口设计讨论\", \"evidence\": \"接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁\"], \"evidence\": \"拉上潘宁\"}]}",
+          "input": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "suggested"
+        },
+        {
+          "key": "gf40_topic_chitchat_return:1#3",
+          "purpose": "供应链复盘",
+          "passed": true,
+          "raw": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"purpose\", \"mode\": null, \"value\": \"供应链复盘\", \"evidence\": \"建个供应链复盘群\"}, {\"op\": \"set\", \"target\": \"name\", \"mode\": null, \"value\": \"供应链复盘群\", \"evidence\": \"建个供应链复盘群\"}], \"ask\": null}",
+          "input": "3e98382042b0594f9267ab14c4e3470699bf95e9aa0910bf77937dfb4f8d6fb8",
+          "instruction": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+          "schema": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee",
+          "agentPolicy": "not_requested",
+          "nameSource": "explicit"
+        }
+      ],
+      "meanKnownInputTokens": 1399.6,
+      "meanKnownOutputTokens": 186.33333333333334
+    }
+  ],
+  "purposeValueAudit": {
+    "rawPurposeProposalCounts": [
+      {
+        "version": "GF39_baseline",
+        "count": 3,
+        "nonliteralValues": 0,
+        "savedExactly": 3
+      },
+      {
+        "version": "GF40_R1_routing",
+        "count": 16,
+        "nonliteralValues": 0,
+        "savedExactly": 16
+      },
+      {
+        "version": "GF40_R2_routing_and_purpose_contract",
+        "count": 14,
+        "nonliteralValues": 0,
+        "savedExactly": 14
+      }
+    ],
+    "r2AllCanonicalPurposeValues": [
+      {
+        "key": "gf40_implicit_driving_topic:1#1",
+        "text": "建一个LLM辅助智能驾驶讨论群",
+        "value": "LLM辅助智能驾驶讨论",
+        "evidence": "建一个LLM辅助智能驾驶讨论群",
+        "inText": true,
+        "saved": "LLM辅助智能驾驶讨论",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_agent_is_training_topic:1#1",
+        "text": "建个Agent培训交流群",
+        "value": "Agent培训交流",
+        "evidence": "建个Agent培训交流群",
+        "inText": true,
+        "saved": "Agent培训交流",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_humans_then_agents:1#1",
+        "text": "帮我建个接口设计讨论群，拉上潘宁",
+        "value": "接口设计讨论",
+        "evidence": "帮我建个接口设计讨论群",
+        "inText": true,
+        "saved": "接口设计讨论",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_topic_chitchat_return:1#1",
+        "text": "建个供应链复盘群",
+        "value": "供应链复盘",
+        "evidence": "建个供应链复盘群",
+        "inText": true,
+        "saved": "供应链复盘",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_implicit_product_topic:1#2",
+        "text": "帮我建个新品复盘群",
+        "value": "新品复盘",
+        "evidence": "帮我建个新品复盘群",
+        "inText": true,
+        "saved": "新品复盘",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_implicit_driving_topic:1#2",
+        "text": "建一个LLM辅助智能驾驶讨论群",
+        "value": "LLM辅助智能驾驶讨论",
+        "evidence": "建一个LLM辅助智能驾驶讨论群",
+        "inText": true,
+        "saved": "LLM辅助智能驾驶讨论",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_bare_start_then_purpose_answer:2#2",
+        "text": "这个群主要用来协调周末义工排班",
+        "value": "协调周末义工排班",
+        "evidence": "这个群主要用来协调周末义工排班",
+        "inText": true,
+        "saved": "协调周末义工排班",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_topic_chitchat_return:1#2",
+        "text": "建个供应链复盘群",
+        "value": "供应链复盘",
+        "evidence": "建个供应链复盘群",
+        "inText": true,
+        "saved": "供应链复盘",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_implicit_product_topic:1#3",
+        "text": "帮我建个新品复盘群",
+        "value": "新品复盘",
+        "evidence": "帮我建个新品复盘群",
+        "inText": true,
+        "saved": "新品复盘",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_implicit_driving_topic:1#3",
+        "text": "建一个LLM辅助智能驾驶讨论群",
+        "value": "LLM辅助智能驾驶讨论",
+        "evidence": "建一个LLM辅助智能驾驶讨论群",
+        "inText": true,
+        "saved": "LLM辅助智能驾驶讨论",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_bare_start_then_purpose_answer:2#3",
+        "text": "这个群主要用来协调周末义工排班",
+        "value": "协调周末义工排班",
+        "evidence": "这个群主要用来协调周末义工排班",
+        "inText": true,
+        "saved": "协调周末义工排班",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_agent_is_training_topic:1#3",
+        "text": "建个Agent培训交流群",
+        "value": "Agent培训交流",
+        "evidence": "建个Agent培训交流群",
+        "inText": true,
+        "saved": "Agent培训交流",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_humans_then_agents:1#3",
+        "text": "帮我建个接口设计讨论群，拉上潘宁",
+        "value": "接口设计讨论",
+        "evidence": "接口设计讨论群",
+        "inText": true,
+        "saved": "接口设计讨论",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      },
+      {
+        "key": "gf40_topic_chitchat_return:1#3",
+        "text": "建个供应链复盘群",
+        "value": "供应链复盘",
+        "evidence": "建个供应链复盘群",
+        "inText": true,
+        "saved": "供应链复盘",
+        "savedExactly": true,
+        "outcome": "validated",
+        "passed": true,
+        "stateErrors": []
+      }
+    ],
+    "nonliteralPurposeObservedInThisTopicCorpus": false,
+    "wrongPurposeNewlyAllowedByR2Observed": false,
+    "finding": "R2's 14 raw set/purpose values are all literal substrings and all were saved exactly. Manual review found their topics aligned with the intended requests. This corpus therefore does not exercise the newly admitted nonliteral-purpose branch, establish its real-model benefit, or prove the absence of that branch's general semantic risk. The missing/invalid-purpose failures must not be reported as a wrongly generated purpose accepted by R2. The nonliteral paraphrase that motivated R2 came from the separate main corpus; fixed-proposal red/green tests establish its compiler contract independently."
+  },
+  "r2RawFormatAudit": {
+    "modelCalls": 53,
+    "validRawJson": 53,
+    "validRawDto": 50,
+    "invalidRawDto": 3,
+    "losslessFormatRepairTurns": 2,
+    "repairedAndWorkflowPassed": 1,
+    "providerReportedTruncations": 0,
+    "reportClippedOutputs": 0,
+    "unknownCalledUsage": 0,
+    "invalidRows": [
+      {
+        "id": "gf40_bare_start_then_purpose_answer:2",
+        "repeat": 1,
+        "text": "这个群主要用来协调周末义工排班",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch",
+          "schema_invalid"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"set\", \"target\": null, \"mode\": \"purpose\", \"value\": \"协调周末义工排班\", \"evidence\": \"这个群主要用来协调周末义工排班\"}]}",
+        "rawSchemaValid": false,
+        "formatRepairs": [],
+        "purpose": "",
+        "displayName": "新建协作群",
+        "draftCount": 1,
+        "pendingRequirementCount": 1,
+        "firstFailureTurn": 2,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": "schema_validation_error",
+        "inputSha256": "fc39f272b018465b086a6432041e6d1ae6f6b23590f19a53c00f9f351c237fa7",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      {
+        "id": "gf40_agent_is_training_topic:3",
+        "repeat": 1,
+        "text": "现在的用途和成员都有谁？",
+        "passed": true,
+        "errors": [],
+        "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"ops\": [{\"op\": \"query\", \"target\": \"null\", \"mode\": \"status\", \"value\": \"null\", \"evidence\": \"现在的用途和成员都有谁？\"}]}",
+        "rawSchemaValid": false,
+        "formatRepairs": [
+          "ops.0.target:literal_null",
+          "ops.0.value:literal_null"
+        ],
+        "purpose": "Agent培训交流",
+        "displayName": "Agent培训交流群",
+        "draftCount": 1,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": null,
+        "upstreamContaminated": false,
+        "rejectionCode": null,
+        "failureCategory": null,
+        "inputSha256": "1b9dd2715344f3efba4e5813421db1fd5e132616336b752c925a51ff8faaa2d6",
+        "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      },
+      {
+        "id": "gf40_humans_then_agents:1",
+        "repeat": 2,
+        "text": "帮我建个接口设计讨论群，拉上潘宁",
+        "passed": false,
+        "errors": [
+          "operation_mismatch",
+          "route_mismatch",
+          "state_mismatch"
+        ],
+        "rawOutput": "{\"route\": \"related\", \"draft\": null, \"ops\": [{\"op\": \"control\", \"target\": null, \"mode\": \"start\", \"value\": null, \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"set\", \"target\": null, \"mode\": \"null\", \"value\": \"接口设计讨论\", \"evidence\": \"帮我建个接口设计讨论群\"}, {\"op\": \"members\", \"target\": \"human\", \"mode\": \"add\", \"value\": [\"潘宁-工程\"], \"evidence\": \"拉上潘宁\"}], \"ask\": null}",
+        "rawSchemaValid": false,
+        "formatRepairs": [
+          "ops.1.mode:literal_null"
+        ],
+        "purpose": null,
+        "displayName": null,
+        "draftCount": 0,
+        "pendingRequirementCount": 0,
+        "firstFailureTurn": 1,
+        "upstreamContaminated": false,
+        "rejectionCode": "protocol",
+        "failureCategory": null,
+        "inputSha256": "c03595e7bac6faa08fc9a49cd59b0760a25a7e6b176060ae67e297fbb24e0802",
+        "instructionsSha256": "17f1cae0dbb98e28e26a84a9b7400141e5b612d4e34552a16391fb7ebb178f84",
+        "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+      }
+    ],
+    "warning": "The passing repaired status query is not raw schema success. A correct value in an invalid operation shape is not a correct executable proposal, but is not automatically a semantic topic misunderstanding either."
+  },
+  "limitations": [
+    "Public development corpus, 10 unique scenes repeated 3 times; 120 rows are not 120 independent inputs.",
+    "Initial-purpose contains metrics are literal core-word checks, not full semantic oracles; synonymous paraphrases or negated strings can expose blind spots. No gold expansion or rescoring was performed.",
+    "Default/suggested name wording and implicit-title explicit/suggested source variation are deliberately not fully scored by this corpus.",
+    "All recommendations and registrations are synthetic stubs; no card callback events, external IM integration or real Agent ranking are measured here.",
+    "Source hash freeze proves local source stability during each run, not fixed supplier sampling conditions; no temperature/top_p/seed equality is asserted.",
+    "R2's net -5 here cannot be assigned to the widened purpose contract: no canonical nonliteral purpose appeared, while the two new protocol failures originated before that value check. Full release judgment also needs main-card and regression results."
+  ]
+}

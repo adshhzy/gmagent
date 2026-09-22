@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="17" time="1.331" timestamp="2026-09-22T20:59:51.217413+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_existing_title_repeat_keeps_prior_fast_path_without_new_llm[False-active]" time="0.052"><failure message="AssertionError: The first-request-only condition must not broaden existing-draft parsing.&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E0602AC3E0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E060478B30&gt;
+dialogue = 'active', anchored = False
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    @pytest.mark.parametrize("anchored", [False, True])
+    def test_existing_title_repeat_keeps_prior_fast_path_without_new_llm(setup, monkeypatch, dialogue, anchored):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        before = service.repository.load(base, prior.id).model_dump()
+        context = replace(base, text="帮我建个新品复盘群", message_id="repeat-title",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}} if anchored else {})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        edit, complete = service.parse(context, prior)
+&gt;       assert complete, "The first-request-only condition must not broaden existing-draft parsing."
+E       AssertionError: The first-request-only condition must not broaden existing-draft parsing.
+E       assert False
+
+tests\test_participant_initial_topic_host_gf40.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_existing_title_repeat_keeps_prior_fast_path_without_new_llm[False-paused]" time="0.062"><failure message="AssertionError: The first-request-only condition must not broaden existing-draft parsing.&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E0604B4800&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E0604B5850&gt;
+dialogue = 'paused', anchored = False
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    @pytest.mark.parametrize("anchored", [False, True])
+    def test_existing_title_repeat_keeps_prior_fast_path_without_new_llm(setup, monkeypatch, dialogue, anchored):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        before = service.repository.load(base, prior.id).model_dump()
+        context = replace(base, text="帮我建个新品复盘群", message_id="repeat-title",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}} if anchored else {})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        edit, complete = service.parse(context, prior)
+&gt;       assert complete, "The first-request-only condition must not broaden existing-draft parsing."
+E       AssertionError: The first-request-only condition must not broaden existing-draft parsing.
+E       assert False
+
+tests\test_participant_initial_topic_host_gf40.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_existing_title_repeat_keeps_prior_fast_path_without_new_llm[True-active]" time="0.038"><failure message="AssertionError: The first-request-only condition must not broaden existing-draft parsing.&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E06035F590&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E060479370&gt;
+dialogue = 'active', anchored = True
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    @pytest.mark.parametrize("anchored", [False, True])
+    def test_existing_title_repeat_keeps_prior_fast_path_without_new_llm(setup, monkeypatch, dialogue, anchored):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        before = service.repository.load(base, prior.id).model_dump()
+        context = replace(base, text="帮我建个新品复盘群", message_id="repeat-title",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}} if anchored else {})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        edit, complete = service.parse(context, prior)
+&gt;       assert complete, "The first-request-only condition must not broaden existing-draft parsing."
+E       AssertionError: The first-request-only condition must not broaden existing-draft parsing.
+E       assert False
+
+tests\test_participant_initial_topic_host_gf40.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_existing_title_repeat_keeps_prior_fast_path_without_new_llm[True-paused]" time="0.040"><failure message="AssertionError: The first-request-only condition must not broaden existing-draft parsing.&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E0604B5880&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E0604B7290&gt;
+dialogue = 'paused', anchored = True
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    @pytest.mark.parametrize("anchored", [False, True])
+    def test_existing_title_repeat_keeps_prior_fast_path_without_new_llm(setup, monkeypatch, dialogue, anchored):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        before = service.repository.load(base, prior.id).model_dump()
+        context = replace(base, text="帮我建个新品复盘群", message_id="repeat-title",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}} if anchored else {})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        edit, complete = service.parse(context, prior)
+&gt;       assert complete, "The first-request-only condition must not broaden existing-draft parsing."
+E       AssertionError: The first-request-only condition must not broaden existing-draft parsing.
+E       assert False
+
+tests\test_participant_initial_topic_host_gf40.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_host_correlated_title_repeat_does_not_reclassify_existing_flow[active]" time="0.050"><failure message="AssertionError: assert (ScenarioDispatchResult(descriptor=ScenarioModuleDescriptor(schema_version='1.0', scenario_type='collaboration.group_fo...': None, 'failureStage': 'interpretation', 'operations': []}, 'operationNotice': None}}, outcome='needs_clarification') is not None and 'group_formation' == 'group_formation'&#10;  &#10;    group_formation and not [{'drafts': [{'n': 1, 'name': '新品复盘群', 'purpose': '原有目的', 'state': 'ready', ...}], 'draftCount': 1, 'people': [{'ref':... 'nameMatches': 1}, {'ref': 'p4', 'name': '杜妍-品控', 'roles': ['', '', '品控'], 'nameMatches': 1}], 'peopleCount': 4, ...}])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E060538BF0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E0605384A0&gt;
+dialogue = 'active'
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    def test_host_correlated_title_repeat_does_not_reclassify_existing_flow(setup, monkeypatch, dialogue):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        context = replace(base, text="帮我建个新品复盘群", message_id="correlated-repeat",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        module = module_for(service)
+        claim = module.precheck(context)
+        assert claim.action == "participant_draft" and claim.parameters["kind"] == "strong"
+        response = asyncio.run(module.handle_async(context, claim))
+&gt;       assert response is not None and response.route == "group_formation" and not calls
+E       AssertionError: assert (ScenarioDispatchResult(descriptor=ScenarioModuleDescriptor(schema_version='1.0', scenario_type='collaboration.group_fo...': None, 'failureStage': 'interpretation', 'operations': []}, 'operationNotice': None}}, outcome='needs_clarification') is not None and 'group_formation' == 'group_formation'
+E         
+E           group_formation and not [{'drafts': [{'n': 1, 'name': '新品复盘群', 'purpose': '原有目的', 'state': 'ready', ...}], 'draftCount': 1, 'people': [{'ref':... 'nameMatches': 1}, {'ref': 'p4', 'name': '杜妍-品控', 'roles': ['', '', '品控'], 'nameMatches': 1}], 'peopleCount': 4, ...}])
+
+tests\test_participant_initial_topic_host_gf40.py:85: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_host_correlated_title_repeat_does_not_reclassify_existing_flow[paused]" time="0.048"><failure message="AssertionError: assert (ScenarioDispatchResult(descriptor=ScenarioModuleDescriptor(schema_version='1.0', scenario_type='collaboration.group_fo...': None, 'failureStage': 'interpretation', 'operations': []}, 'operationNotice': None}}, outcome='needs_clarification') is not None and 'group_formation' == 'group_formation'&#10;  &#10;    group_formation and not [{'drafts': [{'n': 1, 'name': '新品复盘群', 'purpose': '原有目的', 'state': 'ready', ...}], 'draftCount': 1, 'people': [{'ref':... 'nameMatches': 1}, {'ref': 'p4', 'name': '杜妍-品控', 'roles': ['', '', '品控'], 'nameMatches': 1}], 'peopleCount': 4, ...}])">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E06053BB60&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E06053A990&gt;
+dialogue = 'paused'
+
+    @pytest.mark.parametrize("dialogue", ["active", "paused"])
+    def test_host_correlated_title_repeat_does_not_reclassify_existing_flow(setup, monkeypatch, dialogue):
+        service, base, registrations = setup
+        prior = seed_existing(service, base, dialogue)
+        context = replace(base, text="帮我建个新品复盘群", message_id="correlated-repeat",
+            external_context={"participantReply": {"draftId": prior.id, "revision": prior.revision}})
+        calls = install_provider(monkeypatch, TimeoutError("must not call model"))
+        module = module_for(service)
+        claim = module.precheck(context)
+        assert claim.action == "participant_draft" and claim.parameters["kind"] == "strong"
+        response = asyncio.run(module.handle_async(context, claim))
+&gt;       assert response is not None and response.route == "group_formation" and not calls
+E       AssertionError: assert (ScenarioDispatchResult(descriptor=ScenarioModuleDescriptor(schema_version='1.0', scenario_type='collaboration.group_fo...': None, 'failureStage': 'interpretation', 'operations': []}, 'operationNotice': None}}, outcome='needs_clarification') is not None and 'group_formation' == 'group_formation'
+E         
+E           group_formation and not [{'drafts': [{'n': 1, 'name': '新品复盘群', 'purpose': '原有目的', 'state': 'ready', ...}], 'draftCount': 1, 'people': [{'ref':... 'nameMatches': 1}, {'ref': 'p4', 'name': '杜妍-品控', 'roles': ['', '', '品控'], 'nameMatches': 1}], 'peopleCount': 4, ...}])
+
+tests\test_participant_initial_topic_host_gf40.py:85: AssertionError</failure></testcase><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_host_explicit_new_passes_none_and_invokes_single_existing_parser[False]" time="0.044" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_host_explicit_new_passes_none_and_invokes_single_existing_parser[True]" time="0.056" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_host_uses_prepared_edit_without_second_parse_or_model_call" time="0.045" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[timeout-False]" time="0.073" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[timeout-True]" time="0.049" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[invalid_schema-False]" time="0.064" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[invalid_schema-True]" time="0.074" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[unrelated-False]" time="0.039" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[unrelated-True]" time="0.048" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[missing_start-False]" time="0.039" /><testcase classname="tests.test_participant_initial_topic_host_gf40" name="test_strong_initial_failure_is_owned_without_partial_save_or_generic_fallback[missing_start-True]" time="0.049" /></testsuite></testsuites>

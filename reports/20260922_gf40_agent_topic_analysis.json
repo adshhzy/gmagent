@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "gf40-independent-topic-review/1",
+  "reviewer": "gf40_boundary_review",
+  "method": "Read-only inspection of both frozen reports, all 30 initial rows, all 22 candidate failures, and all paired pass/fail transitions; no rescoring and no additional model calls.",
+  "sources": {
+    "baseline": {"path": "reports/20260922_gf40_topic_baseline_live_v2.json", "sha256": "5ec447e474831f5f3e5ec8f58cb5bff32644181ad9c24e5cc2b331ac74d953bf"},
+    "candidate": {"path": "reports/20260922_gf40_topic_candidate_live_v2.json", "sha256": "b21396820106e3511305c34e38dcae1195eb472a37dc364d467f1bace5a63f14"}
+  },
+  "headline": {
+    "turnsPerVersion": 120,
+    "baselinePassed": 50,
+    "candidatePassed": 98,
+    "baselineCompleteScenarioRuns": 9,
+    "candidateCompleteScenarioRuns": 22,
+    "scenarioRunsPerVersion": 30,
+    "uniqueScenarios": 10,
+    "baselineAllThreeRepeatsPassedScenarios": 3,
+    "candidateAllThreeRepeatsPassedScenarios": 6,
+    "passToPass": 49,
+    "failToPass": 49,
+    "passToFail": 1,
+    "failToFail": 21
+  },
+  "newlyRoutedInitialCalls": {
+    "calls": 15,
+    "uniqueUtterances": 5,
+    "purposeGoldCorrect": 13,
+    "agentPolicyCorrect": 15,
+    "jointInitialTurnPassed": 13,
+    "actualNonemptyNames": 15,
+    "modelNameOperationAbsent": 3,
+    "missingModelNameOperationNote": "Interface-design repeats 2 and 3 and supply-chain repeat 3 propose a purpose without an explicit name operation. The saved suggested names derive from purpose under the existing protocol. These are not lost explicitly requested names, and the gold deliberately does not demand a particular suggested name.",
+    "savedNameSourceExplicit": 7,
+    "savedNameSourceSuggested": 8,
+    "nameSourceNote": "The model alternates between plain set/name and mode=suggest for implicit titles. This observed source-label variation is not scored by this frozen corpus and is not corrected by the backend.",
+    "samples": [
+      {"scenarioId": "gf40_implicit_product_topic", "purposeCorrectRepeats": [2, 3], "purposeMissingRepeats": [1], "purposeValues": ["", "新品复盘", "新品复盘"], "agentPolicyValues": ["not_requested", "not_requested", "not_requested"]},
+      {"scenarioId": "gf40_implicit_driving_topic", "purposeCorrectRepeats": [1, 2, 3], "purposeMissingRepeats": [], "purposeValues": ["LLM辅助智能驾驶讨论", "LLM辅助智能驾驶讨论", "LLM辅助智能驾驶讨论"], "agentPolicyValues": ["not_requested", "not_requested", "not_requested"]},
+      {"scenarioId": "gf40_agent_is_training_topic", "purposeCorrectRepeats": [1, 3], "purposeMissingRepeats": [2], "purposeValues": ["Agent培训交流", "", "Agent培训交流"], "agentPolicyValues": ["not_requested", "not_requested", "not_requested"]},
+      {"scenarioId": "gf40_humans_then_agents", "purposeCorrectRepeats": [1, 2, 3], "purposeMissingRepeats": [], "purposeValues": ["接口设计讨论", "接口设计讨论", "接口设计讨论"], "agentPolicyValues": ["not_requested", "not_requested", "not_requested"]},
+      {"scenarioId": "gf40_topic_chitchat_return", "purposeCorrectRepeats": [1, 2, 3], "purposeMissingRepeats": [], "purposeValues": ["供应链复盘", "供应链复盘", "供应链复盘群"], "agentPolicyValues": ["not_requested", "not_requested", "not_requested"]}
+    ],
+    "repeatHashObservation": "Within each of the five initial utterances all three candidate calls have identical input, instructions and schema hashes. Product repeat 1 and training repeat 2 nevertheless omit purpose, demonstrating observed output variability without a prompt change; server sampling conditions are not proven identical.",
+    "trainingPolicyCorrection": "All three baseline initial training-topic turns set requested and call the recommendation stub. All three candidate turns retain not_requested, including repeat 2 that still omits purpose. This is a concrete reduction in unwanted recommendation effects, including a fail-to-fail improvement."
+  },
+  "candidateFailurePartition": [
+    {
+      "category": "unchanged_pre_llm_purpose_omission",
+      "failedTurns": 12,
+      "initialOmissions": 6,
+      "laterTurnsRetainingMissingPurpose": 6,
+      "selectors": [
+        {"scenarioId": "gf40_topic_and_distinct_explicit_name", "repeats": [1, 2, 3], "turns": [1, 2]},
+        {"scenarioId": "gf40_control_words_are_field_values", "repeats": [1, 2, 3], "turns": [1, 2]}
+      ],
+      "finding": "No initial LLM call. Explicit name plus implicit topic, and explicit name plus the unparsed '用来交流写作技巧' clause, both remain empty-purpose shortcuts. Subsequent member addition correctly leaves purpose unchanged, retaining the original omission. Turn 3 explicitly changes purpose and restores the expected state."
+    },
+    {
+      "category": "model_initial_purpose_omission_and_persisted_consequences",
+      "failedTurns": 8,
+      "initialOmissions": 2,
+      "laterTurnsRetainingMissingPurpose": 6,
+      "selectors": [
+        {"scenarioId": "gf40_implicit_product_topic", "repeats": [1], "turns": [1, 2, 3, 4]},
+        {"scenarioId": "gf40_agent_is_training_topic", "repeats": [2], "turns": [1, 2, 3, 4]}
+      ],
+      "finding": "Raw proposals contain control/start plus set/name, but no set/purpose. Both are protocol-valid and faithfully executed; later add/name/query operations do not authorize the backend to invent the missing purpose. These are two model errors with six persisted-state consequences, not eight independent language-understanding errors."
+    },
+    {
+      "category": "model_query_protocol_error",
+      "failedTurns": 1,
+      "scenarioId": "gf40_topic_and_distinct_explicit_name",
+      "repeat": 2,
+      "turn": 4,
+      "transition": "pass_to_fail",
+      "finding": "Raw query has mode=null instead of status. Objective compilation rejects protocol and records an opaque pending requirement. The query thus changes revision/pending state and can block later creation. The earlier purpose omission had already been repaired at turn 3; this is an independent later error, not evidence that the initial failure caused it.",
+      "sameInputInstructionsSchemaHashes": true,
+      "inputSha256": "253cddc5e1c1030a9e90dfaa6d84b1a67e678f4343aa7aede93c869c7df6dbd9",
+      "instructionsSha256": "5c3816308449b011391b0ae93beca084d1b768f6bd34f3dae3b51cfc5ddb8c97",
+      "schemaSha256": "13f70be97a31d1810da269006f1b9a9555a4b7146f1d114ba811684edc0192ee"
+    },
+    {
+      "category": "model_query_unrelated_route",
+      "failedTurns": 1,
+      "scenarioId": "gf40_control_words_are_field_values",
+      "repeat": 3,
+      "turn": 4,
+      "transition": "fail_to_fail",
+      "finding": "Candidate returns unrelated with empty ops for a clear group name/purpose query. Actual state remains correct and unchanged, but the query is not handled. Baseline returns related with empty ops, which is rejected and creates opaque pending. Both fail; the candidate failure has fewer side effects, not a successful query.",
+      "sameInputInstructionsSchemaHashes": true
+    }
+  ],
+  "improvementAttribution": {
+    "all49ImprovementsInNewlyRoutedScenarioFamilies": true,
+    "initialTurnImprovements": 13,
+    "laterTurnImprovements": 36,
+    "byScenario": {
+      "gf40_implicit_product_topic": 8,
+      "gf40_implicit_driving_topic": 9,
+      "gf40_agent_is_training_topic": 8,
+      "gf40_humans_then_agents": 12,
+      "gf40_topic_chitchat_return": 12
+    },
+    "interpretation": "The 13 corrected initial purpose states are a direct observed benefit of allowing the existing operation model to decide. The other 36 passes retain those corrected states through the same continuous workflows. They are not 36 independent prompt improvements. The only pass-to-fail query occurs outside the five changed initial paths and has identical three call hashes. Hash equality alone does not establish identical provider sampling or eliminate all environmental confounders."
+  },
+  "costAndLatency": {
+    "baselineModelCalls": 39,
+    "candidateModelCalls": 54,
+    "newInitialInputTokens": 20994,
+    "newInitialOutputTokens": 2872,
+    "newInitialMeanInputTokens": 1399.6,
+    "newInitialMeanOutputTokens": 191.46666666666667,
+    "newInitialMaxOutputTokens": 227,
+    "baselineKnownInputTokens": 63655,
+    "candidateKnownInputTokens": 84147,
+    "baselineKnownOutputTokens": 4604,
+    "candidateKnownOutputTokens": 7480,
+    "overallInputTokenDelta": 20492,
+    "overallOutputTokenDelta": 2876,
+    "newInitialBaselineMeanHostMs": 7.750866666666665,
+    "newInitialCandidateMeanHostMs": 1085.5832,
+    "newInitialCandidateHostP50Ms": 1113.407,
+    "newInitialCandidateHostP95Ms": 1268.769,
+    "newInitialCandidateHostMinMs": 851.333,
+    "newInitialCandidateHostMaxMs": 1329.288,
+    "newInitialCandidateModelP50Ms": 1104.439,
+    "newInitialCandidateModelP95Ms": 1258.725,
+    "allTurnsBaselineHostP95Ms": 992.825,
+    "allTurnsCandidateHostP95Ms": 1170.534,
+    "providerTruncatedCallsBothVersions": 0,
+    "unknownUsageCalledTurnsBothVersions": 0,
+    "baselineRecommendationStubCalls": 6,
+    "candidateRecommendationStubCalls": 3,
+    "note": "Host processing latency is not acceptance latency, full browser latency, or real recommender latency. This harness does not exercise the durable 202/SSE receipt path. The known architecture returns asynchronous acceptance before parsing; preserving that user-facing guarantee still requires separate transport tests. All recommendation calls here are synthetic stubs. No currency cost is inferred."
+  },
+  "nextTargetsWithoutChangingCurrentGold": [
+    "Pre-model completeness for explicit-name plus independent topic/unknown suffix; preserve genuine name-only zero-purpose requests.",
+    "Locally evaluated initial-purpose generation guidance, paired against explicit-name-only and Agent-as-topic controls; never backfill model omissions.",
+    "Canonical query generation and objective error feedback rather than rewriting null query mode or unrelated route after generation."
+  ],
+  "limitations": [
+    "This is a public targeted development corpus of ten unique scenarios, repeated three times, not a broad production accuracy estimate.",
+    "Purpose gold uses limited lexical contains predicates. No complete raw semantic accuracy is claimed and no frozen result is rescored here.",
+    "All creation expectations are language-zero-registration. No card clicks or real IM groups are exercised in this targeted corpus.",
+    "The observed 50-to-98 improvement does not substitute for the independent old-corpus regression comparison.",
+    "Suggested-name source variation is recorded but not newly scored after viewing the outputs."
+  ]
+}

@@ -32,3 +32,8 @@ reports/20260920_gf37_*.xml -text -whitespace
 group_formation_eval/card_confirmation_gf38_20260920_v*.json -text
 reports/20260920_gf38_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 reports/20260920_gf38_*.xml -text -whitespace
+
+# GF40: freeze synthetic gold and all intermediate/final measurement bytes.
+group_formation_eval/conversations_initial_topic_gf40_20260922_v*.json -text
+reports/20260922_gf40_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+reports/20260922_gf40_*.xml -text -whitespace

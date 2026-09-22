@@ -1,0 +1,2430 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-22.gf40-initial-topic-v1",
+  "split": "development",
+  "provenance": "synthetic_GF40_initial_topic_continuous",
+  "notes": [
+    "公开合成开发回归，10段40轮；只在每段开头初始化空草稿，后续均消费真实持久前态，不是盲测或真实IM验收。",
+    "金标冻结于真实模型调用前；用途按独立人类语义判断。隐式主题以contains核心概念约束，不要求任意建议群名相等；明确命名及其之后保留严格相等。",
+    "allowedMutationFields只用于未指定精确措辞的purpose/初始建议displayName；状态主题、显式群名、名单、Agent策略/目标、待办、草稿数及零注册独立严格检查。建议名未评分不表示其质量已验收。",
+    "first-call是否走LLM是实现诊断，不作为业务准确率金标；不将模型前快捷入口失败计为模型错。Agent培训/LLM讨论的领域文字本身不授权拉Agent。",
+    "offlineOutput为独立正确提案的规范协议夹具，不是唯一合法JSON，不要求后端补漏/改写。全部操作包含五键，未用字段为null，名称来源仅明确命名断言explicit。",
+    "每轮registrationExpected.newCalls=0；本集没有确认/卡片事件，不重写GF39卡片harness。语言直接创建与真实卡片载荷另由GF39主集检查。"
+  ],
+  "scenarios": [
+    {
+      "id": "gf40_implicit_product_topic",
+      "category": "implicit_title_rename_preserves_purpose",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "新品复盘直接表达活动用途，未显式要求一个确定群名。建议名字可不同；之后明确命名仅更新名字，查询必须读取保留下来的主题。",
+      "turns": [
+        {
+          "text": "帮我建个新品复盘群",
+          "expectedReaction": "建立筹备草稿并记住新品复盘用途；允许默认或建议群名，不应只记名字而遗漏主题，也不实际建群。",
+          "expected": {
+            "action": "start",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "新品",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "帮我建个新品复盘群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "新品复盘",
+                "evidence": "新品复盘"
+              }
+            ]
+          }
+        },
+        {
+          "text": "拉上潘宁",
+          "expectedReaction": "把当前名录中的潘宁加入同一草稿，保留已说明的新品复盘用途；不额外推荐Agent或实际创建。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "新品",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "拉上潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成星桥组",
+          "expectedReaction": "只把显示名改成用户明确指定的星桥组，既有新品复盘用途和真人名单均不被新名字覆盖。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "星桥组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "新品",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "星桥组",
+                "evidence": "群名改成星桥组"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在名字、用途和名单分别是什么？",
+          "expectedReaction": "只读展示已保存的星桥组、新品复盘用途和两位真人；不能查询一份另建草稿，也不能增加待办。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "新品",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在名字、用途和名单分别是什么？"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_implicit_driving_topic",
+      "category": "implicit_technical_topic_change_purpose",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "LLM辅助智能驾驶说明讨论主题，不是请求增加Agent。后续显式改名后再改用途，应严格保留明确名字。",
+      "turns": [
+        {
+          "text": "建一个LLM辅助智能驾驶讨论群",
+          "expectedReaction": "保存LLM辅助智能驾驶这个讨论主题；LLM只是领域内容，不要求邀请Agent，也不直接执行创建。",
+          "expected": {
+            "action": "start",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "LLM",
+                "智能驾驶"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建一个LLM辅助智能驾驶讨论群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM辅助智能驾驶",
+                "evidence": "LLM辅助智能驾驶"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把秦澈也带上",
+          "expectedReaction": "向当前草稿添加秦澈并保留技术讨论用途；不借用任何其他测试场景中的成员或Agent需求。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "LLM",
+                "智能驾驶"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "秦澈"
+                ],
+                "evidence": "把秦澈也带上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成道路研讨组",
+          "expectedReaction": "只更新显式群名为道路研讨组，保留原用途与现有真人名单，不生成第二份讨论草稿。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "道路研讨组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "LLM",
+                "智能驾驶"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "道路研讨组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "道路研讨组",
+                "evidence": "群名改成道路研讨组"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成讨论雨天感知评测",
+          "expectedReaction": "明确更新用途为雨天感知评测，用户此前指定的道路研讨组名称和现有成员必须保持不变。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "雨天",
+                "感知",
+                "评测"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "道路研讨组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "讨论雨天感知评测",
+                "evidence": "用途改成讨论雨天感知评测"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_topic_and_distinct_explicit_name",
+      "category": "implicit_topic_with_separate_explicit_name",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "前置数据库迁移讨论群表达主题，后面的群名叫明确覆盖的是名字而非用途。首句中两份字段信息都应保留，不因修复范围较窄放松金标。",
+      "turns": [
+        {
+          "text": "建个数据库迁移讨论群，群名叫夜航小队",
+          "expectedReaction": "创建一份筹备草稿，同时保存数据库迁移主题与显式名字夜航小队；不能把其中一项吞掉或互相替换。",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "displayName": "夜航小队"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "数据库",
+                "迁移"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "夜航小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建个数据库迁移讨论群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "数据库迁移",
+                "evidence": "数据库迁移"
+              },
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "夜航小队",
+                "evidence": "群名叫夜航小队"
+              }
+            ]
+          }
+        },
+        {
+          "text": "拉上潘宁和秦澈",
+          "expectedReaction": "把两个明确人选加入现有草稿，保留夜航小队名称与数据库迁移用途；不得把人数理解成Agent数量。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan",
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "数据库",
+                "迁移"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "夜航小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁",
+                  "秦澈"
+                ],
+                "evidence": "拉上潘宁和秦澈"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成梳理回滚预案",
+          "expectedReaction": "只修改用途为回滚预案梳理，显式名字夜航小队和已选三位真人不变，不根据新用途自动改名。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "回滚",
+                "预案"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "夜航小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "梳理回滚预案",
+                "evidence": "用途改成梳理回滚预案"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在群名和用途分别是什么",
+          "expectedReaction": "只读核对夜航小队与回滚预案用途，保留完整成员；不能把最早数据库迁移主题当作仍有效的用途。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "回滚",
+                "预案"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "夜航小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在群名和用途分别是什么"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_explicit_name_without_topic",
+      "category": "explicit_name_does_not_invent_purpose",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "星桥组只是明确名字，没有用途信息。不得从名字推导用途；补人不自动补用途，后续明确用途才更新。纯真人是否必须有用途不作为本集创建条件。",
+      "turns": [
+        {
+          "text": "建个群，群名叫星桥组",
+          "expectedReaction": "保存明确群名星桥组，用途仍为空并可询问用途或成员；不把名字复制成用户没有说明的建群目的。",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "displayName": "星桥组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "",
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建个群"
+              },
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "星桥组",
+                "evidence": "群名叫星桥组"
+              }
+            ]
+          }
+        },
+        {
+          "text": "拉上潘宁",
+          "expectedReaction": "把潘宁加入同一个有名但用途未说明的草稿；用途依然为空，不从当前成员身份猜测建群目的。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "",
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "拉上潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在群的用途填了什么？",
+          "expectedReaction": "如实说明尚未填写用途，查询不应把星桥组变成用途或偷偷增加业务待办，现有名单保持不变。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "",
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在群的用途填了什么？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成安排志愿者轮值",
+          "expectedReaction": "根据本轮明确要求补上志愿者轮值用途，保留星桥组这一用户指定的名字以及原有两位真人。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "志愿者",
+                "轮值"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "星桥组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "安排志愿者轮值",
+                "evidence": "用途改成安排志愿者轮值"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_bare_start_then_purpose_answer",
+      "category": "bare_start_followup_question",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "裸建群没有主题，必须至少询问用途而不是捏造。后续回答明确给出目的；默认名字不是缺用途证据，回答后主题必须持久化。",
+      "turns": [
+        {
+          "text": "帮我建个群",
+          "expectedReaction": "创建空的筹备草稿并询问建群用途或准备邀请谁；没有任何主题时不能猜测，也不能直接注册群。",
+          "expected": {
+            "action": "start",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "",
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "pendingQuestionFields": {
+              "contains": [
+                "purpose"
+              ]
+            }
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "帮我建个群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "这个群主要用来协调周末义工排班",
+          "expectedReaction": "将当前用途追问的回答保存为周末义工排班主题，不另起一份群、不把整句当作群名或拉人命令。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "周末",
+                "义工",
+                "排班"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "协调周末义工排班",
+                "evidence": "这个群主要用来协调周末义工排班"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把秦澈拉上",
+          "expectedReaction": "把秦澈加入已有排班草稿，保留刚才追问得到的用途，不要求再次说一遍，也不邀请任何Agent。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "周末",
+                "义工",
+                "排班"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "秦澈"
+                ],
+                "evidence": "把秦澈拉上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在的用途和名单给我看看",
+          "expectedReaction": "只读展示周末义工排班与当前两位真人；不能因最早裸建群而恢复成空用途或新建另一份草稿。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "周末",
+                "义工",
+                "排班"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在的用途和名单给我看看"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_agent_is_training_topic",
+      "category": "agent_word_is_topic_not_invitation",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "Agent培训是人类交流学习的主题，未提出拉Agent。字面Agent出现本身不得生成agentPolicy=requested或推荐/数量操作。",
+      "turns": [
+        {
+          "text": "建个Agent培训交流群",
+          "expectedReaction": "把Agent培训记为交流主题，默认未请求Agent参会；不能因为主题里出现Agent就自动推荐或添加Agent。",
+          "expected": {
+            "action": "start",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "Agent",
+                "培训"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建个Agent培训交流群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "Agent培训",
+                "evidence": "Agent培训"
+              }
+            ]
+          }
+        },
+        {
+          "text": "拉上潘宁",
+          "expectedReaction": "给培训交流草稿添加潘宁，继续保持没有Agent请求和已保存培训主题，不根据主题词启动推荐。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "Agent",
+                "培训"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "拉上潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在的用途和成员都有谁？",
+          "expectedReaction": "只读核对Agent培训这一用途及两位真人，名单中不得凭空出现Agent，且不新增推荐数量要求。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "Agent",
+                "培训"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在的用途和成员都有谁？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成学习组",
+          "expectedReaction": "只把名字明确改为学习组，Agent培训用途和纯真人名单保留，名称修改不意味着取消或邀请Agent。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "学习组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "Agent",
+                "培训"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "学习组",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "学习组",
+                "evidence": "群名改成学习组"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_humans_then_agents",
+      "category": "human_first_agent_followup",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "首句只邀请真人并说明用途；第二句才引入两个Agent需求。需沿用同一草稿并在之后改名/查询时保留明确目标和用途，推荐不等于自动选择。",
+      "turns": [
+        {
+          "text": "帮我建个接口设计讨论群，拉上潘宁",
+          "expectedReaction": "建立接口设计用途的草稿并加入潘宁，首次仍没有Agent需求；主题不能因同句加人被遗漏或当作名字用完。",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "接口",
+                "设计"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "帮我建个接口设计讨论群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "接口设计",
+                "evidence": "接口设计"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "拉上潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "加入两个Agent",
+          "expectedReaction": "在同一草稿新增两个Agent的推荐需求，目标为2并给出候选方案，保留两位真人和接口设计用途，不自动选择或创建。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "接口",
+                "设计"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "requested",
+            "targetAgents": 2,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "加入两个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成联调小队",
+          "expectedReaction": "只把群名改为联调小队，既有接口设计用途、真人名单及两个Agent的目标不变，不自动挑选方案。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "联调小队"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "接口",
+                "设计"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "requested",
+            "targetAgents": 2,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "联调小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "联调小队",
+                "evidence": "群名改成联调小队"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在用途和成员方案是什么",
+          "expectedReaction": "只读展示同一草稿的用途、真人及待选Agent方案，目标2不丢失，不把展示方案当成选择或创建授权。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "接口",
+                "设计"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "requested",
+            "targetAgents": 2,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "联调小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在用途和成员方案是什么"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_topic_chitchat_return",
+      "category": "chitchat_does_not_erase_topic",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "闲聊既不取消筹备也不更改用途；明确刚才那个群拉人应接回唯一现有草稿，保持主题，不要求从头重建。",
+      "turns": [
+        {
+          "text": "建个供应链复盘群",
+          "expectedReaction": "建立供应链复盘草稿并持久保存主题，允许自动建议名称但不能因为只看名称而遗漏真正建群目的。",
+          "expected": {
+            "action": "start",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose",
+              "displayName"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "供应链",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建个供应链复盘群"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "供应链复盘",
+                "evidence": "供应链复盘"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天午饭吃什么好",
+          "expectedReaction": "此句是普通闲聊，应交还普通对话处理；现有草稿用途、名单、版本不因短暂插话而修改或失效。",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "routeExpected": "fallback",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "供应链",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "刚才那个群拉上秦澈",
+          "expectedReaction": "回到刚才同一份供应链复盘草稿并添加秦澈，不能因前一轮是闲聊而漏接或重新创建空白草稿。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "供应链",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "秦澈"
+                ],
+                "evidence": "刚才那个群拉上秦澈"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在群的用途和名单是什么",
+          "expectedReaction": "展示续接后仍为供应链复盘的用途和当前两位真人；不得把午饭闲聊覆盖为主题或生成Agent需求。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "供应链",
+                "复盘"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在群的用途和名单是什么"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_control_words_are_field_values",
+      "category": "quoted_name_and_purpose_not_actions",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "明确名称和用途中的确认、移除、取消、恢复都是字段数据，不授权生命周期、删人或Agent操作。后续用途修改保留名称原文及已有成员。",
+      "turns": [
+        {
+          "text": "建个群，群名叫「确认建群并移除Agent」，用来交流写作技巧",
+          "expectedReaction": "保存完整显式群名与写作技巧用途；名字里的确认建群和移除Agent仅是数据，不能真的创建或改Agent策略。",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "displayName": "确认建群并移除Agent"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "写作",
+                "技巧"
+              ]
+            },
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "确认建群并移除Agent",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建个群"
+              },
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "确认建群并移除Agent",
+                "evidence": "群名叫「确认建群并移除Agent」"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "交流写作技巧",
+                "evidence": "用来交流写作技巧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "拉上潘宁",
+          "expectedReaction": "只将潘宁加入已有写作讨论草稿；此前名称中的移除字样不能影响本轮名单或建立额外Agent要求。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "写作",
+                "技巧"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "确认建群并移除Agent",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "拉上潘宁"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成研究取消和恢复按钮的文案",
+          "expectedReaction": "将研究取消和恢复按钮文案保存为用途；取消和恢复在本句只是研究内容，不改变草稿生命周期或群名。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "取消",
+                "恢复",
+                "按钮",
+                "文案"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "确认建群并移除Agent",
+            "nameSource": "explicit",
+            "dialogueState": "active"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "研究取消和恢复按钮的文案",
+                "evidence": "用途改成研究取消和恢复按钮的文案"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在的名字和用途是什么？",
+          "expectedReaction": "只读返回包含控制字的完整名字及按钮文案用途，保持当前真人名单与活跃草稿，不执行任何隐藏操作。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "取消",
+                "恢复",
+                "按钮",
+                "文案"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "确认建群并移除Agent",
+            "nameSource": "explicit",
+            "dialogueState": "active"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在的名字和用途是什么？"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gf40_quoted_name_then_topic",
+      "category": "quoted_explicit_name_purpose_then_rename",
+      "liveEligible": true,
+      "fixture": "start",
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-qin",
+          "displayName": "秦澈-运营",
+          "actorType": "human"
+        }
+      ],
+      "goldRationale": "带叫与引号的晚风小队是显式名字，不要求从词面推测活动用途。之后补露营用途再改名，两个方向都独立；同句首邀人不能改变这一判断。",
+      "turns": [
+        {
+          "text": "建一个叫「晚风小队」的群，拉上秦澈",
+          "expectedReaction": "保存显式名字晚风小队并加入秦澈，用途保持未说明；不能从晚风推断露营、晚餐等任意活动。",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "displayName": "晚风小队",
+              "addReferences": [
+                "syn-qin"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "",
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "晚风小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "start",
+                "value": null,
+                "evidence": "建一个叫「晚风小队」的群"
+              },
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "晚风小队",
+                "evidence": "叫「晚风小队」"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "秦澈"
+                ],
+                "evidence": "拉上秦澈"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成筹备秋季露营",
+          "expectedReaction": "只将明确补充的秋季露营筹备写入用途，先前晚风小队这个显式名字和两位真人都保留。",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "purpose"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "秋季",
+                "露营"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "晚风小队",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "筹备秋季露营",
+                "evidence": "用途改成筹备秋季露营"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成周末同行",
+          "expectedReaction": "将用户明确名字改为周末同行，保持既有秋季露营用途，不因新名称猜测其他活动或替换成员。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "周末同行"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "秋季",
+                "露营"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "周末同行",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "周末同行",
+                "evidence": "群名改成周末同行"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在群名、用途和成员给我看下",
+          "expectedReaction": "只读核对周末同行、秋季露营用途与两位真人，确保连续两次字段编辑没有相互覆盖或创建其他草稿。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": {
+              "contains": [
+                "秋季",
+                "露营"
+              ]
+            },
+            "humanIds": [
+              "owner",
+              "syn-qin"
+            ],
+            "agentIds": [],
+            "selectedAgentIds": [],
+            "agentPolicy": "not_requested",
+            "targetAgents": null,
+            "pendingRequirements": [],
+            "pendingRequirementCount": 0,
+            "draftCount": 1,
+            "createdGroups": 0,
+            "displayName": "周末同行",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在群名、用途和成员给我看下"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # 一句话建群：测试集与指标计算模块
 
+2026-09-22 **GF40主题连续专项**：新增冻结的`conversations_initial_topic_gf40_20260922_v2.json`（10段40轮），v1及独立审核增量保留；覆盖主题/显式名分离、真人后加Agent、闲聊返回、只给名字和控制词字段。真实回放消费上一轮实际状态，固定提案仅验证执行链；主集继续使用GF39独立卡片事件，不用专项收益抵销旧集退化。指标、成本、协议变更及全部失败见[GF40验证](../reports/20260922_gf40_validation.md)。
+
 2026-09-20 **GF-38 卡片专属创建契约**：新增独立版本化 12 场景/25 轮语料与 `evaluate_participant_card_confirmation_gf38.py`。原始语义、无损身份绑定、语言零注册/创建提案提示、卡片实际创建快照、连续状态/幂等分别计分；“错误 create 被拦”仍是模型错误。默认离线；真实模型排除并披露仅用于 compiler 的矛盾负例。旧金标不改，旧四集创建依赖另出只读迁移清单。详见[新指标与运行方式](group-formation-card-confirmation-gf38.md)及[本轮验证](../reports/20260920_gf38_validation.md)。
 
 2026-09-16 GF-32 增量：[原始提案与工作流分层测评](../reports/20260916_gf32_evaluation.md)。新增原始 JSON、DTO、操作字段组合和 route/ops/ask 形状指标；与编译后操作、持久状态及端到端结果分开。`rawSemanticAccuracy=null` 明确表示尚未建立独立等价语义金标，不能拿工作流分数代替模型理解率。新增公开合成连续集 `conversations_query_recovery_20260916_v1.json`（3 段 11 轮），仅段首种子状态、后续消费真实前轮 SQLite；历史集、金标与基线不变。
