@@ -27,6 +27,12 @@ I16范围内的追问新增可信事实 `future_result_delivery_evidence=unverif
 两个模块分别限65/75行。既有narrow模块仅扩展版本/可信事实/限定提示，限65行。
 本轮不重构既有大规划器，仅加入合同校验与载荷投影钩子。
 
+冻结门禁审查：首次全量离线发现4个旧字节冻结检查失败，均对应本节明确新增的
+上下文、索引、Prompt与Schema钩子。tests/i17_instruction_isolation_hooks.py仅剥离
+这些已审查的精确新增字节后复核原blob，原基线哈希不改；不是接受新的基线。
+semantic_wire_runtime增加3行不支持版本的显式拒绝，边界95行，不承担语义判断。
+首次prepare仅生成计划、无付费调用，修订门禁后新冻结运行目录为eval_i17_20260922_run。
+
 ## 冻结验证计划
 
 同轮 I16_CONTROL 与 I17_INSTRUCTION，各41例：I16原冻结35例黄金集 + 原4例连续诊断 +

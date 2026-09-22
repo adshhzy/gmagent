@@ -105,7 +105,7 @@ def run_all(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command',choices=('prepare','run-all','run-case'))
-    parser.add_argument('--plan',type=Path,default=ROOT/'eval_i17_20260922/plan.json')
+    parser.add_argument('--plan',type=Path,default=ROOT/'eval_i17_20260922_run/plan.json')
     parser.add_argument('--index',type=int)
     parser.add_argument('--env-file',type=Path,default=Path('D:/dev/MAOS/gmagent/.env'))
     parser.add_argument('--paid-authorized',action='store_true');parser.add_argument('--dry-run',action='store_true')
