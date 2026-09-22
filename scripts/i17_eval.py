@@ -17,7 +17,7 @@ PARENT = 'a4da4e6b'
 ARMS = {'I16_CONTROL':'i11', 'I17_INSTRUCTION':'i11'}
 FLAGS = {a:{**old.FLAGS['ENTRY_ONLY'], 'GM_AGENT_LIFECYCLE_CONTRACT_VERSION':
     'i17' if a=='I17_INSTRUCTION' else 'i16'} for a in ARMS}
-MAX_POSTS, MAX_TOKENS = 1100, 6000000
+MAX_POSTS, MAX_TOKENS = 1091, 5934467  # Deduct worst prior-arm charges (9 POST / 65533 tokens).
 
 
 def schedule(root, ids):
@@ -105,7 +105,7 @@ def run_all(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command',choices=('prepare','run-all','run-case'))
-    parser.add_argument('--plan',type=Path,default=ROOT/'eval_i17_20260922_run/plan.json')
+    parser.add_argument('--plan',type=Path,default=ROOT/'eval_i17_20260922_fixed/plan.json')
     parser.add_argument('--index',type=int)
     parser.add_argument('--env-file',type=Path,default=Path('D:/dev/MAOS/gmagent/.env'))
     parser.add_argument('--paid-authorized',action='store_true');parser.add_argument('--dry-run',action='store_true')

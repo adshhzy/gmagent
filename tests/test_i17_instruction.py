@@ -51,7 +51,7 @@ def test_invalid_native_proposals_reject_without_mutation(mutation):
 
 
 def test_query_does_not_invent_replacement():
-    p, raw = native(); raw['message_results'][0]['task_deltas'][0].pop('current_instruction')
+    p, raw = native(); raw['message_results'][0]['task_deltas'][0]['current_instruction'] = None
     out = parse_sparse_semantic_output(json.dumps(raw),p,build_sparse_semantic_schema(p))
     assert not out.message_results[0].task_deltas[0].field_ops
 
@@ -72,6 +72,7 @@ def test_compact_schema_preserves_native_constraints():
     s = compact_semantic_schema(build_sparse_semantic_schema(p))
     d = s['properties']['r']['items']['properties']['d']['items']
     assert 'ci' in d['properties']
+    assert set(d['required']) == set(d['properties'])
     rule = next(r for r in d['allOf'] if 'task:task-1' in str(r) and 'maxItems' in str(r))
     assert rule['if']['properties']['w']['enum'] == ['task:task-1']
     assert rule['then']['properties']['o'] == {'maxItems':0}

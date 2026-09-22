@@ -68,7 +68,7 @@ def analyze(p):
 
 
 def main():
-    p=e.validate(ROOT/'eval_i17_20260922_run/plan.json',archived=True)
+    p=e.validate(ROOT/'eval_i17_20260922_fixed/plan.json',archived=True)
     prefix=ROOT/'reports/I17_20260922'
     targets={k:Path(str(prefix)+'_'+k+'.json') for k in ('RESULT','STATS','REVIEW','SUBSETS')}
     if any(f.exists() for f in targets.values()): raise ValueError('fresh_report_paths_required')

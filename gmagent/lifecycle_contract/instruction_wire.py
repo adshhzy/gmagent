@@ -15,6 +15,7 @@ def constrain(schema, payload):
     delta['properties']['current_instruction'] = {
         'type': ['string', 'null'], 'minLength': 1, 'maxLength': 6000,
         'description': 'Complete replacement for a marked text task; field_ops must be empty.'}
+    delta['required'].append('current_instruction')  # Strict tools: no update is explicit null.
     delta.setdefault('allOf', []).append({
         'if': {'properties': {'link_type': {'const': 'task'}, 'link_id': {'enum': ids}},
             'required': ['link_type', 'link_id']},

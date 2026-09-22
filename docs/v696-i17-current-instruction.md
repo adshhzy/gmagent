@@ -49,3 +49,12 @@ semantic_wire_runtime增加3行不支持版本的显式拒绝，边界95行，�
 
 运行：`python -B -X utf8 -m scripts.i17_eval prepare`，提交冻结后
 `python -B -X utf8 -m scripts.i17_eval run-all --paid-authorized`。
+
+## 首次真实接口失败与重新冻结
+
+854454cf的首次运行完成7个案例，第8个在首次原生任务续接时因Schema的可选属性被供应商HTTP400拒绝。
+计划已按策略停止，eval_i17_20260922_run原始证据保留，不挑选首轮成功记录混入新版本成绩。
+修正为current_instruction必填且可null，增加压缩Schema必填完整性测试；不更改语义和动作。
+新版本完整重跑全部82个预定首轮，目录eval_i17_20260922_fixed。
+累计预算不重置：每臂新上限1091 POST/5,934,467 token，已扣除上一轮较大单臂9 POST/65,533预留token。
+旧HTTP失败usage不可用，预留token不冒称供应商实际收费；成功请求usage单独汇总。
