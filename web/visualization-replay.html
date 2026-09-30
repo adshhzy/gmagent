@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>群聊逐句回放 · GM Agent</title><link rel="stylesheet" href="/visualization-replay.css?v=20260911-4"></head>
+<body>
+  <header><div><span class="eyebrow">GM AGENT · REPLAY LAB</span><h1>一句话之后，群聊状态如何变化？</h1>
+    <p id="provenance">合成口语对话 · 真实模型录制 · 只读回放，播放不会调用模型或执行任务</p></div>
+    <label>回放场景<select id="case" aria-label="选择回放场景"></select></label></header>
+  <main>
+    <aside aria-label="对话与核对结果">
+      <section class="controls"><div><button id="previous" aria-label="上一句">←</button><button id="play">自动播放</button><button id="next" aria-label="下一句">→</button><output id="position"></output></div>
+        <input id="step" type="range" min="0" value="0" aria-label="对话回放进度"></section>
+      <section class="replay-navigation" aria-label="回顾导航">
+        <label>回顾方式<select id="replayMode"><option value="key">关键记录变化</option><option value="all">完整逐句</option></select></label>
+        <p id="navigationHint" class="footnote"></p>
+      </section>
+      <p id="status" role="status">正在读取独立回放记录…</p>
+      <section><h2>当前发言</h2><p id="author" class="eyebrow"></p><blockquote id="message"></blockquote></section>
+      <details class="replay-navigation replay-navigation-advanced"><summary>按议题回顾 / 跳到变化点</summary>
+        <label>议题记录<select id="replayTopic"><option value="">全部议题</option></select></label>
+        <label>跳到变化点<select id="checkpoint"></select></label>
+        <p class="footnote">根据状态、条件、责任、范围等保存字段筛选，不把记录更新等同于业务重要性或因果。目录用于导航，不代表当前帧已发生后面的事件。</p>
+      </details>
+      <section><h2 id="checksTitle">这一句的核对结果</h2><div id="checks"></div></section>
+      <details id="recordReview"><summary>本句记录前后对照</summary><div id="reviewContent"></div></details>
+      <details><summary>截至此刻的对话</summary><ol id="transcript"></ol></details>
+      <p id="replayNotes" class="footnote">“识别、接受、展示”分别记录。当前状态可能来自前文，不能把三列直接相减当成准确率。标注尚未经人工审核；右侧原图支持点卡片、查看证据和历史。</p>
+      <a id="open" target="_blank" rel="noopener">单独打开这一刻的脑图 ↗</a>
+    </aside>
+    <section class="replay-map-shell" aria-label="逐句环图">
+      <div class="replay-map-status"><p id="mapStatus" role="status"></p><button id="retryMap" type="button" hidden>重试环图</button></div>
+      <iframe id="map" title="当前回放时点的完整群聊脑图" referrerpolicy="no-referrer"></iframe>
+    </section>
+  </main>
+  <script type="module" src="/visualization-replay.js?v=20260911-long-collection-1"></script>
+</body></html>

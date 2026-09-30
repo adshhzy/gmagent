@@ -74,6 +74,37 @@ def _actor_name(value: object) -> str:
     return _clean_text(value, "")
 
 
+def _member_id_labels(group: dict[str, Any]) -> dict[str, str]:
+    """Map opaque IM member ids to a concise human-facing label."""
+    result: dict[str, str] = {}
+    for member in group.get("members") or []:
+        if not isinstance(member, dict):
+            continue
+        member_id = str(member.get("id") or "").strip()
+        aliases = member.get("aliases") if isinstance(member.get("aliases"), list) else []
+        label = next(
+            (str(alias).strip() for alias in aliases if str(alias or "").strip()),
+            "",
+        ) or _actor_name(member)
+        if member_id and label:
+            result[member_id] = label
+    return result
+
+
+def _resolve_node_member_ids(
+    node: StateGraphNode,
+    member_labels: dict[str, str],
+) -> None:
+    for key in ("owner", "targetAgent"):
+        raw = str(node.data.get(key) or "").strip()
+        if raw in member_labels:
+            node.data[key] = member_labels[raw]
+    for badge in node.badges:
+        raw = str(badge.value or "").strip()
+        if badge.type == "owner" and raw in member_labels:
+            badge.value = member_labels[raw]
+
+
 def _source_time(record: dict[str, Any]) -> str:
     return str(
         record.get("updated_at")
@@ -429,18 +460,90 @@ def _decorate_record_history(
     node.data["latestChange"] = changes[-1]
     node.data["recentChanges"] = changes[-8:]
     latest_summary = str(changes[-1].get("summary") or "")
+    if node.kind == "task":
+        explicit_status: str | None = None
+        if any(marker in latest_summary for marker in (
+            "已完成",
+            "已经完成",
+            "全部完成",
+            "做完了",
+            "已收口",
+            "已经收口",
+            "收口完成",
+            "收口了",
+            "可以收尾",
+        )):
+            explicit_status = "completed"
+        elif any(marker in latest_summary for marker in (
+            "还是卡住",
+            "仍然卡住",
+            "还卡着",
+            "仍卡着",
+            "现在卡住",
+        )):
+            explicit_status = "blocked"
+        elif any(marker in latest_summary for marker in (
+            "还在进行中",
+            "正在进行中",
+            "仍在进行中",
+            "还在往下走",
+            "还没结束",
+            "还在收作品",
+        )):
+            explicit_status = "running"
+        if explicit_status is not None:
+            node.canonical_status = explicit_status  # type: ignore[assignment]
+            node.terminal = explicit_status in TERMINAL_STATUSES
+            node.data["statusEvidence"] = {
+                "source": "latest_message",
+                "messageId": changes[-1].get("messageId"),
+                "summary": latest_summary,
+            }
     dependencies = list(node.data.get("dependencies") or [])
-    if dependencies and (
-        "从未完成依赖中移除" in latest_summary
-        or "旧依赖标记为已解决" in latest_summary
+    dependency_resolution_markers = (
+        "从未完成依赖中移除",
+        "旧依赖标记为已解决",
+        "没有未完成依赖",
+        "现在没有阻塞",
+        "当前无阻塞",
+        "卡点已经解除",
+        "卡点都已经解决",
+        "那件事也结束",
+        "影响也结束",
+        "没有遗留项",
+        "问题解决",
+        "都解决了",
+        "没别的阻塞",
+        "影响也没了",
+    )
+    if dependencies and any(
+        marker in latest_summary for marker in dependency_resolution_markers
     ):
         node.data["resolvedDependencies"] = dependencies
         node.data["dependencies"] = []
     risks = list(node.data.get("risks") or [])
-    if risks and (
+    risk_resolution_markers = (
+        "不再是风险",
+        "风险已解决",
+        "风险可以关掉",
+        "风险可以关闭",
+        "没有阻塞",
+        "当前无阻塞",
+        "卡点已经解除",
+        "卡点解除",
+        "卡点都已经解决",
+        "没有遗留项",
+        "问题解决",
+        "都解决了",
+        "没别的阻塞",
+        "影响也没了",
+        "不用再盯",
+    )
+    resolves_risks = (
         "不要把" in latest_summary
         and "保留为当前风险" in latest_summary
-    ):
+    ) or any(marker in latest_summary for marker in risk_resolution_markers)
+    if risks and resolves_risks:
         node.data["resolvedRisks"] = risks
         node.data["risks"] = []
     node.badges.append(GraphBadge(
@@ -461,6 +564,7 @@ def _record_nodes(
 ) -> list[StateGraphNode]:
     nodes: list[StateGraphNode] = []
     message_texts = _message_text_by_id(state)
+    member_labels = _member_id_labels(state.group)
     agent_tasks_by_plan: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for agent_task in state.agent_tasks:
         plan_id = str(agent_task.get("source_action_plan_id") or "").strip()
@@ -585,6 +689,8 @@ def _record_nodes(
                 value=metadata.history_count,
             ))
         nodes.append(node)
+    for node in nodes:
+        _resolve_node_member_ids(node, member_labels)
     return nodes
 
 

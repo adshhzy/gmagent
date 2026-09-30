@@ -3,6 +3,7 @@ from __future__ import annotations
 """Bounded fact projection for one retrieved work record."""
 
 from typing import Any, Iterable
+from copy import deepcopy
 
 
 def work_view(
@@ -52,6 +53,7 @@ def work_view(
         "revision": int(record.get("revision") or 0),
         "title": work_title(record)[:180],
         "facts": facts[:max_fact_items],
+        "business_state": _business_context(record, max_fact_items),
         "unresolved_fields": list(
             record.get("missing_fields")
             or record.get("formation_missing_fields")
@@ -60,6 +62,19 @@ def work_view(
         "has_conflict": bool(record.get("has_unresolved_conflicts")),
         "evidence_message_ids": sorted(evidence_ids(record))[-12:],
     }
+
+
+def _business_context(record: dict[str, Any], max_fact_items: int) -> dict[str, Any] | None:
+    state = record.get("business_state")
+    if max_fact_items <= 0 or not isinstance(state, dict) or not state.get("commit"):
+        return None
+    result = {key: deepcopy(state.get(key)) for key in ("summary", "progress", "next_step", "commit")}
+    gates = list(state.get("gates") or [])
+    active = [gate for gate in gates if gate.get("status") == "active"]
+    inactive = [gate for gate in gates if gate.get("status") != "active"]
+    result["gates"] = deepcopy([*active, *inactive[-10:]][:30])
+    result["omitted_gate_count"] = len(gates) - len(result["gates"])
+    return result
 
 
 def work_phase(kind: str, record: dict[str, Any]) -> str:

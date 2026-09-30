@@ -72,6 +72,15 @@ def project_canonical_state_to_runtime_record(
         target = event.setdefault("task_description", {})
 
     changed_fields: list[str] = []
+    # Only reducer-committed state belongs on runtime records. The raw
+    # observation carried by TaskEvent is not an alternative write path.
+    before_business = deepcopy(record.get("business_state"))
+    if state.business_state is not None:
+        record["business_state"] = deepcopy(state.business_state)
+    else:
+        record.pop("business_state", None)
+    if before_business != record.get("business_state"):
+        changed_fields.append("business_state")
     for field in _SCALAR_FIELDS:
         before = target.get(field)
         if field in state.scalar_values:
@@ -154,6 +163,7 @@ def project_canonical_state_to_runtime_record(
                 "accepted_operation",
                 "accepted_lifecycle",
                 "accepted_user_execution_plan",
+                "accepted_business_state",
                 "derived_display_identity",
             }
             for evidence_id in entry.get("evidence_message_ids") or []

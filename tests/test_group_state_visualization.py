@@ -200,10 +200,10 @@ def test_latest_accepted_progress_fact_drives_visual_task_status() -> None:
     }
 
 
-def test_explicit_dependency_cleanup_is_separated_from_current_dependencies() -> None:
+def test_natural_dependency_resolution_is_separated_from_current_dependencies() -> None:
     state = snapshot()
     state["messages"][1]["text"] = (
-        "旧依赖标记为已解决并从未完成依赖中移除；当前无阻塞"
+        "作品许可、隐私告知和5位评委都齐了，之前两类卡点都已经解决，现在没有阻塞。"
     )
     state["tasks"] = [{
         "id": "task-cleanup",
@@ -229,6 +229,108 @@ def test_explicit_dependency_cleanup_is_separated_from_current_dependencies() ->
         "法务未放行条款",
         "评委还缺2位",
     ]
+
+
+def test_latest_human_status_message_drives_completed_and_running_projection() -> None:
+    state = snapshot()
+    state["messages"] = [{
+        "id": "venue-final",
+        "author": {"id": "venue-owner", "displayName": "周岚"},
+        "text": "我这边已经做完了。合同、消防和容量都确认，没有遗留项。",
+        "timestamp": "2026-08-20T17:08:00Z",
+        "metadata": {"lifecycleStatus": "active"},
+    }, {
+        "id": "live-final",
+        "author": {"id": "live-owner", "displayName": "陈默"},
+        "text": "我这里还没结束，上行问题解决，目前约85%。",
+        "timestamp": "2026-08-20T17:14:00Z",
+        "metadata": {"lifecycleStatus": "active"},
+    }]
+    state["group"]["members"] = [{
+        "id": "live-owner",
+        "name": "陈默-直播技术",
+        "aliases": ["陈默"],
+    }]
+    state["tasks"] = [{
+        "id": "venue",
+        "title": "会场确认",
+        "status": "active",
+        "scope": ["合同、消防和容量确认，无未完成依赖"],
+        "history": [{
+            "event_type": "unblock",
+            "message_id": "venue-final",
+            "at": "2026-08-20T17:08:00Z",
+        }],
+    }, {
+        "id": "live",
+        "title": "直播联排",
+        "status": "active",
+        "owner": "live-owner",
+        "scope": ["50Mbps备用专线通过，下一步联排"],
+        "risks": ["公共网备用丢包"],
+        "history": [{
+            "event_type": "unblock",
+            "message_id": "live-final",
+            "at": "2026-08-20T17:14:00Z",
+        }],
+    }]
+    state["candidates"] = []
+    state["agentTasks"] = []
+    state["goalTracks"] = []
+    state["actionPlans"] = []
+
+    graph = GroupStateGraphService().project(state, scope="all")
+    tasks = {node.label: node for node in graph.nodes if node.kind == "task"}
+
+    assert tasks["会场确认"].canonical_status == "completed"
+    assert tasks["会场确认"].data["statusEvidence"]["messageId"] == "venue-final"
+    assert tasks["直播联排"].canonical_status == "running"
+    assert tasks["直播联排"].data["owner"] == "陈默"
+    assert next(
+        badge.value
+        for badge in tasks["直播联排"].badges
+        if badge.type == "owner"
+    ) == "陈默"
+    assert tasks["直播联排"].data["risks"] == []
+    assert tasks["直播联排"].data["resolvedRisks"] == ["公共网备用丢包"]
+
+
+def test_colloquial_wrap_up_and_still_stuck_messages_drive_projection() -> None:
+    state = snapshot()
+    state["messages"] = [{
+        "id": "recruit-final",
+        "author": {"id": "community-owner", "displayName": "苏禾"},
+        "text": "用户招募已经收口，500 人回签并全部进群。",
+        "timestamp": "2026-08-20T17:08:00Z",
+    }, {
+        "id": "app-final",
+        "author": {"id": "app-owner", "displayName": "唐宁"},
+        "text": "App 现在还是卡住的，iOS 补完说明后仍在复审。",
+        "timestamp": "2026-08-20T17:10:00Z",
+    }]
+    state["tasks"] = [{
+        "id": "recruit",
+        "title": "种子用户招募",
+        "status": "active",
+        "scope": ["500 人回签并全部进群"],
+        "history": [{"event_type": "update", "message_id": "recruit-final"}],
+    }, {
+        "id": "app",
+        "title": "App 双端审核",
+        "status": "active",
+        "scope": ["iOS 补完说明后仍在复审"],
+        "history": [{"event_type": "update", "message_id": "app-final"}],
+    }]
+    state["candidates"] = []
+    state["agentTasks"] = []
+    state["goalTracks"] = []
+    state["actionPlans"] = []
+
+    graph = GroupStateGraphService().project(state, scope="all")
+    tasks = {node.label: node for node in graph.nodes if node.kind == "task"}
+
+    assert tasks["种子用户招募"].canonical_status == "completed"
+    assert tasks["App 双端审核"].canonical_status == "blocked"
 
 
 def test_action_plan_audit_ledger_is_collapsed_into_goal_history() -> None:

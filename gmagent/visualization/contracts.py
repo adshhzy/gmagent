@@ -14,6 +14,7 @@ GraphNodeKind = Literal[
     "agent_task",
     "action_plan",
     "message",
+    "workstream",
 ]
 
 CanonicalStatus = Literal[
@@ -21,6 +22,7 @@ CanonicalStatus = Literal[
     "forming",
     "awaiting_confirmation",
     "confirmed",
+    "not_started",
     "planning",
     "awaiting_authorization",
     "ready_to_dispatch",
@@ -96,6 +98,8 @@ class StateGraphDiagnostics(BaseModel):
 
 class GroupStateGraph(BaseModel):
     schema_version: str = Field(default="1.3", alias="schemaVersion")
+    projection_version: str = Field(default="records-1", alias="projectionVersion")
+    representation: Literal["records", "workstreams"] = "records"
     group_key: str = Field(alias="groupKey")
     state_token: str = Field(alias="stateToken")
     generated_at: str = Field(alias="generatedAt")

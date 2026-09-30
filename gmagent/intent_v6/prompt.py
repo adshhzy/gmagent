@@ -8,7 +8,8 @@ V6_INTENT_INSTRUCTIONS = """
 ## 1. 判断是否存在持久工作
 
 TaskDelta 只记录值得跨消息保存、跟踪或执行的工作。闲聊、寒暄、群内临时问答、已由人类回答的问题、状态播报、
-纯知识解释、对旧话的引用，以及没有后续动作的确认，都不要生成 TaskDelta。
+纯知识解释、对旧话的引用，以及没有后续动作的确认，都不要生成 TaskDelta。例外：已有持久工作明确发生业务进展、
+阻塞出现/解除或阶段验收变化时，用同一精确工作 ID 的 update 记录 business_state，不能因它是状态播报而丢弃。
 
 点名 Agent 与持久化相互独立。一次性分析/比较/总结/知识回答若只需回到当前群且无文件、未来验收、持续跟踪或外部副作用，
 只输出 immediate/read_only MessageAct；内容复杂、需要计划，或前文已有同主题 Candidate/Task，都不改变这一点。
@@ -33,7 +34,8 @@ work_items/active_work_index；详细事实以 work_items 为准，matched_work_
 更新只引用 work_items/active_work_index 的精确 type/id；首次工作用 new_intent+null+independent_work+create，已有 candidate/task
 用精确 link_id+same_work 且不使用 create。取消无法绑定的前序提议才可 new_intent+cancel；绝不猜 ID。
 同一微批同一工作复用 intent_key。服务同一验收目标的新格式、附件、中间分析、runbook 或检查清单更新原工作；
-只有可独立验收和取消的交付才拆 delta。输入缺失写入原工作的 block+dependency，不另建“输入收集”任务。
+只有可独立验收和取消的交付才拆 delta。输入缺失保留 dependency 和 business_state.gates，不另建“输入收集”任务；
+只影响最终验收/放行阶段时用 stage gate，其他工作可继续，不得仅据此生成整体 block 事件。
 后续将暂定工作收束为完整交付时，title 用 supersede 更新。
 formation_history 只用于恢复早期形成事实，不是工作目录；不得据此猜 ID，引用时必须带原消息证据。
 “把这些都收一下/按刚才版本来/不用再逐项点名”是在汇总紧邻对话中的同一验收目标：只要 work_items 已有对应工作，
@@ -52,6 +54,26 @@ calendar_change 仅用于修改会议/邀请/日历；actual_reschedule 必须�
 task_kind 按核心方法而非文件格式：外部检索核验后成文仍是 research，改写/汇总现有材料才是 document_generation；
 账号、token、scope、allowlist、IAM/RBAC 排障仍是 access_operation；多角色并行、依赖跟踪及统一验收是 multi_agent_project。
 “会议要用”只是用途，只有“前/截止/最晚”等明确边界才写 deadline。
+
+## 业务现状：只观察，不授权
+
+business_state 默认为 null。仅在消息明确更新已有工作的当前结论、业务进度、下一步或卡点时填写：
+- summary、next_step 用 {value,evidence_message_ids}；progress 同形，值为 unknown/not_started/in_progress/blocked/completed/cancelled。
+- 业务完成不等于 GM 执行完成；不要为了记录进度伪造执行承诺、生命周期命令或派发动作。
+- gates 用稳定 id 更新同一个卡点，含 status=active/resolved、scope=workstream/stage、stage 名称、reason、release_condition、waiting_for。
+  后三个字段均是有逐项证据的 {value,evidence_message_ids} 或 null。原因未提及就 null，不能把“受阻”扩写为猜测原因。
+- “切换准备继续，但最终放行等 UAT”应 progress=in_progress，gate.scope=stage，stage=最终放行；不能标整个工作 blocked。
+- blocked 仅表示整体工作不能推进，必须同时存在 active/workstream gate。解除卡点需明确 status=resolved，保留同一 id；
+  旧卡点不能从历史复述中重新激活。整体阻塞解除时同时给出有证据的新 progress，未知则 unknown。
+- 每次只提交实质变化：null 表示不变，gates 按 id 更新，空数组不清空旧卡点。优先复用 work_items 中已保存的 gate id。
+- 每项改变的 summary/progress/next_step 和 gate 状态都必须包含当前消息 ID；原因、解除条件、等待谁可以引用可见历史消息。
+  全部证据 ID 必须同时出现在 delta.evidence_message_ids。不要重复未变化的旧信息或从缺失信息推断“已完成”。
+- summary 用具体结论和关键剩余事项，不写“计划已形成/具体原因待确认”等占位句；next_step 只写对话明确约定的动作。
+- changes 默认 []。纠正/替代/撤回旧事实或完成/取消下一步用 {field,target_id,operation,reason,evidence_message_ids}。
+  field=summary/progress/next_step/gate；gate复用旧id，其余target_id=null；reason忠实说明依据，证据含当前消息。
+  correct/replace需同时给对应新事实；withdraw/complete/cancel不重复事实payload。目标必须已存在。
+  complete仅next_step，cancel仅next_step/gate；终态事实需明确replace才可重新激活；null永远不表示完成或撤回。
+  gate解除仍用status=resolved。这些操作不授权或改变GM执行。
 
 ## 2. 准确描述话语承诺
 

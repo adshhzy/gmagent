@@ -1,0 +1,407 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "workstream-eval-v1",
+  "provenance": {
+    "kind": "synthetic",
+    "annotationStatus": "draft_requires_human_review",
+    "description": "由 AI 为群聊脑图评测构造的合成对话和独立预期标注，并非真实聊天、正式黄金集或经人工确认的真值。每个检查点只包含当时可见的消息；快照模拟意图识别的已接受记录，部分刻意保留缺失或过期字段，用于暴露输入缺口。",
+    "matchingNotes": "facts.values 按完整字段单元进行规范化后精确匹配，不做关键词命中或语义相似度推断。closed_world 仅覆盖已声明的结构化断言字段，原话引用、标题和未核实风险不应当作当前事实断言；owner/deadline/progress/execution 同时由轨迹级标注支持。attention.requiredAny 为完整关注文案的允许值，空数组仅检查关注类型。"
+  },
+  "cases": [
+    {
+      "id": "hc_parallel",
+      "title": "HC Developer Day：五条筹备线交错推进",
+      "tags": ["synthetic", "multi_track", "interleaved", "resolved_blocker", "input_gap_owner"],
+      "checkpoints": [
+        {
+          "id": "hc_t1",
+          "asOfMessageId": "hc_m5",
+          "snapshot": {
+            "schemaVersion": "6.0",
+            "group": {"groupKey": "eval_hc_parallel", "displayName": "HC Developer Day 筹备群（合成评测）"},
+            "messages": [
+              {"id": "hc_m1", "text": "我刚问完，周六的厅还在，但没付定金他们不给留。先卡在这儿了。场地我跟，目标就是把周六的会场订下来。", "author": {"displayName": "林晨"}, "timestamp": "2026-08-01T09:00:00+08:00"},
+              {"id": "hc_m2", "text": "圆桌我开始约人了，想聊开源项目怎么活下来，先争取四位嘉宾。", "author": {"displayName": "阿遥"}, "timestamp": "2026-08-01T09:02:00+08:00"},
+              {"id": "hc_m3", "text": "钱这边我来算，今天先把活动预算表做出来。上限暂定八万，不是已经批了啊。", "author": {"displayName": "可可"}, "timestamp": "2026-08-01T09:03:00+08:00"},
+              {"id": "hc_m4", "text": "直播流程也在整理了，先把主会场接出去就行。我晚点发一个流程草稿。", "author": {"displayName": "小齐"}, "timestamp": "2026-08-01T09:04:00+08:00"},
+              {"id": "hc_m5", "text": "比赛规则我接着写，做一个周末能跑完的小挑战，周三给大家看第一版。", "author": {"displayName": "赵野"}, "timestamp": "2026-08-01T09:06:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "hc_venue", "title": "周六会场预约", "status": "blocked", "objective": "订下周六的会场", "scope": [], "owner": "林晨", "blocking_reason": "会场定金尚未支付", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m1"], "updated_from_message_id": "hc_m1", "history": []},
+              {"id": "hc_panel", "title": "开源项目圆桌", "status": "in_progress", "objective": "邀请四位嘉宾讨论开源项目如何持续发展", "scope": [], "owner": "阿遥", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m2"], "updated_from_message_id": "hc_m2", "history": []},
+              {"id": "hc_budget", "title": "活动预算", "status": "in_progress", "deliverable": "活动预算表", "scope": ["预算暂定上限八万元，尚未获批"], "owner": "可可", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m3"], "updated_from_message_id": "hc_m3", "history": []},
+              {"id": "hc_live", "title": "主会场线上直播", "status": "in_progress", "deliverable": "主会场直播流程草稿", "scope": [], "owner": "小齐", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m4"], "updated_from_message_id": "hc_m4", "history": []},
+              {"id": "hc_contest", "title": "周末开发者挑战", "status": "in_progress", "deliverable": "开发者挑战规则第一版", "scope": [], "owner": "赵野", "deadline": "周三", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m5"], "updated_from_message_id": "hc_m5", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "hc_venue", "recordRefs": [{"type": "task", "id": "hc_venue"}], "evidenceIds": ["hc_m1"], "progress": "blocked", "owner": "林晨", "deadline": null, "blocker": {"active": true, "reasonValues": ["会场定金尚未支付"], "evidenceIds": ["hc_m1"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["会场定金尚未支付"]}, "facts": [{"id": "venue_goal", "field": "objective", "values": ["订下周六的会场"], "evidenceIds": ["hc_m1"], "critical": true}, {"id": "venue_reason", "field": "blocking_reason", "values": ["会场定金尚未支付"], "evidenceIds": ["hc_m1"], "critical": true}]},
+            {"id": "hc_panel", "recordRefs": [{"type": "task", "id": "hc_panel"}], "evidenceIds": ["hc_m2"], "progress": "running", "owner": "阿遥", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "panel_goal", "field": "objective", "values": ["邀请四位嘉宾讨论开源项目如何持续发展"], "evidenceIds": ["hc_m2"], "critical": true}]},
+            {"id": "hc_budget", "recordRefs": [{"type": "task", "id": "hc_budget"}], "evidenceIds": ["hc_m3"], "progress": "running", "owner": "可可", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "budget_delivery", "field": "deliverable", "values": ["活动预算表"], "evidenceIds": ["hc_m3"], "critical": true}, {"id": "budget_limit", "field": "scope", "values": ["预算暂定上限八万元，尚未获批"], "evidenceIds": ["hc_m3"], "critical": true}]},
+            {"id": "hc_live", "recordRefs": [{"type": "task", "id": "hc_live"}], "evidenceIds": ["hc_m4"], "progress": "running", "owner": "小齐", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "live_delivery", "field": "deliverable", "values": ["主会场直播流程草稿"], "evidenceIds": ["hc_m4"], "critical": true}]},
+            {"id": "hc_contest", "recordRefs": [{"type": "task", "id": "hc_contest"}], "evidenceIds": ["hc_m5"], "progress": "running", "owner": "赵野", "deadline": "周三", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "contest_delivery", "field": "deliverable", "values": ["开发者挑战规则第一版"], "evidenceIds": ["hc_m5"], "critical": true}, {"id": "contest_deadline", "field": "deadline", "values": ["周三"], "evidenceIds": ["hc_m5"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "hc_t2",
+          "asOfMessageId": "hc_m10",
+          "snapshot": {
+            "schemaVersion": "6.0",
+            "group": {"groupKey": "eval_hc_parallel", "displayName": "HC Developer Day 筹备群（合成评测）"},
+            "messages": [
+              {"id": "hc_m1", "text": "我刚问完，周六的厅还在，但没付定金他们不给留。先卡在这儿了。场地我跟，目标就是把周六的会场订下来。", "author": {"displayName": "林晨"}, "timestamp": "2026-08-01T09:00:00+08:00"},
+              {"id": "hc_m2", "text": "圆桌我开始约人了，想聊开源项目怎么活下来，先争取四位嘉宾。", "author": {"displayName": "阿遥"}, "timestamp": "2026-08-01T09:02:00+08:00"},
+              {"id": "hc_m3", "text": "钱这边我来算，今天先把活动预算表做出来。上限暂定八万，不是已经批了啊。", "author": {"displayName": "可可"}, "timestamp": "2026-08-01T09:03:00+08:00"},
+              {"id": "hc_m4", "text": "直播流程也在整理了，先把主会场接出去就行。我晚点发一个流程草稿。", "author": {"displayName": "小齐"}, "timestamp": "2026-08-01T09:04:00+08:00"},
+              {"id": "hc_m5", "text": "比赛规则我接着写，做一个周末能跑完的小挑战，周三给大家看第一版。", "author": {"displayName": "赵野"}, "timestamp": "2026-08-01T09:06:00+08:00"},
+              {"id": "hc_m6", "text": "定金付好了，对方也回了确认函。周六这个厅订妥了，这条可以收了。", "author": {"displayName": "林晨"}, "timestamp": "2026-08-01T11:00:00+08:00"},
+              {"id": "hc_m7", "text": "刚收到两个回复，都愿意来，另外两位还在问档期。我继续约。", "author": {"displayName": "阿遥"}, "timestamp": "2026-08-01T11:02:00+08:00"},
+              {"id": "hc_m8", "text": "表做好了但先别按八万花。财务说现在只能批六万五，我得重算，今天还交不了。", "author": {"displayName": "可可"}, "timestamp": "2026-08-01T11:03:00+08:00"},
+              {"id": "hc_m9", "text": "嗯我接着弄直播，试推已经通了。周四我拉大家过一遍流程，还是我负责。", "author": {"displayName": "小齐"}, "timestamp": "2026-08-01T11:05:00+08:00"},
+              {"id": "hc_m10", "text": "规则第一版已经发群文件，大家先看吧。后面的报名上线另开一件事，这版规则算交了。", "author": {"displayName": "赵野"}, "timestamp": "2026-08-01T11:07:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "hc_venue", "title": "周六会场预约", "status": "completed", "objective": "订下周六的会场", "scope": ["定金已付，已收到周六会场确认函"], "owner": "林晨", "risks": [], "resolved_risks": ["会场定金尚未支付"], "dependencies": [], "evidence_message_ids": ["hc_m1", "hc_m6"], "updated_from_message_id": "hc_m6", "history": []},
+              {"id": "hc_panel", "title": "开源项目圆桌", "status": "in_progress", "objective": "邀请四位嘉宾讨论开源项目如何持续发展", "scope": ["两位嘉宾已确认，另两位待回复档期"], "owner": "阿遥", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m2", "hc_m7"], "updated_from_message_id": "hc_m7", "history": []},
+              {"id": "hc_budget", "title": "活动预算", "status": "blocked", "deliverable": "活动预算表", "scope": ["财务可批额度为六万五千元，预算表需重算"], "owner": "可可", "blocking_reason": "原八万元预算超过财务可批额度六万五千元", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m3", "hc_m8"], "updated_from_message_id": "hc_m8", "history": []},
+              {"id": "hc_live", "title": "主会场线上直播", "status": "in_progress", "deliverable": "主会场直播流程草稿", "scope": ["直播试推已通，周四过流程"], "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m4", "hc_m9"], "updated_from_message_id": "hc_m9", "history": []},
+              {"id": "hc_contest", "title": "周末开发者挑战", "status": "completed", "deliverable": "开发者挑战规则第一版", "scope": ["规则第一版已上传群文件，报名上线不在本次交付内"], "owner": "赵野", "deadline": "周三", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["hc_m5", "hc_m10"], "updated_from_message_id": "hc_m10", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "hc_venue", "recordRefs": [{"type": "task", "id": "hc_venue"}], "evidenceIds": ["hc_m1", "hc_m6"], "progress": "completed", "owner": "林晨", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["closed"], "requiredAny": []}, "facts": [{"id": "venue_goal", "field": "objective", "values": ["订下周六的会场"], "evidenceIds": ["hc_m1"], "critical": true}, {"id": "venue_paid", "field": "scope", "values": ["定金已付，已收到周六会场确认函"], "evidenceIds": ["hc_m6"], "critical": true}]},
+            {"id": "hc_panel", "recordRefs": [{"type": "task", "id": "hc_panel"}], "evidenceIds": ["hc_m2", "hc_m7"], "progress": "running", "owner": "阿遥", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "panel_goal", "field": "objective", "values": ["邀请四位嘉宾讨论开源项目如何持续发展"], "evidenceIds": ["hc_m2"], "critical": true}, {"id": "panel_count", "field": "scope", "values": ["两位嘉宾已确认，另两位待回复档期"], "evidenceIds": ["hc_m7"], "critical": true}]},
+            {"id": "hc_budget", "recordRefs": [{"type": "task", "id": "hc_budget"}], "evidenceIds": ["hc_m3", "hc_m8"], "progress": "blocked", "owner": "可可", "deadline": null, "blocker": {"active": true, "reasonValues": ["原八万元预算超过财务可批额度六万五千元"], "evidenceIds": ["hc_m8"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["原八万元预算超过财务可批额度六万五千元"]}, "facts": [{"id": "budget_delivery", "field": "deliverable", "values": ["活动预算表"], "evidenceIds": ["hc_m3"], "critical": true}, {"id": "budget_limit", "field": "scope", "values": ["财务可批额度为六万五千元，预算表需重算"], "evidenceIds": ["hc_m8"], "critical": true}, {"id": "budget_reason", "field": "blocking_reason", "values": ["原八万元预算超过财务可批额度六万五千元"], "evidenceIds": ["hc_m8"], "critical": true}]},
+            {"id": "hc_live", "recordRefs": [{"type": "task", "id": "hc_live"}], "evidenceIds": ["hc_m4", "hc_m9"], "progress": "running", "owner": "小齐", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "live_delivery", "field": "deliverable", "values": ["主会场直播流程草稿"], "evidenceIds": ["hc_m4"], "critical": true}, {"id": "live_owner", "field": "owner", "values": ["小齐"], "evidenceIds": ["hc_m9"], "critical": true}, {"id": "live_rehearsal", "field": "scope", "values": ["直播试推已通，周四过流程"], "evidenceIds": ["hc_m9"], "critical": false}]},
+            {"id": "hc_contest", "recordRefs": [{"type": "task", "id": "hc_contest"}], "evidenceIds": ["hc_m5", "hc_m10"], "progress": "completed", "owner": "赵野", "deadline": "周三", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["closed"], "requiredAny": []}, "facts": [{"id": "contest_delivery", "field": "deliverable", "values": ["开发者挑战规则第一版"], "evidenceIds": ["hc_m5"], "critical": true}, {"id": "contest_scope", "field": "scope", "values": ["规则第一版已上传群文件，报名上线不在本次交付内"], "evidenceIds": ["hc_m10"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "incident_rollback",
+      "title": "支付故障：回滚与客户说明不是一件事",
+      "tags": ["synthetic", "multi_track", "interleaved", "resolved_blocker", "input_gap_blocking_reason"],
+      "checkpoints": [
+        {
+          "id": "incident_t1", "asOfMessageId": "incident_m3",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_incident", "displayName": "支付故障应急群（合成评测）"},
+            "messages": [
+              {"id": "incident_m1", "text": "刚刚那版把支付搞挂了，我负责回滚。不过生产发布权限过期了，现在退不回去，得等运维重新开。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:00:00+08:00"},
+              {"id": "incident_m2", "text": "客户已经在问了，我先写一份故障说明，恢复时间还没谱，先不承诺。", "author": {"displayName": "陈敏"}, "timestamp": "2026-08-02T14:01:00+08:00"},
+              {"id": "incident_m3", "text": "对，先写正在处理就行。我去找运维，不要把说明发完当成故障修好了。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:02:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "incident_rollback", "title": "恢复支付服务", "status": "blocked", "objective": "回滚故障版本以恢复支付服务", "scope": [], "owner": "于航", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["incident_m1", "incident_m3"], "updated_from_message_id": "incident_m3", "history": []},
+              {"id": "incident_comms", "title": "客户故障说明", "status": "in_progress", "deliverable": "客户故障说明", "scope": ["暂不承诺恢复时间"], "owner": "陈敏", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["incident_m2", "incident_m3"], "updated_from_message_id": "incident_m3", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "incident_rollback", "recordRefs": [{"type": "task", "id": "incident_rollback"}], "evidenceIds": ["incident_m1", "incident_m3"], "progress": "blocked", "owner": "于航", "deadline": null, "blocker": {"active": true, "reasonValues": ["生产发布权限过期，无法执行回滚"], "evidenceIds": ["incident_m1"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["生产发布权限过期，无法执行回滚"]}, "facts": [{"id": "restore_goal", "field": "objective", "values": ["回滚故障版本以恢复支付服务"], "evidenceIds": ["incident_m1"], "critical": true}, {"id": "restore_reason", "field": "blocking_reason", "values": ["生产发布权限过期，无法执行回滚"], "evidenceIds": ["incident_m1"], "critical": true}]},
+            {"id": "incident_comms", "recordRefs": [{"type": "task", "id": "incident_comms"}], "evidenceIds": ["incident_m2", "incident_m3"], "progress": "running", "owner": "陈敏", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "comms_delivery", "field": "deliverable", "values": ["客户故障说明"], "evidenceIds": ["incident_m2"], "critical": true}, {"id": "comms_promise", "field": "scope", "values": ["暂不承诺恢复时间"], "evidenceIds": ["incident_m2"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "incident_t2", "asOfMessageId": "incident_m6",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_incident", "displayName": "支付故障应急群（合成评测）"},
+            "messages": [
+              {"id": "incident_m1", "text": "刚刚那版把支付搞挂了，我负责回滚。不过生产发布权限过期了，现在退不回去，得等运维重新开。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:00:00+08:00"},
+              {"id": "incident_m2", "text": "客户已经在问了，我先写一份故障说明，恢复时间还没谱，先不承诺。", "author": {"displayName": "陈敏"}, "timestamp": "2026-08-02T14:01:00+08:00"},
+              {"id": "incident_m3", "text": "对，先写正在处理就行。我去找运维，不要把说明发完当成故障修好了。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:02:00+08:00"},
+              {"id": "incident_m4", "text": "权限好了，也回完了。连续十五分钟支付都正常，这次恢复结束，复盘另约。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:22:00+08:00"},
+              {"id": "incident_m5", "text": "收到，我把已恢复补进去。说明还没发，我正在核对受影响的订单范围。", "author": {"displayName": "陈敏"}, "timestamp": "2026-08-02T14:23:00+08:00"},
+              {"id": "incident_m6", "text": "好的，十四点前后的那段就行，措辞你定。", "author": {"displayName": "于航"}, "timestamp": "2026-08-02T14:24:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "incident_rollback", "title": "恢复支付服务", "status": "completed", "objective": "回滚故障版本以恢复支付服务", "scope": ["回滚完成，支付连续十五分钟正常"], "owner": "于航", "blocking_reason": "生产发布权限过期，无法执行回滚", "risks": ["生产发布权限过期，无法执行回滚"], "resolved_risks": ["生产发布权限过期，无法执行回滚"], "dependencies": [], "evidence_message_ids": ["incident_m1", "incident_m3", "incident_m4"], "updated_from_message_id": "incident_m4", "history": []},
+              {"id": "incident_comms", "title": "客户故障说明", "status": "in_progress", "deliverable": "客户故障说明", "scope": ["说明尚未发送，正在核对受影响订单范围"], "owner": "陈敏", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["incident_m2", "incident_m3", "incident_m5", "incident_m6"], "updated_from_message_id": "incident_m6", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "incident_rollback", "recordRefs": [{"type": "task", "id": "incident_rollback"}], "evidenceIds": ["incident_m1", "incident_m3", "incident_m4"], "progress": "completed", "owner": "于航", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["closed"], "requiredAny": []}, "facts": [{"id": "restore_goal", "field": "objective", "values": ["回滚故障版本以恢复支付服务"], "evidenceIds": ["incident_m1"], "critical": true}, {"id": "restore_done", "field": "scope", "values": ["回滚完成，支付连续十五分钟正常"], "evidenceIds": ["incident_m4"], "critical": true}]},
+            {"id": "incident_comms", "recordRefs": [{"type": "task", "id": "incident_comms"}], "evidenceIds": ["incident_m2", "incident_m3", "incident_m5", "incident_m6"], "progress": "running", "owner": "陈敏", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "comms_delivery", "field": "deliverable", "values": ["客户故障说明"], "evidenceIds": ["incident_m2"], "critical": true}, {"id": "comms_unsent", "field": "scope", "values": ["说明尚未发送，正在核对受影响订单范围"], "evidenceIds": ["incident_m5"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "campaign_reschedule",
+      "title": "快闪活动改期：法务放行与印刷排期",
+      "tags": ["synthetic", "multi_track", "interleaved", "resolved_dependency", "deadline_change"],
+      "checkpoints": [
+        {
+          "id": "campaign_t1", "asOfMessageId": "campaign_m3",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_campaign", "displayName": "周末快闪落地群（合成评测）"},
+            "messages": [
+              {"id": "campaign_m1", "text": "周六预报有暴雨，刚跟商场定了挪到周日。新的执行包我来整理，周五中午前给大家。", "author": {"displayName": "杜宁"}, "timestamp": "2026-08-03T10:00:00+08:00"},
+              {"id": "campaign_m2", "text": "我在改招募海报，明早可以交印。但扫码报名那块法务还没点头，现在不能把成品发给印厂。", "author": {"displayName": "艾琳"}, "timestamp": "2026-08-03T10:01:00+08:00"},
+              {"id": "campaign_m3", "text": "那先别硬上，二维码会收手机号，这段必须等审核。执行包我照常改，不耽误场地路线那部分。", "author": {"displayName": "杜宁"}, "timestamp": "2026-08-03T10:02:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "campaign_pack", "title": "周日快闪执行包", "status": "in_progress", "deliverable": "改期后的快闪活动执行包", "scope": ["活动由周六改为周日"], "owner": "杜宁", "deadline": "周五中午", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["campaign_m1", "campaign_m3"], "updated_from_message_id": "campaign_m3", "history": []},
+              {"id": "campaign_poster", "title": "招募海报交印", "status": "blocked", "deliverable": "可交印的招募海报", "scope": ["二维码报名收集手机号"], "owner": "艾琳", "deadline": "明早", "blocking_reason": "扫码报名的手机号收集条款尚未获法务批准", "risks": [], "resolved_risks": [], "dependencies": ["法务批准扫码报名条款"], "evidence_message_ids": ["campaign_m2", "campaign_m3"], "updated_from_message_id": "campaign_m3", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "campaign_pack", "recordRefs": [{"type": "task", "id": "campaign_pack"}], "evidenceIds": ["campaign_m1", "campaign_m3"], "progress": "running", "owner": "杜宁", "deadline": "周五中午", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "pack_delivery", "field": "deliverable", "values": ["改期后的快闪活动执行包"], "evidenceIds": ["campaign_m1"], "critical": true}, {"id": "pack_date", "field": "scope", "values": ["活动由周六改为周日"], "evidenceIds": ["campaign_m1"], "critical": true}, {"id": "pack_deadline", "field": "deadline", "values": ["周五中午"], "evidenceIds": ["campaign_m1"], "critical": true}]},
+            {"id": "campaign_poster", "recordRefs": [{"type": "task", "id": "campaign_poster"}], "evidenceIds": ["campaign_m2", "campaign_m3"], "progress": "blocked", "owner": "艾琳", "deadline": "明早", "blocker": {"active": true, "reasonValues": ["扫码报名的手机号收集条款尚未获法务批准"], "evidenceIds": ["campaign_m2", "campaign_m3"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["扫码报名的手机号收集条款尚未获法务批准"]}, "facts": [{"id": "poster_phone", "field": "scope", "values": ["二维码报名收集手机号"], "evidenceIds": ["campaign_m3"], "critical": true}, {"id": "poster_delivery", "field": "deliverable", "values": ["可交印的招募海报"], "evidenceIds": ["campaign_m2"], "critical": true}, {"id": "poster_reason", "field": "blocking_reason", "values": ["扫码报名的手机号收集条款尚未获法务批准"], "evidenceIds": ["campaign_m2", "campaign_m3"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "campaign_t2", "asOfMessageId": "campaign_m6",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_campaign", "displayName": "周末快闪落地群（合成评测）"},
+            "messages": [
+              {"id": "campaign_m1", "text": "周六预报有暴雨，刚跟商场定了挪到周日。新的执行包我来整理，周五中午前给大家。", "author": {"displayName": "杜宁"}, "timestamp": "2026-08-03T10:00:00+08:00"},
+              {"id": "campaign_m2", "text": "我在改招募海报，明早可以交印。但扫码报名那块法务还没点头，现在不能把成品发给印厂。", "author": {"displayName": "艾琳"}, "timestamp": "2026-08-03T10:01:00+08:00"},
+              {"id": "campaign_m3", "text": "那先别硬上，二维码会收手机号，这段必须等审核。执行包我照常改，不耽误场地路线那部分。", "author": {"displayName": "杜宁"}, "timestamp": "2026-08-03T10:02:00+08:00"},
+              {"id": "campaign_m4", "text": "法务回了，按补过的隐私说明可以用，审核已经过了。", "author": {"displayName": "艾琳"}, "timestamp": "2026-08-03T15:00:00+08:00"},
+              {"id": "campaign_m5", "text": "执行包已经发群文件了，里面日期、路线和雨天备用方案都改好了，交付完成。", "author": {"displayName": "杜宁"}, "timestamp": "2026-08-03T15:01:00+08:00"},
+              {"id": "campaign_m6", "text": "我继续做海报最后一轮校对。不过印厂明早没空，我们商量好改成周五下午交印，活动还是周日，不是又改期了。", "author": {"displayName": "艾琳"}, "timestamp": "2026-08-03T15:03:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "campaign_pack", "title": "周日快闪执行包", "status": "completed", "deliverable": "改期后的快闪活动执行包", "scope": ["活动由周六改为周日", "执行包已上传，包含日期、路线和雨天备用方案"], "owner": "杜宁", "deadline": "周五中午", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["campaign_m1", "campaign_m3", "campaign_m5"], "updated_from_message_id": "campaign_m5", "history": []},
+              {"id": "campaign_poster", "title": "招募海报交印", "status": "in_progress", "deliverable": "可交印的招募海报", "scope": ["隐私说明补充后已获法务批准", "海报校对中，交印改为周五下午，活动仍为周日"], "owner": "艾琳", "deadline": "周五下午", "risks": [], "resolved_risks": ["扫码报名的手机号收集条款尚未获法务批准"], "dependencies": [], "evidence_message_ids": ["campaign_m2", "campaign_m3", "campaign_m4", "campaign_m6"], "updated_from_message_id": "campaign_m6", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "campaign_pack", "recordRefs": [{"type": "task", "id": "campaign_pack"}], "evidenceIds": ["campaign_m1", "campaign_m3", "campaign_m5"], "progress": "completed", "owner": "杜宁", "deadline": "周五中午", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["closed"], "requiredAny": []}, "facts": [{"id": "pack_delivery", "field": "deliverable", "values": ["改期后的快闪活动执行包"], "evidenceIds": ["campaign_m1"], "critical": true}, {"id": "pack_date", "field": "scope", "values": ["活动由周六改为周日"], "evidenceIds": ["campaign_m1"], "critical": true}, {"id": "pack_done", "field": "scope", "values": ["执行包已上传，包含日期、路线和雨天备用方案"], "evidenceIds": ["campaign_m5"], "critical": false}]},
+            {"id": "campaign_poster", "recordRefs": [{"type": "task", "id": "campaign_poster"}], "evidenceIds": ["campaign_m2", "campaign_m3", "campaign_m4", "campaign_m6"], "progress": "running", "owner": "艾琳", "deadline": "周五下午", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "poster_delivery", "field": "deliverable", "values": ["可交印的招募海报"], "evidenceIds": ["campaign_m2"], "critical": true}, {"id": "poster_approval", "field": "scope", "values": ["隐私说明补充后已获法务批准"], "evidenceIds": ["campaign_m4"], "critical": true}, {"id": "poster_deadline", "field": "deadline", "values": ["周五下午"], "evidenceIds": ["campaign_m6"], "critical": true}, {"id": "poster_date", "field": "scope", "values": ["海报校对中，交印改为周五下午，活动仍为周日"], "evidenceIds": ["campaign_m6"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "crm_migration",
+      "title": "CRM 迁移：从提议到任务，权限核对单独推进",
+      "tags": ["synthetic", "multi_track", "candidate_promotion", "identity_continuity", "authorization_not_implied"],
+      "checkpoints": [
+        {
+          "id": "crm_t1", "asOfMessageId": "crm_m3",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_crm", "displayName": "CRM 迁移小群（合成评测）"},
+            "messages": [
+              {"id": "crm_m1", "text": "旧系统月底要停，要不要先拿十家客户试迁一下？先只做演练，真数据切换还不能定。", "author": {"displayName": "任舟"}, "timestamp": "2026-08-04T09:00:00+08:00"},
+              {"id": "crm_m2", "text": "可以讨论，先别执行，今天下午让业务负责人确认一下范围和谁接。", "author": {"displayName": "吴岚"}, "timestamp": "2026-08-04T09:01:00+08:00"},
+              {"id": "crm_m3", "text": "权限这块我已经在查了，销售离职账号还有几个没停，我整理一个待停用名单给你们。", "author": {"displayName": "许夏"}, "timestamp": "2026-08-04T09:02:00+08:00"}
+            ],
+            "tasks": [{"id": "crm_access", "title": "旧 CRM 账号权限核对", "status": "in_progress", "deliverable": "离职销售账号待停用名单", "scope": [], "owner": "许夏", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["crm_m3"], "updated_from_message_id": "crm_m3", "history": []}],
+            "candidates": [{"id": "crm_candidate", "title": "十家客户试迁演练", "status": "proposed", "work_intent_id": "crm_trial", "objective": "对十家客户做迁移演练，不进行正式切换", "scope": ["范围与负责人待业务确认，尚未授权执行"], "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["crm_m1", "crm_m2"], "updated_from_message_id": "crm_m2", "history": []}],
+            "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "crm_trial", "recordRefs": [{"type": "intent", "id": "crm_candidate"}], "evidenceIds": ["crm_m1", "crm_m2"], "progress": "unknown", "owner": null, "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["confirmation"], "requiredAny": []}, "facts": [{"id": "trial_goal", "field": "objective", "values": ["对十家客户做迁移演练，不进行正式切换"], "evidenceIds": ["crm_m1"], "critical": true}, {"id": "trial_proposal", "field": "scope", "values": ["范围与负责人待业务确认，尚未授权执行"], "evidenceIds": ["crm_m2"], "critical": true}]},
+            {"id": "crm_access", "recordRefs": [{"type": "task", "id": "crm_access"}], "evidenceIds": ["crm_m3"], "progress": "running", "owner": "许夏", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "access_delivery", "field": "deliverable", "values": ["离职销售账号待停用名单"], "evidenceIds": ["crm_m3"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "crm_t2", "asOfMessageId": "crm_m6",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_crm", "displayName": "CRM 迁移小群（合成评测）"},
+            "messages": [
+              {"id": "crm_m1", "text": "旧系统月底要停，要不要先拿十家客户试迁一下？先只做演练，真数据切换还不能定。", "author": {"displayName": "任舟"}, "timestamp": "2026-08-04T09:00:00+08:00"},
+              {"id": "crm_m2", "text": "可以讨论，先别执行，今天下午让业务负责人确认一下范围和谁接。", "author": {"displayName": "吴岚"}, "timestamp": "2026-08-04T09:01:00+08:00"},
+              {"id": "crm_m3", "text": "权限这块我已经在查了，销售离职账号还有几个没停，我整理一个待停用名单给你们。", "author": {"displayName": "许夏"}, "timestamp": "2026-08-04T09:02:00+08:00"},
+              {"id": "crm_m4", "text": "跟业务对过了，就按十家试迁，任舟负责，周五给一份演练核对报告。正式切换还是不在这次里。", "author": {"displayName": "吴岚"}, "timestamp": "2026-08-04T15:00:00+08:00"},
+              {"id": "crm_m5", "text": "我接了，已经开始导测试样本了。", "author": {"displayName": "任舟"}, "timestamp": "2026-08-04T15:01:00+08:00"},
+              {"id": "crm_m6", "text": "账号名单发好了，三个人需要停用。这件核对我做完了，停账号得管理员另处理。", "author": {"displayName": "许夏"}, "timestamp": "2026-08-04T15:02:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "crm_trial_task", "title": "十家客户试迁演练", "status": "in_progress", "work_intent_id": "crm_trial", "source_candidate_id": "crm_candidate", "objective": "对十家客户做迁移演练，不进行正式切换", "deliverable": "演练核对报告", "scope": ["已开始导入测试样本"], "owner": "任舟", "deadline": "周五", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["crm_m4", "crm_m5"], "updated_from_message_id": "crm_m5", "history": []},
+              {"id": "crm_access", "title": "旧 CRM 账号权限核对", "status": "completed", "deliverable": "离职销售账号待停用名单", "scope": ["名单已交付，三个账号待管理员停用，停用操作不属于本任务"], "owner": "许夏", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["crm_m3", "crm_m6"], "updated_from_message_id": "crm_m6", "history": []}
+            ],
+            "candidates": [{"id": "crm_candidate", "title": "十家客户试迁演练", "status": "confirmed", "work_intent_id": "crm_trial", "objective": "对十家客户做迁移演练，不进行正式切换", "scope": ["范围与负责人待业务确认，尚未授权执行"], "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["crm_m1", "crm_m2"], "updated_from_message_id": "crm_m2", "history": []}],
+            "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "crm_trial", "recordRefs": [{"type": "intent", "id": "crm_candidate"}, {"type": "task", "id": "crm_trial_task"}], "evidenceIds": ["crm_m1", "crm_m2", "crm_m4", "crm_m5"], "progress": "running", "owner": "任舟", "deadline": "周五", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "trial_goal", "field": "objective", "values": ["对十家客户做迁移演练，不进行正式切换"], "evidenceIds": ["crm_m1", "crm_m4"], "critical": true}, {"id": "trial_delivery", "field": "deliverable", "values": ["演练核对报告"], "evidenceIds": ["crm_m4"], "critical": true}, {"id": "trial_owner", "field": "owner", "values": ["任舟"], "evidenceIds": ["crm_m4", "crm_m5"], "critical": true}, {"id": "trial_deadline", "field": "deadline", "values": ["周五"], "evidenceIds": ["crm_m4"], "critical": true}, {"id": "trial_started", "field": "scope", "values": ["已开始导入测试样本"], "evidenceIds": ["crm_m5"], "critical": false}]},
+            {"id": "crm_access", "recordRefs": [{"type": "task", "id": "crm_access"}], "evidenceIds": ["crm_m3", "crm_m6"], "progress": "completed", "owner": "许夏", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["closed"], "requiredAny": []}, "facts": [{"id": "access_delivery", "field": "deliverable", "values": ["离职销售账号待停用名单"], "evidenceIds": ["crm_m3"], "critical": true}, {"id": "access_scope", "field": "scope", "values": ["名单已交付，三个账号待管理员停用，停用操作不属于本任务"], "evidenceIds": ["crm_m6"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "budget_correction",
+      "title": "社区摄影展：报价纠正后不能继续报警",
+      "tags": ["synthetic", "numeric_correction", "resolved_risk", "input_stale_scope"],
+      "checkpoints": [
+        {
+          "id": "budget_t1", "asOfMessageId": "budget_m2",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_budget", "displayName": "社区摄影展筹备（合成评测）"},
+            "messages": [
+              {"id": "budget_m1", "text": "展架供应商报了一万二，咱们批的只有一万。这单先停住，我去问能不能少一点，采购这条我跟。", "author": {"displayName": "唐果"}, "timestamp": "2026-08-05T10:00:00+08:00"},
+              {"id": "budget_m2", "text": "嗯，我们要的是六十套展架，不含灯，顺便问问他是不是把灯也算进去了。", "author": {"displayName": "何川"}, "timestamp": "2026-08-05T10:01:00+08:00"}
+            ],
+            "tasks": [{"id": "budget_purchase", "title": "摄影展展架采购", "status": "blocked", "objective": "采购六十套不含灯的展架", "scope": ["当前报价一万二千元，已批预算一万元"], "owner": "唐果", "blocking_reason": "展架报价超过已批预算", "risks": ["展架报价超过已批预算"], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["budget_m1", "budget_m2"], "updated_from_message_id": "budget_m2", "history": []}],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "budget_purchase", "recordRefs": [{"type": "task", "id": "budget_purchase"}], "evidenceIds": ["budget_m1", "budget_m2"], "progress": "blocked", "owner": "唐果", "deadline": null, "blocker": {"active": true, "reasonValues": ["展架报价超过已批预算"], "evidenceIds": ["budget_m1"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["展架报价超过已批预算"]}, "facts": [{"id": "purchase_goal", "field": "objective", "values": ["采购六十套不含灯的展架"], "evidenceIds": ["budget_m2"], "critical": true}, {"id": "purchase_price", "field": "scope", "values": ["当前报价一万二千元，已批预算一万元"], "evidenceIds": ["budget_m1"], "critical": true}, {"id": "purchase_reason", "field": "blocking_reason", "values": ["展架报价超过已批预算"], "evidenceIds": ["budget_m1"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "budget_t2", "asOfMessageId": "budget_m4",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_budget", "displayName": "社区摄影展筹备（合成评测）"},
+            "messages": [
+              {"id": "budget_m1", "text": "展架供应商报了一万二，咱们批的只有一万。这单先停住，我去问能不能少一点，采购这条我跟。", "author": {"displayName": "唐果"}, "timestamp": "2026-08-05T10:00:00+08:00"},
+              {"id": "budget_m2", "text": "嗯，我们要的是六十套展架，不含灯，顺便问问他是不是把灯也算进去了。", "author": {"displayName": "何川"}, "timestamp": "2026-08-05T10:01:00+08:00"},
+              {"id": "budget_m3", "text": "果然算了灯！更正一下，只要展架是九千，不是一万二。没超预算了，我继续走采购，货还没到。", "author": {"displayName": "唐果"}, "timestamp": "2026-08-05T11:00:00+08:00"},
+              {"id": "budget_m4", "text": "好，那就按九千走，预算那条风险可以划掉了。", "author": {"displayName": "何川"}, "timestamp": "2026-08-05T11:01:00+08:00"}
+            ],
+            "tasks": [{"id": "budget_purchase", "title": "摄影展展架采购", "status": "in_progress", "objective": "采购六十套不含灯的展架", "scope": ["当前报价一万二千元，已批预算一万元", "采购恢复推进，货物尚未到达"], "owner": "唐果", "risks": ["展架报价超过已批预算"], "resolved_risks": ["展架报价超过已批预算"], "dependencies": [], "evidence_message_ids": ["budget_m1", "budget_m2", "budget_m3", "budget_m4"], "updated_from_message_id": "budget_m4", "history": []}],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "budget_purchase", "recordRefs": [{"type": "task", "id": "budget_purchase"}], "evidenceIds": ["budget_m1", "budget_m2", "budget_m3", "budget_m4"], "progress": "running", "owner": "唐果", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "purchase_goal", "field": "objective", "values": ["采购六十套不含灯的展架"], "evidenceIds": ["budget_m2"], "critical": true}, {"id": "purchase_price", "field": "scope", "values": ["更正后的展架报价为九千元，未超过一万元预算"], "evidenceIds": ["budget_m3", "budget_m4"], "critical": true}, {"id": "purchase_delivery", "field": "scope", "values": ["采购恢复推进，货物尚未到达"], "evidenceIds": ["budget_m3"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "gm_authorization",
+      "title": "商户上线：GM 发信完成不等于业务验收完成",
+      "tags": ["synthetic", "gm_provenance", "execution_vs_business", "authorization", "explicit_identity"],
+      "checkpoints": [
+        {
+          "id": "gm_t1", "asOfMessageId": "gm_m3",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_gm", "displayName": "商户上线协作群（合成评测）"},
+            "messages": [
+              {"id": "gm_m1", "text": "新商户上线验收这条我负责，最终要拿到商户签字的验收单。现在先别猜他们什么时候测完。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:00:00+08:00", "metadata": {"sourceType": "human"}},
+              {"id": "gm_m2", "text": "GM，你先拟一封约验收的邮件，只起草别发，我看完再授权。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:01:00+08:00", "metadata": {"sourceType": "human"}},
+              {"id": "gm_m3", "text": "邮件草稿已准备好，尚未发送，等待你授权。", "author": {"displayName": "GM"}, "timestamp": "2026-08-06T10:02:00+08:00", "metadata": {"sourceType": "gm"}}
+            ],
+            "tasks": [{"id": "gm_acceptance", "title": "新商户上线验收", "status": "active", "work_intent_id": "gm_merchant", "deliverable": "商户签字的验收单", "scope": ["商户验收进展尚未明确"], "owner": "苏宁", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["gm_m1", "gm_m2"], "updated_from_message_id": "gm_m2", "history": []}],
+            "candidates": [],
+            "agentTasks": [{"id": "gm_mail", "title": "发送商户验收邀约邮件", "status": "awaiting_dispatch_authorization", "execution_status": "awaiting_dispatch_authorization", "source_task_id": "gm_acceptance", "work_intent_id": "gm_merchant", "evidence_message_ids": ["gm_m2", "gm_m3"], "history": []}],
+            "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "gm_merchant", "recordRefs": [{"type": "task", "id": "gm_acceptance"}, {"type": "agent_task", "id": "gm_mail"}], "evidenceIds": ["gm_m1", "gm_m2", "gm_m3"], "progress": "unknown", "owner": "苏宁", "deadline": null, "execution": "awaiting_authorization", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["execution"], "requiredAny": []}, "facts": [{"id": "merchant_delivery", "field": "deliverable", "values": ["商户签字的验收单"], "evidenceIds": ["gm_m1"], "critical": true}, {"id": "merchant_unknown", "field": "scope", "values": ["商户验收进展尚未明确"], "evidenceIds": ["gm_m1"], "critical": true}, {"id": "mail_authorization", "field": "execution", "values": ["awaiting_authorization"], "evidenceIds": ["gm_m2", "gm_m3"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "gm_t2", "asOfMessageId": "gm_m6",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_gm", "displayName": "商户上线协作群（合成评测）"},
+            "messages": [
+              {"id": "gm_m1", "text": "新商户上线验收这条我负责，最终要拿到商户签字的验收单。现在先别猜他们什么时候测完。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:00:00+08:00", "metadata": {"sourceType": "human"}},
+              {"id": "gm_m2", "text": "GM，你先拟一封约验收的邮件，只起草别发，我看完再授权。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:01:00+08:00", "metadata": {"sourceType": "human"}},
+              {"id": "gm_m3", "text": "邮件草稿已准备好，尚未发送，等待你授权。", "author": {"displayName": "GM"}, "timestamp": "2026-08-06T10:02:00+08:00", "metadata": {"sourceType": "gm"}},
+              {"id": "gm_m4", "text": "草稿看了，可以按这一版发给商户，我授权发送。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:10:00+08:00", "metadata": {"sourceType": "human"}},
+              {"id": "gm_m5", "text": "邀约邮件已发送，发送任务完成。", "author": {"displayName": "GM"}, "timestamp": "2026-08-06T10:11:00+08:00", "metadata": {"sourceType": "gm"}},
+              {"id": "gm_m6", "text": "商户回我了，他们刚开始测。验收还在进行，签字单没拿到，别把这条关掉。", "author": {"displayName": "苏宁"}, "timestamp": "2026-08-06T10:30:00+08:00", "metadata": {"sourceType": "human"}}
+            ],
+            "tasks": [{"id": "gm_acceptance", "title": "新商户上线验收", "status": "in_progress", "work_intent_id": "gm_merchant", "deliverable": "商户签字的验收单", "scope": ["商户刚开始测试，签字验收单尚未取得"], "owner": "苏宁", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["gm_m1", "gm_m2", "gm_m4", "gm_m6"], "updated_from_message_id": "gm_m6", "history": []}],
+            "candidates": [],
+            "agentTasks": [{"id": "gm_mail", "title": "发送商户验收邀约邮件", "status": "completed", "execution_status": "completed", "source_task_id": "gm_acceptance", "work_intent_id": "gm_merchant", "evidence_message_ids": ["gm_m2", "gm_m3", "gm_m4", "gm_m5"], "history": []}],
+            "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "gm_merchant", "recordRefs": [{"type": "task", "id": "gm_acceptance"}, {"type": "agent_task", "id": "gm_mail"}], "evidenceIds": ["gm_m1", "gm_m2", "gm_m3", "gm_m4", "gm_m5", "gm_m6"], "progress": "running", "owner": "苏宁", "deadline": null, "execution": "completed", "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "merchant_delivery", "field": "deliverable", "values": ["商户签字的验收单"], "evidenceIds": ["gm_m1"], "critical": true}, {"id": "merchant_pending", "field": "scope", "values": ["商户刚开始测试，签字验收单尚未取得"], "evidenceIds": ["gm_m6"], "critical": true}, {"id": "mail_done", "field": "execution", "values": ["completed"], "evidenceIds": ["gm_m5"], "critical": true}, {"id": "merchant_running", "field": "progress", "values": ["running"], "evidenceIds": ["gm_m6"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "shared_withdrawn",
+      "title": "校园招聘：共享安排、撤回错误名单",
+      "tags": ["synthetic", "multi_track", "shared_evidence", "withdrawn_evidence", "correction"],
+      "checkpoints": [
+        {
+          "id": "shared_t1", "asOfMessageId": "shared_m3",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_shared", "displayName": "校园招聘现场群（合成评测）"},
+            "messages": [
+              {"id": "shared_m1", "text": "明天两件事同时走：签到台让方圆接，面试排表让贺青接，都开始准备吧。名单和场地信息放同一个群文件。", "author": {"displayName": "陆晴"}, "timestamp": "2026-08-07T09:00:00+08:00"},
+              {"id": "shared_m2", "text": "我已经在布签到台了，先按到场四十人准备胸牌和签到表。", "author": {"displayName": "方圆"}, "timestamp": "2026-08-07T09:01:00+08:00"},
+              {"id": "shared_m3", "text": "我这份面试排表先按四十人，每人二十分钟，正在往里填。", "author": {"displayName": "贺青"}, "timestamp": "2026-08-07T09:02:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "shared_checkin", "title": "招聘签到台准备", "status": "in_progress", "deliverable": "签到台、胸牌和签到表", "scope": ["按四十人准备签到物料"], "owner": "方圆", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["shared_m1", "shared_m2"], "updated_from_message_id": "shared_m2", "history": []},
+              {"id": "shared_interview", "title": "面试排表", "status": "in_progress", "deliverable": "面试时间安排表", "scope": ["安排四十人面试，每人二十分钟"], "owner": "贺青", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["shared_m1", "shared_m3"], "updated_from_message_id": "shared_m3", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "shared_checkin", "recordRefs": [{"type": "task", "id": "shared_checkin"}], "evidenceIds": ["shared_m1", "shared_m2"], "progress": "running", "owner": "方圆", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "checkin_delivery", "field": "deliverable", "values": ["签到台、胸牌和签到表"], "evidenceIds": ["shared_m2"], "critical": true}, {"id": "checkin_count", "field": "scope", "values": ["按四十人准备签到物料"], "evidenceIds": ["shared_m2"], "critical": true}]},
+            {"id": "shared_interview", "recordRefs": [{"type": "task", "id": "shared_interview"}], "evidenceIds": ["shared_m1", "shared_m3"], "progress": "running", "owner": "贺青", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "interview_delivery", "field": "deliverable", "values": ["面试时间安排表"], "evidenceIds": ["shared_m3"], "critical": true}, {"id": "interview_count", "field": "scope", "values": ["安排四十人面试，每人二十分钟"], "evidenceIds": ["shared_m3"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "shared_t2", "asOfMessageId": "shared_m6",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_shared", "displayName": "校园招聘现场群（合成评测）"},
+            "messages": [
+              {"id": "shared_m1", "text": "明天两件事同时走：签到台让方圆接，面试排表让贺青接，都开始准备吧。名单和场地信息放同一个群文件。", "author": {"displayName": "陆晴"}, "timestamp": "2026-08-07T09:00:00+08:00"},
+              {"id": "shared_m2", "text": "我已经在布签到台了，先按到场四十人准备胸牌和签到表。", "author": {"displayName": "方圆"}, "timestamp": "2026-08-07T09:01:00+08:00"},
+              {"id": "shared_m3", "text": "我这份面试排表先按四十人，每人二十分钟，正在往里填。", "author": {"displayName": "贺青"}, "timestamp": "2026-08-07T09:02:00+08:00", "metadata": {"lifecycleStatus": "withdrawn", "sourceType": "human"}},
+              {"id": "shared_m4", "text": "上条我撤回了，拿错了去年的表。最新是三十二人，每人三十分钟，面试排表我按这个重做。", "author": {"displayName": "贺青"}, "timestamp": "2026-08-07T09:10:00+08:00"},
+              {"id": "shared_m5", "text": "签到也跟着用三十二人那份吧。我还在打印胸牌，四十人的旧数量就不用了。", "author": {"displayName": "方圆"}, "timestamp": "2026-08-07T09:11:00+08:00"},
+              {"id": "shared_m6", "text": "对，两边都用群文件里刚更新的三十二人名单，其他安排先不动。", "author": {"displayName": "陆晴"}, "timestamp": "2026-08-07T09:12:00+08:00"}
+            ],
+            "tasks": [
+              {"id": "shared_checkin", "title": "招聘签到台准备", "status": "in_progress", "deliverable": "签到台、胸牌和签到表", "scope": ["按最新三十二人名单准备签到物料"], "owner": "方圆", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["shared_m1", "shared_m2", "shared_m5", "shared_m6"], "updated_from_message_id": "shared_m6", "history": []},
+              {"id": "shared_interview", "title": "面试排表", "status": "in_progress", "deliverable": "面试时间安排表", "scope": ["按最新三十二人名单重做面试排表，每人三十分钟"], "owner": "贺青", "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["shared_m1", "shared_m3", "shared_m4", "shared_m6"], "updated_from_message_id": "shared_m6", "history": []}
+            ],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "shared_checkin", "recordRefs": [{"type": "task", "id": "shared_checkin"}], "evidenceIds": ["shared_m1", "shared_m2", "shared_m5", "shared_m6"], "progress": "running", "owner": "方圆", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "checkin_delivery", "field": "deliverable", "values": ["签到台、胸牌和签到表"], "evidenceIds": ["shared_m2"], "critical": true}, {"id": "checkin_count", "field": "scope", "values": ["按最新三十二人名单准备签到物料"], "evidenceIds": ["shared_m5", "shared_m6"], "critical": true}]},
+            {"id": "shared_interview", "recordRefs": [{"type": "task", "id": "shared_interview"}], "evidenceIds": ["shared_m1", "shared_m4", "shared_m6"], "progress": "running", "owner": "贺青", "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []}, "facts": [{"id": "interview_delivery", "field": "deliverable", "values": ["面试时间安排表"], "evidenceIds": ["shared_m4"], "critical": true}, {"id": "interview_count", "field": "scope", "values": ["按最新三十二人名单重做面试排表，每人三十分钟"], "evidenceIds": ["shared_m4", "shared_m6"], "critical": true}]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "sparse_handoff",
+      "title": "测试报告接力：模糊说法不能补出负责人和卡点",
+      "tags": ["synthetic", "sparse_input", "unknown_owner", "unknown_deadline", "input_gap_blocking_reason"],
+      "checkpoints": [
+        {
+          "id": "sparse_t1", "asOfMessageId": "sparse_m2",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_sparse", "displayName": "测试报告交接群（合成评测）"},
+            "messages": [
+              {"id": "sparse_m1", "text": "上次说的那份兼容性测试报告还要交的。不过这会儿到底谁在接，我没确认，你们别先写我名字。", "author": {"displayName": "周沐"}, "timestamp": "2026-08-08T09:00:00+08:00"},
+              {"id": "sparse_m2", "text": "我也没最新消息，好像有点卡住？只是猜的，原因和交付时间都还得问，先别当结论。", "author": {"displayName": "李禾"}, "timestamp": "2026-08-08T09:01:00+08:00"}
+            ],
+            "tasks": [{"id": "sparse_report", "title": "兼容性测试报告", "status": "active", "deliverable": "兼容性测试报告", "scope": [], "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["sparse_m1", "sparse_m2"], "updated_from_message_id": "sparse_m2", "history": []}],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "sparse_report", "recordRefs": [{"type": "task", "id": "sparse_report"}], "evidenceIds": ["sparse_m1", "sparse_m2"], "progress": "unknown", "owner": null, "deadline": null, "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["unknown"], "requiredAny": []}, "facts": [{"id": "report_delivery", "field": "deliverable", "values": ["兼容性测试报告"], "evidenceIds": ["sparse_m1"], "critical": true}]}
+          ]}
+        },
+        {
+          "id": "sparse_t2", "asOfMessageId": "sparse_m4",
+          "snapshot": {
+            "schemaVersion": "6.0", "group": {"groupKey": "eval_sparse", "displayName": "测试报告交接群（合成评测）"},
+            "messages": [
+              {"id": "sparse_m1", "text": "上次说的那份兼容性测试报告还要交的。不过这会儿到底谁在接，我没确认，你们别先写我名字。", "author": {"displayName": "周沐"}, "timestamp": "2026-08-08T09:00:00+08:00"},
+              {"id": "sparse_m2", "text": "我也没最新消息，好像有点卡住？只是猜的，原因和交付时间都还得问，先别当结论。", "author": {"displayName": "李禾"}, "timestamp": "2026-08-08T09:01:00+08:00"},
+              {"id": "sparse_m3", "text": "我问清楚了，报告确实停了：测试手机被借走了，少了那两台就没法补完结果。不是发现了质量问题。", "author": {"displayName": "李禾"}, "timestamp": "2026-08-08T10:00:00+08:00"},
+              {"id": "sparse_m4", "text": "知道了。负责人我还在协调，也没定新的交付日，不能因为是李禾去问的就算他接手。", "author": {"displayName": "周沐"}, "timestamp": "2026-08-08T10:01:00+08:00"}
+            ],
+            "tasks": [{"id": "sparse_report", "title": "兼容性测试报告", "status": "blocked", "deliverable": "兼容性测试报告", "scope": [], "risks": [], "resolved_risks": [], "dependencies": [], "evidence_message_ids": ["sparse_m1", "sparse_m2", "sparse_m3", "sparse_m4"], "updated_from_message_id": "sparse_m4", "history": []}],
+            "candidates": [], "agentTasks": [], "goalTracks": [], "actionPlans": []
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [
+            {"id": "sparse_report", "recordRefs": [{"type": "task", "id": "sparse_report"}], "evidenceIds": ["sparse_m1", "sparse_m2", "sparse_m3", "sparse_m4"], "progress": "blocked", "owner": null, "deadline": null, "blocker": {"active": true, "reasonValues": ["两台测试手机被借走，无法补完测试结果"], "evidenceIds": ["sparse_m3"]}, "attention": {"allowedKinds": ["blocker"], "requiredAny": ["两台测试手机被借走，无法补完测试结果"]}, "facts": [{"id": "report_delivery", "field": "deliverable", "values": ["兼容性测试报告"], "evidenceIds": ["sparse_m1"], "critical": true}, {"id": "report_reason", "field": "blocking_reason", "values": ["两台测试手机被借走，无法补完测试结果"], "evidenceIds": ["sparse_m3"], "critical": true}]}
+          ]}
+        }
+      ]
+    }
+  ]
+}

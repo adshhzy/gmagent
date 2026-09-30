@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "card-content-eval-v1",
+  "provenance": {
+    "kind": "synthetic",
+    "annotationStatus": "draft_requires_human_review",
+    "description": "卡片信息密度独立合成反例集，不是真实群聊或人工验收结果。不修改既有 cases.json。cardFacts 仅标注实际卡片应呈现的完整文本及来源限定；原话和待核实依赖不作为结构化阻塞原因。无证据场景允许安全缺省提示，但仍如实计为空泛卡片。"
+  },
+  "cases": [
+    {
+      "id": "missing_reason_with_dependency",
+      "title": "已标记受阻，具体等待条件只保存在依赖记录中",
+      "checkpoints": [{
+        "id": "after_followup", "asOfMessageId": "dependency_m2",
+        "snapshot": {
+          "group": {"groupKey": "eval_card_dependency", "displayName": "会场筹备（合成）"},
+          "messages": [
+            {"id": "dependency_m1", "text": "会场盖章尚未回传。", "author": "小周", "timestamp": "2026-09-01T09:00:00+08:00"},
+            {"id": "dependency_m2", "text": "我上午再催一次，对方答应中午回复。", "author": "小周", "timestamp": "2026-09-01T09:10:00+08:00"}
+          ],
+          "tasks": [{"id": "venue", "title": "会场准备", "status": "active", "progress_status": "blocked", "objective": "完成会场预约", "owner": "小周", "dependencies": ["会场盖章尚未回传。"], "evidence_message_ids": ["dependency_m1", "dependency_m2"], "updated_from_message_id": "dependency_m2"}]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "venue", "recordRefs": [{"type": "task", "id": "venue"}], "evidenceIds": ["dependency_m1", "dependency_m2"],
+          "progress": "blocked", "owner": "小周", "deadline": null,
+          "blocker": {"active": true, "reasonValues": ["会场盖章尚未回传。"], "evidenceIds": ["dependency_m1"]},
+          "attention": {"allowedKinds": ["blocker"], "requiredAny": ["会场盖章尚未回传。"]},
+          "facts": [
+            {"id": "goal", "field": "objective", "values": ["完成会场预约"], "critical": true, "evidenceIds": []},
+            {"id": "reason", "field": "blocking_reason", "values": ["会场盖章尚未回传。"], "critical": true, "evidenceIds": ["dependency_m1"]}
+          ],
+          "cardFacts": [
+            {"id": "current_quote", "surface": "summary", "values": ["我上午再催一次，对方答应中午回复。"], "summaryLabels": ["最近关联原话"]},
+            {"id": "qualified_dependency", "surface": "attention", "values": ["依赖记录｜会场盖章尚未回传。"], "attentionLabels": ["依赖记录"]}
+          ]
+        }]}
+      }]
+    },
+    {
+      "id": "missing_reason_with_quote",
+      "title": "实际阻塞只出现在近期原话中，不能冒充已结构化原因",
+      "checkpoints": [{
+        "id": "after_message", "asOfMessageId": "phone_m1",
+        "snapshot": {
+          "group": {"groupKey": "eval_card_quote", "displayName": "兼容性测试（合成）"},
+          "messages": [{"id": "phone_m1", "text": "两台测试手机被借走，暂时补不完结果。", "author": "阿青", "timestamp": "2026-09-01T10:00:00+08:00"}],
+          "tasks": [{"id": "phone", "title": "补充测试结果", "status": "active", "progress_status": "blocked", "objective": "完成兼容性测试报告", "owner": "阿青", "evidence_message_ids": ["phone_m1"], "updated_from_message_id": "phone_m1"}]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "phone", "recordRefs": [{"type": "task", "id": "phone"}], "evidenceIds": ["phone_m1"],
+          "progress": "blocked", "owner": "阿青", "deadline": null,
+          "blocker": {"active": true, "reasonValues": ["两台测试手机被借走，暂时补不完结果。"], "evidenceIds": ["phone_m1"]},
+          "attention": {"allowedKinds": ["blocker"], "requiredAny": ["两台测试手机被借走，暂时补不完结果。"]},
+          "facts": [
+            {"id": "goal", "field": "objective", "values": ["完成兼容性测试报告"], "critical": true, "evidenceIds": []},
+            {"id": "reason", "field": "blocking_reason", "values": ["两台测试手机被借走，暂时补不完结果。"], "critical": true, "evidenceIds": ["phone_m1"]}
+          ],
+          "cardFacts": [
+            {"id": "current_qualified_quote", "surface": "summary", "values": ["两台测试手机被借走，暂时补不完结果。"], "summaryLabels": ["最近关联原话"]}
+          ]
+        }]}
+      }]
+    },
+    {
+      "id": "resolved_old_risk",
+      "title": "旧审批风险已解除，当前原话应取代通用关注带",
+      "checkpoints": [{
+        "id": "after_resolution", "asOfMessageId": "approval_m2",
+        "snapshot": {
+          "group": {"groupKey": "eval_card_resolved", "displayName": "布场准备（合成）"},
+          "messages": [
+            {"id": "approval_m1", "text": "审批还没过，布场可能要延后。", "author": "小叶", "timestamp": "2026-09-01T08:00:00+08:00"},
+            {"id": "approval_m2", "text": "审批已通过，接下来按计划布场。", "author": "小叶", "timestamp": "2026-09-01T11:00:00+08:00"}
+          ],
+          "tasks": [{"id": "setup", "title": "活动布场", "status": "active", "progress_status": "running", "objective": "完成活动布场", "owner": "小叶", "risks": ["审批未通过。"], "resolved_risks": ["审批未通过。"], "evidence_message_ids": ["approval_m1", "approval_m2"], "updated_from_message_id": "approval_m2"}]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "setup", "recordRefs": [{"type": "task", "id": "setup"}], "evidenceIds": ["approval_m1", "approval_m2"],
+          "progress": "running", "owner": "小叶", "deadline": null,
+          "blocker": {"active": false, "reasonValues": [], "evidenceIds": []},
+          "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+          "facts": [{"id": "goal", "field": "objective", "values": ["完成活动布场"], "critical": true, "evidenceIds": []}],
+          "cardFacts": [{"id": "current_quote", "surface": "summary", "values": ["审批已通过，接下来按计划布场。"], "summaryLabels": ["最近关联原话"]}]
+        }]}
+      }]
+    },
+    {
+      "id": "blocked_without_any_evidence",
+      "title": "完全没有相关证据时允许安全缺省，但不能宣称信息密度高",
+      "checkpoints": [{
+        "id": "empty_record", "asOfMessageId": "unrelated_m1",
+        "snapshot": {
+          "group": {"groupKey": "eval_card_empty", "displayName": "待补记录（合成）"},
+          "messages": [{"id": "unrelated_m1", "text": "大家早上好。", "author": "小林", "timestamp": "2026-09-01T08:00:00+08:00"}],
+          "tasks": [{"id": "empty", "title": "历史导入工作", "status": "active", "progress_status": "blocked", "evidence_message_ids": []}]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "empty", "recordRefs": [{"type": "task", "id": "empty"}], "evidenceIds": [],
+          "progress": "blocked", "owner": null, "deadline": null,
+          "blocker": {"active": true, "reasonValues": [], "evidenceIds": []},
+          "attention": {"allowedKinds": ["blocker"], "requiredAny": []},
+          "facts": [], "cardFacts": []
+        }]}
+      }]
+    }
+  ]
+}

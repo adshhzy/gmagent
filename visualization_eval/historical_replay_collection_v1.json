@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "complex_long_chats_v1",
+  "cases": [
+    {
+      "id": "hc_historical",
+      "title": "HC Developer Day · 五线并行筹备（40 句 · 历史快照）",
+      "scenario": "presets/realistic_long_hc_developer_day.json",
+      "groupKey": "grp_d72712e1b33e16379acf",
+      "expectedFinalSnapshotSha256": "f5bed6c70213f76b3b298f3273dc1081a09387d6b77421b23e4909c3250ebf3a"
+    },
+    {
+      "id": "crm_historical",
+      "title": "Orbit CRM · 跨系统迁移上线（37 句 · 历史快照）",
+      "scenario": "presets/realistic_long_orbit_crm_migration.json",
+      "groupKey": "grp_c6e1bbdb07dc693644f3",
+      "expectedFinalSnapshotSha256": "0f3c96e51104cbca0c05234ca7fdf5293d55d6a554f4fcd9bf6997b9a3e8a47d"
+    },
+    {
+      "id": "aurora_historical",
+      "title": "Aurora 咖啡 · 新品全渠道上市（37 句 · 历史快照）",
+      "scenario": "presets/realistic_long_aurora_coffee_launch.json",
+      "groupKey": "grp_d69ca80b195852db94d6",
+      "expectedFinalSnapshotSha256": "f5c3dae6d04b8a4e1910fc12c0bedbf409e23b54d9c12debf5c77a026245f719"
+    },
+    {
+      "id": "lumen_historical",
+      "title": "Lumen Home · 智能中枢 Beta 首发（37 句 · 历史快照）",
+      "scenario": "presets/realistic_long_lumen_home_beta.json",
+      "groupKey": "grp_e0205ae9c8ad0fd10f43",
+      "expectedFinalSnapshotSha256": "a92531bf5a8c1815c38fe770e48cb1df1f3731f517494bcc7e67979ca2c8d68d"
+    }
+  ]
+}

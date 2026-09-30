@@ -115,12 +115,27 @@ def _task_progress_status(record: dict[str, Any]) -> CanonicalStatus | None:
     if not latest:
         return None
     if "阻塞" in latest and not any(
-        token in latest for token in ("阻塞解除", "已解阻", "解阻完成")
+        token in latest for token in ("阻塞解除", "已解阻", "解阻完成", "没有阻塞", "无阻塞")
     ):
         return "blocked"
     if any(token in latest for token in (
+        "还是卡住",
+        "仍然卡住",
+        "还卡着",
+        "仍卡着",
+        "现在卡住",
+    )):
+        return "blocked"
+    if any(token in latest for token in (
         "全部完成",
+        "已经完成",
+        "已完成",
+        "做完了",
+        "已收口",
+        "已经收口",
         "收口完成",
+        "收口了",
+        "可以收尾",
         "状态改为已完成",
         "工作项已完成",
     )):
@@ -132,6 +147,9 @@ def _task_progress_status(record: dict[str, Any]) -> CanonicalStatus | None:
         "等待",
         "完成度",
         "作品征集阶段",
+        "还在往下走",
+        "还没结束",
+        "还在收作品",
     )):
         return "running"
     recent = " ".join(
@@ -140,7 +158,14 @@ def _task_progress_status(record: dict[str, Any]) -> CanonicalStatus | None:
     )
     if any(token in recent for token in (
         "全部完成",
+        "已经完成",
+        "已完成",
+        "做完了",
+        "已收口",
+        "已经收口",
         "收口完成",
+        "收口了",
+        "可以收尾",
         "状态改为已完成",
         "工作项已完成",
     )):

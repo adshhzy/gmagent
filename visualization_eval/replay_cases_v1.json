@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "provenance": "synthetic",
+  "annotationStatus": "ai_draft_not_human_reviewed",
+  "scope": "Seeded work tracking; not an end-to-end task discovery benchmark.",
+  "cases": [
+    {
+      "id": "event_quote", "title": "活动筹备：核价与发票",
+      "tasks": [{"id": "quote", "title": "开发者活动供应商报价和发票确认"}],
+      "messages": [
+        {"author": "林晨", "text": "供应商刚回了，活动这张单子是一万二。我下午再去问下折扣，先别当最终价。"},
+        {"author": "周宁", "text": "问到了，刚才那张没扣折扣，最终是九千，供应商邮件也确认了。核价这件事已经办完。"},
+        {"author": "林晨", "text": "那我接下来等他们发电子票，收到了就补进报销材料。"},
+        {"author": "周宁", "text": "财务刚说票已经自动同步了，你不用再补。刚才手动补票那项取消吧。"}
+      ],
+      "checks": [
+        {"turn": 1, "task": "quote", "field": "summary", "containsAny": ["12000", "12,000", "一万二", "1.2万"]},
+        {"turn": 2, "task": "quote", "field": "summary", "containsAny": ["9000", "9,000", "九千", "0.9万"], "operation": "correct"},
+        {"turn": 3, "task": "quote", "field": "next_step", "containsAny": ["票", "报销"]},
+        {"turn": 4, "task": "quote", "field": "next_step", "lifecycle": "cancelled", "operation": "cancel"}
+      ]
+    },
+    {
+      "id": "release_gate", "title": "CRM 上线：阶段放行条件",
+      "tasks": [{"id": "release", "title": "CRM 外贸区上线准备和最终评审"}],
+      "messages": [
+        {"author": "周宁", "text": "昨晚演练过了，容量和回滚都没问题，可以接着准备。最终上线先等等，外贸区税率回写那个 P0 还没复验过。"},
+        {"author": "林晨", "text": "我下午盯一下复验，先别约最终评审，等那个 P0 过了再说。其他准备照常。"},
+        {"author": "周宁", "text": "外贸区刚回了，税率回写的 P0 复验通过，之前卡最终上线的条件已经解除了。"},
+        {"author": "林晨", "text": "好，我现在去约明天的最终上线评审。"}
+      ],
+      "checks": [
+        {"turn": 1, "task": "release", "field": "gate", "gateStatus": "active", "containsAny": ["税率", "P0"]},
+        {"turn": 2, "task": "release", "field": "progress", "containsAny": ["in_progress"]},
+        {"turn": 3, "task": "release", "field": "gate", "gateStatus": "resolved", "containsAny": ["税率", "P0"]},
+        {"turn": 4, "task": "release", "field": "next_step", "containsAny": ["评审"]}
+      ]
+    },
+    {
+      "id": "device_delivery", "title": "设备试用：交期撤回与重新安排",
+      "tasks": [{"id": "delivery", "title": "两台测试机交付和验收测试安排"}],
+      "messages": [
+        {"author": "林晨", "text": "供应商说两台测试机周四到，我先把周五的验收测试排上了。"},
+        {"author": "周宁", "text": "先别按周四算了，那边把交期撤回了，新时间还没给。周五测试也先取消，别让同事白跑。"},
+        {"author": "林晨", "text": "我去追一下新交期，等他们正式确认再重排测试。"},
+        {"author": "周宁", "text": "正式邮件来了，两台都下周一到。新交期已经确认，接下来改成安排下周二验收测试。"}
+      ],
+      "checks": [
+        {"turn": 1, "task": "delivery", "field": "summary", "containsAny": ["周四"]},
+        {"turn": 2, "task": "delivery", "field": "summary", "lifecycle": "withdrawn", "operation": "withdraw"},
+        {"turn": 2, "task": "delivery", "field": "next_step", "lifecycle": "cancelled", "operation": "cancel"},
+        {"turn": 4, "task": "delivery", "field": "summary", "containsAny": ["周一"]},
+        {"turn": 4, "task": "delivery", "field": "next_step", "containsAny": ["周二"], "operation": "replace"}
+      ]
+    }
+  ]
+}

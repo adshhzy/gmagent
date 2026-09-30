@@ -12,6 +12,7 @@ from ..schema import ChatMessage
 from ..task_delta_projection import project_task_delta
 from ..task_readiness import score_task_readiness
 from .agent_task_revision import reconcile_agent_task_revisions
+from .business_state_projector import project_business_state
 from .state_store import RuntimeStateStore, _TASK_FIELDS, _task_record, now_iso
 
 
@@ -70,6 +71,7 @@ def _project_one(
             message,
             delta,
         )
+        project_business_state(store, candidate, delta, message, record_type="candidate", new_identity=existing is None)
         _apply_delta(candidate, delta, message.id, store.group_members)
         if existing is None:
             store.candidates.append(candidate)
@@ -111,10 +113,13 @@ def _project_one(
                 source_candidate.get("history") or []
             )
             inherit_work_lineage(task, source_candidate)
+            if source_candidate.get("business_state") is not None:
+                task["business_state"] = copy.deepcopy(source_candidate["business_state"])
         if created:
             task["created_by"] = (
                 (source_candidate or {}).get("created_by") or message.author
             )
+        project_business_state(store, task, delta, message, record_type="task", new_identity=created and source_candidate is None)
         _apply_delta(task, delta, message.id, store.group_members)
         task["authorization_status"] = "verified"
         store.tasks[task_id] = task
@@ -149,15 +154,26 @@ def _project_one(
     record = _runtime_record(store, kind, ref_id)
     if record is None:
         raise RuntimeError(f"validated work reference disappeared: {target_work_ref}")
-    _apply_delta(record, delta, message.id, store.group_members)
-    reconcile_agent_task_revisions(
-        store.agent_tasks,
-        source_kind=kind,
-        source_id=ref_id,
-        source=record,
-        message_id=message.id,
-        updated_at=now_iso(),
+    project_business_state(store, record, delta, message, record_type=kind, new_identity=False)
+    business_only = (
+        delta.business_state is not None
+        and not delta.field_ops
+        and delta.user_execution_plan is None
+        and action == "update_task"
+        and set(delta.required_capabilities).issubset(set(record.get("required_capabilities") or []))
+        and delta.task_kind in {"general", record.get("task_kind")}
+        and delta.execution_commitment == "none"
     )
+    if not business_only:
+        _apply_delta(record, delta, message.id, store.group_members)
+        reconcile_agent_task_revisions(
+            store.agent_tasks,
+            source_kind=kind,
+            source_id=ref_id,
+            source=record,
+            message_id=message.id,
+            updated_at=now_iso(),
+        )
     if action == "cancel_task":
         record["status"] = "ignored" if kind == "candidate" else "cancelled"
     elif action == "block_task":
@@ -166,7 +182,7 @@ def _project_one(
         record["status"] = "completed"
     elif action == "resolve_blocker" and record.get("status") == "blocked":
         record["status"] = "active"
-    if record.get("status") in {"ignored", "cancelled", "completed", "blocked"}:
+    if not business_only and record.get("status") in {"ignored", "cancelled", "completed", "blocked"}:
         record["is_runnable"] = False
         record["suggestion_ready"] = False
         record["dispatch_ready"] = False

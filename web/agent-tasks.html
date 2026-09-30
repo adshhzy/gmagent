@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f5f4ff">
     <title>群聊意图空间 · GM Agent</title>
-    <link rel="stylesheet" href="/agent-tasks.css?v=20260820-8">
+    <link rel="stylesheet" href="/agent-tasks.css?v=20260911-4">
   </head>
   <body>
     <main class="task-center-shell">
@@ -33,13 +33,13 @@
       <section class="workspace">
         <header class="workspace-header">
           <div>
-            <div class="eyebrow"><span class="eyebrow-signal"></span> Group intelligence · live</div>
+            <div class="eyebrow"><span class="eyebrow-signal"></span> Group intelligence · evidence first</div>
             <h1 id="groupTitle">选择一个群组</h1>
             <p id="groupMeta">从 GM Agent 状态 API 与 Dispatcher API 读取真实数据</p>
           </div>
           <div class="header-actions">
             <a id="openChatLink" class="button quiet hidden" href="/chat-simulator">回到群聊</a>
-            <label class="auto-refresh"><input id="autoRefresh" type="checkbox" checked> 每 5 秒刷新</label>
+            <label class="auto-refresh"><input id="autoRefresh" type="checkbox"> 每 5 秒刷新</label>
             <button id="refreshBtn" class="button primary" type="button">立即刷新</button>
           </div>
         </header>
@@ -75,8 +75,34 @@
                   <button type="button" data-graph-scope="attention">需回应</button>
                   <button type="button" data-graph-scope="all">全景</button>
                 </div>
+                <label class="graph-layout-picker">
+                  <span>布局</span>
+                  <select id="graphLayoutSelect" aria-label="意图星图布局">
+                    <option value="branches">分叉列表</option>
+                    <option value="orbit">环状轨道</option>
+                  </select>
+                </label>
+                <label class="graph-layout-picker workstream-focus-picker">
+                  <span>聚焦</span>
+                  <select id="workstreamFocusSelect" aria-label="聚焦工作轨迹" disabled><option value="">全部议题</option></select>
+                </label>
+                <label class="graph-layout-picker business-attention-picker">
+                  <span>关注</span>
+                  <select id="businessAttentionSelect" aria-label="业务关注项筛选">
+                    <option value="all">全部轨迹</option>
+                    <option value="changes">有新变化</option>
+                    <option value="gates">等待放行</option>
+                    <option value="confirmation">待确认</option>
+                    <option value="conflicts">记录冲突</option>
+                  </select>
+                </label>
+                <button id="businessChangesBtn" class="button compact business-changes-button" type="button" aria-pressed="false">变化 0</button>
+                <button id="markBusinessChangesReadBtn" class="button compact" type="button" disabled>变化标为已读</button>
+                <span id="businessChangesStatus" class="business-changes-status" role="status">首次查看将建立变化基线</span>
                 <label class="evidence-toggle"><input id="includeEvidence" type="checkbox"> 原话脉络</label>
+                <label class="graph-layout-picker"><span>层次</span><select id="evidenceLevel" aria-label="原话展示层次"><option value="key">关键依据 / 聚焦议题</option><option value="all">全部原话</option></select></label>
                 <button id="fitGraphBtn" class="button compact" type="button">回到全景</button>
+                <button id="toggleMapDetailBtn" class="button compact" type="button" aria-expanded="false" aria-controls="stateMapDetail">展开详情</button>
               </div>
             </div>
             <label class="task-search">
@@ -85,6 +111,13 @@
             </label>
           </div>
 
+          <section id="readingPerspective" class="reading-perspective hidden" aria-label="与我相关的关注视图">
+            <div class="reading-perspective-controls"><label>成员视角<select id="readingMember" aria-label="选择阅读成员" disabled><option value="">选择成员视角</option></select></label>
+              <label>查看<select id="personalView" aria-label="个人关注范围"><option value="all">全群</option><option value="related">与我相关</option><option value="owned">我负责</option><option value="participated">我参与</option><option value="watched">我关注</option></select></label></div>
+            <p id="personalHint" role="status">手动选择阅读视角，不代表登录身份或任务授权。</p>
+          </section>
+          <section id="groupReading" class="group-reading hidden" aria-label="当前重点"></section>
+          <p id="evidenceLayerCount" class="evidence-layer-count"></p>
           <div id="taskContent" class="task-content">
             <div id="taskList" class="task-list" aria-live="polite"></div>
             <aside id="taskDetail" class="task-detail" aria-live="polite">
@@ -95,9 +128,10 @@
               </div>
             </aside>
           </div>
-          <div id="graphContent" class="graph-content hidden">
-            <section class="state-map-stage" aria-label="群聊意图星图">
+          <div id="graphContent" class="graph-content detail-collapsed hidden">
+            <section id="stateMapStage" class="state-map-stage" data-layout="branches" data-evidence="false" aria-label="群聊意图星图">
               <div class="state-map-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+              <!-- Inner and outer orbit guides are drawn in graph coordinates. -->
               <div id="stateMapCanvas" class="state-map-canvas"></div>
               <div id="stateMapLoading" class="state-map-loading">
                 <span class="loading-orbit" aria-hidden="true"><i></i></span>
@@ -105,18 +139,28 @@
                 <small>梳理人物、任务与状态变化</small>
               </div>
               <div class="state-map-presence" aria-live="polite">
-                <span class="presence-live"><i></i>群体态势在线</span>
+                <span id="stateMapSyncStatus" class="presence-live" data-state="waiting">等待同步</span>
                 <div id="stateMapAvatars" class="presence-avatars" aria-label="当前轨迹负责人"></div>
                 <span id="stateMapPulseSummary" class="presence-summary">等待首次同步</span>
               </div>
+              <p id="workstreamFocusHint" class="workstream-focus-hint">按议题分区 · 点选轨迹查看进展、依据与 GM 执行状态</p>
               <div class="state-map-legend" aria-label="状态图图例">
                 <span><i class="legend-dot forming"></i>萌芽</span>
                 <span><i class="legend-dot planning"></i>推进</span>
                 <span><i class="legend-dot blocked"></i>卡点</span>
                 <span><i class="legend-dot completed"></i>收束</span>
+                <span class="legend-evidence"><i class="legend-message">原</i>外环 · 原始对话证据</span>
+                <span class="legend-chronology" title="仅按当前可见原话的记录时间排序，不是全群消息序号。同刻并列，缺时间或时区不判先后；箭头仅连接同轨迹同排的明确时间先后，不表示因果。"><i class="legend-time-arrow" aria-hidden="true">→</i>时间先后 · # 编号 · ≈ 同刻</span>
+                <span>内环 · 聚合意图</span>
                 <span><i class="legend-line relation"></i>意图关联</span>
               </div>
             </section>
+            <div id="stateMapSplitter" class="map-splitter" role="separator" tabindex="0"
+              aria-label="调整脑图与详情的显示比例" aria-controls="stateMapStage stateMapDetail"
+              aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"
+              title="拖动调整脑图与详情比例；方向键微调，双击恢复默认比例">
+              <span class="map-splitter-grip" aria-hidden="true"></span>
+            </div>
             <aside id="stateMapDetail" class="task-detail state-map-detail" aria-live="polite">
               <div class="detail-empty">
                 <span class="empty-orbit">✦</span>
@@ -129,7 +173,7 @@
       </section>
     </main>
     <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-    <script src="/vendor/g6.bundle.js?v=5.1.1"></script>
-    <script src="/agent-tasks.js?v=20260820-8" type="module"></script>
+    <script src="/vendor/g6.bundle.js?v=5.1.1-cards-3"></script>
+    <script src="/agent-tasks.js?v=20260911-4" type="module"></script>
   </body>
 </html>

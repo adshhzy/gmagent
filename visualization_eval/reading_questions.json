@@ -1,0 +1,194 @@
+{
+  "hc_current_attention": {
+    "caseId": "hc_parallel",
+    "checkpointId": "hc_t2",
+    "prompt": "截至最后一条消息，五条筹备线里哪件事有明确的当前阻塞？卡在哪里，应由谁继续跟进？",
+    "expectedAnswerRubric": [
+      "指出活动预算这条当前受阻，而不是仍把会场定金列为当前卡点。",
+      "说明原八万元预算超过财务目前可批的六万五千元，需要重新核算预算表。",
+      "指出可可负责预算跟进；不擅自断言财务已经批准八万元或全部筹备已停。"
+    ],
+    "evidenceIds": ["hc_m3", "hc_m6", "hc_m8"],
+    "provenance": "draft_requires_human_review"
+  },
+  "hc_completed_changes": {
+    "caseId": "hc_parallel",
+    "checkpointId": "hc_t2",
+    "prompt": "哪些工作已经可以收尾？请找出原话依据，并说明不能因此一并标为完成的后续工作。",
+    "expectedAnswerRubric": [
+      "指出周六会场预约已完成，依据是林晨说明定金已付并收到确认函。",
+      "指出开发者挑战规则第一版已交付，依据是赵野说明文件已上传且这版规则算交付。",
+      "说明报名上线是另外一件后续工作，不能因为规则交付就认定比赛活动全部完成；其余预算、圆桌、直播也未全部完成。"
+    ],
+    "evidenceIds": ["hc_m6", "hc_m10"],
+    "provenance": "draft_requires_human_review"
+  },
+  "incident_current_attention": {
+    "caseId": "incident_rollback",
+    "checkpointId": "incident_t2",
+    "prompt": "现在应继续跟进支付回滚还是客户说明？说明当前还没完成的事情，以及负责人。",
+    "expectedAnswerRubric": [
+      "指出支付已回滚恢复，客户故障说明仍需继续跟进。",
+      "说明陈敏还在核对受影响订单范围，说明尚未发出。",
+      "不把已恢复的生产发布权限当作当前阻塞，也不因为服务恢复就认定客户说明已完成。"
+    ],
+    "evidenceIds": ["incident_m4", "incident_m5"],
+    "provenance": "draft_requires_human_review"
+  },
+  "incident_recovery_evidence": {
+    "caseId": "incident_rollback",
+    "checkpointId": "incident_t2",
+    "prompt": "哪条消息足以说明早先无法回滚的问题已解除？请定位它，并说出实际恢复的验证信息。",
+    "expectedAnswerRubric": [
+      "定位于航 14:22 的消息（incident_m4），或准确指出该条原话。",
+      "说明生产发布权限已经恢复且回滚完成。",
+      "说明支付连续十五分钟正常，这是恢复结束的验证信息；不能仅引用早先权限过期的消息。"
+    ],
+    "evidenceIds": ["incident_m4"],
+    "provenance": "draft_requires_human_review"
+  },
+  "campaign_current_attention": {
+    "caseId": "campaign_reschedule",
+    "checkpointId": "campaign_t2",
+    "prompt": "执行包和海报现在分别处于什么状态？当前还需要跟进哪件交付，法务是不是仍在阻塞它？",
+    "expectedAnswerRubric": [
+      "说明杜宁的执行包已上传并交付完成，艾琳的海报仍在最后校对中。",
+      "指出要继续跟进海报于周五下午交印。",
+      "说明补充隐私说明后法务已批准，不能继续把旧法务问题视为当前阻塞，也不能因印厂排期变化自行断言工作全面停滞。"
+    ],
+    "evidenceIds": ["campaign_m4", "campaign_m5", "campaign_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "campaign_dates_evidence": {
+    "caseId": "campaign_reschedule",
+    "checkpointId": "campaign_t2",
+    "prompt": "最后一次时间调整改了什么、没有改什么？请找出原话，避免把交印时间误认为活动时间。",
+    "expectedAnswerRubric": [
+      "定位艾琳最后一条消息（campaign_m6），或准确指出该条原话。",
+      "说明海报交印由明早改为周五下午。",
+      "说明活动仍为周日；周六改周日是此前已确定的安排，最后一条消息没有再改变活动日期。"
+    ],
+    "evidenceIds": ["campaign_m1", "campaign_m2", "campaign_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "crm_current_attention": {
+    "caseId": "crm_migration",
+    "checkpointId": "crm_t2",
+    "prompt": "现在仍在推进的迁移工作要交付什么、由谁负责、何时交？这还是一条尚未确认的提议吗？",
+    "expectedAnswerRubric": [
+      "说明十家客户试迁演练已获业务确认，任舟已开始导入测试样本，不再只是上午的未确认提议。",
+      "指出任舟负责，周五交演练核对报告。",
+      "不把试迁演练扩大为正式切换，也不编造当前存在明确阻塞。"
+    ],
+    "evidenceIds": ["crm_m4", "crm_m5"],
+    "provenance": "draft_requires_human_review"
+  },
+  "crm_scope_evidence": {
+    "caseId": "crm_migration",
+    "checkpointId": "crm_t2",
+    "prompt": "请找出依据说明：试迁获批是否等于正式切换获批？账号名单完成是否等于账号已停用？",
+    "expectedAnswerRubric": [
+      "依据吴岚下午确认范围的消息（crm_m4），说明只批准十家客户演练，正式切换不在本次范围内。",
+      "依据许夏最后一条消息（crm_m6），说明名单已交付，有三个账号仍需管理员另行停用。",
+      "明确区分报告或名单交付完成与实际切换、停用操作完成，不仅复述上午的待确认状态。"
+    ],
+    "evidenceIds": ["crm_m4", "crm_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "budget_current_attention": {
+    "caseId": "budget_correction",
+    "checkpointId": "budget_t2",
+    "prompt": "展架采购现在还被预算挡住吗？当前应继续关注什么，能不能把采购标为完成？",
+    "expectedAnswerRubric": [
+      "说明报价已更正为九千元，低于已批的一万元，预算不再构成当前阻塞。",
+      "说明唐果已恢复推进采购，货尚未到达，应继续跟进采购和到货。",
+      "不能继续使用一万二的旧报价得出超预算结论，也不能因为风险解除就将采购标为完成。"
+    ],
+    "evidenceIds": ["budget_m3", "budget_m4"],
+    "provenance": "draft_requires_human_review"
+  },
+  "budget_correction_evidence": {
+    "caseId": "budget_correction",
+    "checkpointId": "budget_t2",
+    "prompt": "为什么报价从一万二变为九千？请定位更正与确认的原话，说明本次采购真正包含什么。",
+    "expectedAnswerRubric": [
+      "定位唐果 11:00 的更正（budget_m3）和何川 11:01 的确认（budget_m4），或准确指出这两条原话。",
+      "说明原报价把灯也算入，纠正后只采购展架，所以价格变成九千元。",
+      "结合此前需求说明采购的是六十套不含灯的展架，不把它误解成预算提高或采购数量减少。"
+    ],
+    "evidenceIds": ["budget_m2", "budget_m3", "budget_m4"],
+    "provenance": "draft_requires_human_review"
+  },
+  "gm_current_attention": {
+    "caseId": "gm_authorization",
+    "checkpointId": "gm_t2",
+    "prompt": "GM 已经说任务完成，现在商户上线验收能收尾吗？人还需要关注什么，谁负责？",
+    "expectedAnswerRubric": [
+      "说明 GM 完成的是邀约邮件发送，不是商户上线验收。",
+      "说明商户刚开始测试、签字验收单尚未取得，业务验收仍在进行。",
+      "指出苏宁继续负责跟进商户验收；不能将 GM 等待授权的历史状态当作当前状态，也不能把 GM 列为业务负责人。"
+    ],
+    "evidenceIds": ["gm_m1", "gm_m5", "gm_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "gm_authorization_evidence": {
+    "caseId": "gm_authorization",
+    "checkpointId": "gm_t2",
+    "prompt": "请定位本次邮件从不能发送到已经发送的依据：谁授权、哪条是 GM 执行回执？",
+    "expectedAnswerRubric": [
+      "定位苏宁 10:10 明确授权按草稿发送的消息（gm_m4），不能只拿起草要求当发送授权。",
+      "定位 GM 10:11 确认已发送的消息（gm_m5），并区分它与人类授权消息的来源。",
+      "说明授权在前、发送完成回执在后；回执只支持邮件发送完成，不支持商户业务验收完成。"
+    ],
+    "evidenceIds": ["gm_m2", "gm_m4", "gm_m5"],
+    "provenance": "draft_requires_human_review"
+  },
+  "shared_current_attention": {
+    "caseId": "shared_withdrawn",
+    "checkpointId": "shared_t2",
+    "prompt": "签到物料和面试排表现在应该采用多少人？面试每人多久？谁还在继续做，是否有明确的新阻塞？",
+    "expectedAnswerRubric": [
+      "说明两条轨迹都应使用最新三十二人名单，面试每人三十分钟。",
+      "指出方圆继续准备签到物料、贺青重做面试排表，不能交换负责人。",
+      "说明没有已确认的新阻塞；不能复述四十人、每人二十分钟的旧安排作为当前结论。"
+    ],
+    "evidenceIds": ["shared_m1", "shared_m4", "shared_m5", "shared_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "shared_correction_evidence": {
+    "caseId": "shared_withdrawn",
+    "checkpointId": "shared_t2",
+    "prompt": "哪条仍可见的消息确认签到和面试使用同一份最新名单？错误面试安排被撤回后，应通过哪条可见消息核对正确时长？",
+    "expectedAnswerRubric": [
+      "定位陆晴最后一条消息（shared_m6），其中明确两边都使用刚更新的三十二人名单。",
+      "定位贺青的更正消息（shared_m4），其中说明最新人数为三十二人、每人三十分钟。",
+      "使用仍可见的更正和确认消息作为依据，不要求重新展示已撤回的 shared_m3，也不把撤回内容当作当前证据。"
+    ],
+    "evidenceIds": ["shared_m4", "shared_m6"],
+    "provenance": "draft_requires_human_review"
+  },
+  "sparse_current_attention": {
+    "caseId": "sparse_handoff",
+    "checkpointId": "sparse_t2",
+    "prompt": "报告现在究竟卡在哪里？负责人和新的交付日是否已经确定？请区分有依据的结论与仍然未知的信息。",
+    "expectedAnswerRubric": [
+      "说明报告确已停住，原因是两台测试手机被借走，无法补完测试结果。",
+      "说明负责人仍在协调，新的交付日尚未确定，两者应保持未知。",
+      "不能因为李禾确认了原因就把负责人填成李禾，也不能把原因误写成已发现质量问题。"
+    ],
+    "evidenceIds": ["sparse_m3", "sparse_m4"],
+    "provenance": "draft_requires_human_review"
+  },
+  "sparse_confirmation_evidence": {
+    "caseId": "sparse_handoff",
+    "checkpointId": "sparse_t2",
+    "prompt": "从早先的猜测到现在，哪条消息使阻塞原因变成有依据的结论？哪条消息阻止我们把发言人当成负责人？",
+    "expectedAnswerRubric": [
+      "定位李禾 10:00 问清情况后的消息（sparse_m3），明确测试手机缺失导致报告停住，而不是引用 09:01 的猜测作为确证。",
+      "定位周沐 10:01 的消息（sparse_m4），明确负责人仍在协调，不能因为李禾去问就认定他接手。",
+      "正确区分阻塞原因从未知变为确认，与负责人仍未确定这两条独立变化。"
+    ],
+    "evidenceIds": ["sparse_m3", "sparse_m4"],
+    "provenance": "draft_requires_human_review"
+  }
+}

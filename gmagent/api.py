@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hmac
 import os
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -66,6 +67,8 @@ from .structured_llm import StructuredSkillConfigurationError
 from .task_decomposer import TaskPlanningBlocked
 from .task_decomposition_service import TaskDecompositionService
 from .visualization import GroupStateGraphService
+from .visualization.runtime_info import build_visualization_runtime_info
+from .visualization.snapshot_reader import read_committed_graph_snapshot
 
 
 def _require_orchestration_token(request: Request) -> None:
@@ -212,6 +215,14 @@ def create_integration_router(
     router = APIRouter(prefix="/api/v1")
     decomposition_service = TaskDecompositionService()
     state_graph_service = GroupStateGraphService()
+    visualization_info = build_visualization_runtime_info(
+        core.store, Path(__file__).resolve().parent.parent / "web",
+    )
+
+    @router.get("/visualization/info")
+    async def visualization_runtime_info(response: Response) -> dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        return visualization_info
 
     @router.get("/service/info")
     async def service_info() -> dict[str, Any]:
@@ -570,25 +581,31 @@ def create_integration_router(
         scope: str = Query(default="active", pattern="^(active|all|attention)$"),
         include_evidence: bool = Query(default=False, alias="includeEvidence"),
         max_nodes: int = Query(default=150, ge=20, le=500, alias="maxNodes"),
+        representation: str = Query(default="records", pattern="^(records|workstreams)$"),
+        expected_source_id: str | None = Query(default=None, alias="expectedSourceId"),
+        history_mode: str = Query(default="full", alias="historyMode", pattern="^(full|deferred)$"),
     ) -> Any:
+        if expected_source_id and expected_source_id != visualization_info["sourceId"]:
+            raise HTTPException(status_code=409, detail="visualization_source_changed")
         try:
-            await core.refresh_runtime_if_shared(group_key)
-            snapshot = await core.state_consistent(group_key)
+            if representation == "workstreams":
+                snapshot = read_committed_graph_snapshot(core.store, group_key)
+            else:
+                await core.refresh_runtime_if_shared(group_key)
+                snapshot = await core.state_consistent(group_key)
         except KeyError:
             raise HTTPException(status_code=404, detail="group_not_found") from None
-        graph = state_graph_service.project(
-            snapshot,
-            scope=scope,
-            include_evidence=include_evidence,
-            max_nodes=max_nodes,
-        )
         # ETags identify the selected representation, not only its source
         # snapshot.  A token from ``scope=active`` must not validate ``all``,
         # and a cached graph from an older projector must not validate a newer
         # representation of the same unchanged group state.
+        state_token = state_graph_service.state_token(snapshot)
+        projection_version = state_graph_service.projection_version(representation)
+        schema_version = "1.4" if representation == "workstreams" else "1.3"
         etag = (
-            f'"graph-{graph.schema_version}.{graph.state_token}.{scope}.'
-            f'{int(include_evidence)}.{max_nodes}"'
+            f'"graph-{schema_version}.{projection_version}.{visualization_info["buildId"]}.'
+            f'{visualization_info["sourceId"]}.{state_token}.{scope}.'
+            f'{int(include_evidence)}.{max_nodes}.{history_mode}"'
         )
         headers = {
             "ETag": etag,
@@ -596,9 +613,35 @@ def create_integration_router(
         }
         if request.headers.get("If-None-Match") == etag:
             return Response(status_code=304, headers=headers)
+        graph = state_graph_service.project(
+            snapshot,
+            scope=scope,
+            include_evidence=include_evidence,
+            max_nodes=max_nodes,
+            representation=representation,
+            state_token=state_token,
+            history_mode=history_mode,
+        )
         for key, value in headers.items():
             response.headers[key] = value
-        return graph.model_dump(by_alias=True)
+        payload = graph.model_dump(by_alias=True)
+        payload["runtime"] = visualization_info
+        return payload
+
+    @router.get("/groups/{group_key}/business-history")
+    def business_history(
+        group_key: str, response: Response,
+        workstream_id: str = Query(alias="workstreamId"),
+        expected_source_id: str = Query(alias="expectedSourceId"),
+        expected_state_token: str = Query(alias="expectedStateToken"),
+        cursor: str | None = Query(default=None, max_length=4096),
+        limit: int = Query(default=20, ge=1, le=50),
+    ) -> dict:
+        from .visualization.history_api import history_page
+        response.headers["Cache-Control"] = "no-store"
+        return history_page(core.store, state_graph_service, visualization_info, group_key, workstream_id,
+                            expected_source_id=expected_source_id, expected_state_token=expected_state_token,
+                            cursor=cursor, limit=limit)
 
     @router.get("/groups/{group_key}/processing-overview")
     async def group_processing_overview(group_key: str) -> dict[str, Any]:

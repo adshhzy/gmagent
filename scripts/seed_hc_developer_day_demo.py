@@ -1,4 +1,4 @@
-"""Create and process the HC Developer Day multi-intent visualization demo.
+"""Create and process a realistic multi-intent visualization demo.
 
 The runner deliberately uses the production IM event endpoint with
 ``forceMock=false``.  It does not pre-fill recognized goals or tasks: every
@@ -81,9 +81,10 @@ def build_event(
     )
     if sender is None:
         raise RuntimeError(f"message author is absent from group roster: {author}")
+    scenario_id = str(scenario.get("id") or "visualization-demo")
     return {
         "schemaVersion": "1.0",
-        "eventId": f"hc-demo:{token}:{sequence}",
+        "eventId": f"{scenario_id}:{token}:{sequence}",
         "eventType": "message.created",
         "tenantId": "gmagent-demo",
         "platform": "gm-chat-simulator",
@@ -96,7 +97,7 @@ def build_event(
                 "syntheticComposite": True,
             },
         },
-        "messageId": message.get("id") or f"hc_{sequence:03d}",
+        "messageId": message.get("id") or f"demo_{sequence:03d}",
         "messageVersion": 1,
         "sequence": sequence,
         "sender": sender,
@@ -114,7 +115,7 @@ def build_event(
         },
         "members": members,
         "timestamp": message.get("timestamp"),
-        "traceId": f"hc-demo:{token}",
+        "traceId": f"{scenario_id}:{token}",
         "forceMock": False,
     }
 
@@ -141,7 +142,7 @@ def wait_for_receipts(
         if failed:
             raise RuntimeError(f"intent processing failed: {failed}")
         time.sleep(0.75)
-    raise TimeoutError("timed out waiting for HC demo intent processing")
+    raise TimeoutError("timed out waiting for visualization demo intent processing")
 
 
 def workstream_summary(snapshot: dict[str, Any]) -> dict[str, Any]:
@@ -185,7 +186,9 @@ def main() -> int:
     scenario = json.loads(args.scenario.read_text(encoding="utf-8"))
     gm_url = args.gm_url.rstrip("/")
     token = uuid.uuid4().hex[:12]
-    group_id = f"hc-developer-day-demo-{token}"
+    scenario_id = str(scenario.get("id") or "realistic_visualization_demo")
+    scenario_slug = scenario_id.removeprefix("realistic_long_").replace("_", "-")
+    group_id = f"{scenario_slug[:48]}-demo-{token}"
     with httpx.Client(timeout=httpx.Timeout(90)) as client:
         request(client, "GET", f"{gm_url}/healthz")
         created = request(
@@ -196,10 +199,10 @@ def main() -> int:
                 "tenantId": "gmagent-demo",
                 "platform": "gm-chat-simulator",
                 "groupId": group_id,
-                "displayName": "HC Developer Day 2026 · 五线筹备演示",
+                "displayName": scenario.get("title") or "真实长群聊 · 多线协作演示",
                 "members": scenario.get("group_members") or [],
                 "metadata": {
-                    "source": "hc-developer-day-visualization-demo",
+                    "source": "realistic-multi-intent-visualization-demo",
                     "presetId": scenario.get("id"),
                     "syntheticComposite": True,
                     "visualizationDemo": True,
@@ -253,6 +256,7 @@ def main() -> int:
         "graphNodeCount": len(graph.get("nodes") or []),
         "state": workstream_summary(snapshot),
         "mapUrl": f"{gm_url}/agent-tasks?view=map&groupKey={group_key}&projection=1.3&scope=all",
+        "orbitMapUrl": f"{gm_url}/agent-tasks?view=map&groupKey={group_key}&projection=1.3&scope=all&layout=orbit",
         "chatUrl": f"{gm_url}/chat-simulator?groupKey={group_key}",
     }
     if args.output:

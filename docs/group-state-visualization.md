@@ -1,5 +1,7 @@
 # 群聊状态脑图模块
 
+当前任务中心已使用 schema 1.4 工作轨迹聚合视图，启动、数据源校验、只读预览和状态边界详见 [工作轨迹脑图首轮优化](visualization-workstreams-v1.md)。下文保留 schema 1.3 记录级兼容模式的设计说明。
+
 ## 目标
 
 该模块把 GM Agent 已提交的群状态投影为可交互脑图，展示目标、意图 Candidate、正式 Task、AgentTask、ActionPlan、执行状态以及消息证据。它是只读投影，不改变意图识别、任务形成或派发状态。

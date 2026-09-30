@@ -14,6 +14,8 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .business_state import BusinessStateObservation, business_state_provider_schema
+
 from .schema import (
     CollaborationIntent,
     ContextLink,
@@ -225,6 +227,7 @@ class TaskDelta(BaseModel):
     # strict provider schema requires the model to state it explicitly.
     execution_commitment: ExecutionCommitment = "none"
     field_ops: list[TaskFieldOperation] = Field(default_factory=list)
+    business_state: BusinessStateObservation | None = None
     user_execution_plan: UserExecutionPlan | None = None
     evidence_message_ids: list[str] = Field(default_factory=list)
     reason_codes: list[str] = Field(default_factory=list)
@@ -264,6 +267,11 @@ class TaskDelta(BaseModel):
 
     @model_validator(mode="after")
     def enforce_identity_and_uniqueness(self) -> "TaskDelta":
+        if self.business_state is not None and not self.business_state.evidence_ids().issubset(set(self.evidence_message_ids)):
+            raise ValueError("business evidence must be included in TaskDelta evidence_message_ids")
+        if self.business_state is not None and self.event_type == "block":
+            if not any(gate.status == "active" and gate.scope == "workstream" for gate in self.business_state.gates):
+                raise ValueError("stage-only business gate cannot emit a whole-work block event")
         self.required_capabilities = list(dict.fromkeys(
             str(item).strip()
             for item in self.required_capabilities
@@ -784,6 +792,7 @@ def _delta_to_legacy_event(delta: TaskDelta) -> TaskEvent:
         execution_commitment=delta.execution_commitment,
         task_description=description,
         field_mutations=mutations,
+        business_state=deepcopy(delta.business_state),
         evidence_message_ids=delta.evidence_message_ids,
         reason_codes=_legacy_reason_codes(delta.reason_codes),
         reason_summary=delta.reason_summary,
@@ -896,6 +905,7 @@ def _legacy_event_to_delta(event: TaskEvent) -> TaskDelta:
         formation_signal=event.formation_signal,
         execution_commitment=event.execution_commitment,
         field_ops=operations,
+        business_state=deepcopy(event.business_state),
         user_execution_plan=deepcopy(description.user_execution_plan),
         evidence_message_ids=event.evidence_message_ids,
         reason_codes=event.reason_codes,
@@ -953,6 +963,7 @@ def build_intent_delta_output_schema() -> dict[str, Any]:
         "formation_signal": _enum_schema(TaskFormationSignal),
         "execution_commitment": _enum_schema(ExecutionCommitment),
         "field_ops": {"type": "array", "items": field_operation},
+        "business_state": business_state_provider_schema(),
         "user_execution_plan": {
             "anyOf": [deepcopy(USER_EXECUTION_PLAN_SCHEMA), {"type": "null"}],
         },

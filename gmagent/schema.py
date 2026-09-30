@@ -4,6 +4,8 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .business_state import BusinessStateObservation
+
 
 MessageRoleType = Literal[
     "new_task",
@@ -623,6 +625,7 @@ class TaskEvent(BaseModel):
     execution_commitment: ExecutionCommitment = "none"
     task_description: StructuredTaskDescription = Field(default_factory=StructuredTaskDescription)
     field_mutations: list[FieldMutation] = Field(default_factory=list)
+    business_state: BusinessStateObservation | None = None
     evidence_message_ids: list[str] = Field(default_factory=list)
     reason_codes: list[ReasonCode] = Field(default_factory=list)
     reason_summary: str = ""

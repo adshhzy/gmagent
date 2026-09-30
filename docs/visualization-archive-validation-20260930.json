@@ -1,0 +1,794 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-30",
+  "branch": "codex/visualization-reading-archive-20260930",
+  "baseCommit": "e2ff39c29957e3eda313c1ba9327e2e7d1b44b6c",
+  "scope": "Visualization, business-state evidence, replay, member perspective, evaluation and todo-card research only",
+  "todoCardImplementationStatus": "research_and_design_only",
+  "validation": {
+    "environment": "Isolated git archive; project virtualenv dependencies; PYTHONPATH cleared; no real LLM/service calls",
+    "python": {
+      "passed": 594,
+      "files": [
+        "tests/test_agent_task_center_page.py",
+        "tests/test_group_state_visualization.py",
+        "tests/test_visualization_business_changes_demo.py",
+        "tests/test_visualization_business_history.py",
+        "tests/test_visualization_business_state.py",
+        "tests/test_visualization_eval_business_state.py",
+        "tests/test_visualization_eval_card_content.py",
+        "tests/test_visualization_eval_integrity.py",
+        "tests/test_visualization_eval_metrics.py",
+        "tests/test_visualization_eval_questions.py",
+        "tests/test_visualization_eval_runner.py",
+        "tests/test_visualization_evidence_availability.py",
+        "tests/test_visualization_evidence_selection.py",
+        "tests/test_visualization_historical_replay.py",
+        "tests/test_visualization_history_paging.py",
+        "tests/test_visualization_live_replay.py",
+        "tests/test_visualization_preview.py",
+        "tests/test_visualization_reading_context.py",
+        "tests/test_visualization_replay_graph.py",
+        "tests/test_visualization_replay_review.py",
+        "tests/test_visualization_runtime.py",
+        "tests/test_visualization_study.py",
+        "tests/test_workstream_graph_api.py",
+        "tests/test_workstream_visualization.py",
+        "tests/test_business_state_pipeline.py",
+        "tests/test_business_fact_lifecycle.py",
+        "tests/test_business_history_safety_review.py"
+      ],
+      "command": "python -m pytest <python.files> -q"
+    },
+    "node": {
+      "passed": 229,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        "tests/business-changes-integration.test.mjs",
+        "tests/business-changes.test.mjs",
+        "tests/business-history-loader.test.mjs",
+        "tests/evidence-time-renderer.test.mjs",
+        "tests/group-reading.test.mjs",
+        "tests/map-split-pane.test.mjs",
+        "tests/reading-perspective.test.mjs",
+        "tests/state-map-layout.test.mjs",
+        "tests/state-map-panel.test.mjs",
+        "tests/state-map-renderer.test.mjs",
+        "tests/test_task_center_state.mjs",
+        "tests/visualization-observer.test.mjs",
+        "tests/visualization-replay.test.mjs",
+        "tests/workstream-brief.test.mjs",
+        "tests/workstream-card.test.mjs"
+      ],
+      "command": "Set GMAGENT_TEST_PYTHON to the available Python interpreter; node --test <node.files>",
+      "initialFailure": "Missing .venv interpreter inside exported archive; resolved using existing test configuration, no test edits"
+    },
+    "dataset": {
+      "id": "workstream-eval-v1",
+      "cases": 8,
+      "checkpoints": 16,
+      "status": "valid",
+      "annotationStatus": "draft_requires_human_review",
+      "command": "python scripts/evaluate_visualization.py --validate-only"
+    }
+  },
+  "historicalMetrics": {
+    "date": "2026-09-14",
+    "pythonPassed": 521,
+    "nodePassed": 213,
+    "httpFrames": 151,
+    "memberFrameChecks": 1097,
+    "notRerunThisTurn": true
+  },
+  "localRecording": {
+    "path": "outputs/visualization_replay/20260911-complex-long-chats-v1/recording.db",
+    "backupPath": ".codex_tmp/visualization-archive-20260930/recording.db",
+    "sha256": "4B3AF15DA266267D8E22B9A38A47359A0CB122A39414C251AEA87CB03D24FC7F",
+    "uploaded": false
+  },
+  "excluded": [
+    "Unrelated group formation, reply assistant and general intent changes",
+    "Secrets and .env files",
+    "Databases and raw outputs/logs",
+    "Local preview profiles",
+    "Production contact directories and real conversation data"
+  ],
+  "partialFiles": {
+    "gmagent/api.py": "Visualization-only routes and imports from working tree, remaining content from base commit",
+    "gmagent/intent_v6/prompt.py": "Business-state observation additions; unrelated execution-envelope sentence excluded"
+  },
+  "manifestNote": "138 scoped changes relative to base; excludes this manifest and its companion archive note to avoid self-reference.",
+  "files": [
+    {
+      "path": "docs/complex-historical-replay-demo.md",
+      "change": "A",
+      "gitBlob": "560f1ebaa85c534cd0eeaa653f7f3eabfce72803"
+    },
+    {
+      "path": "docs/group-state-visualization.md",
+      "change": "M",
+      "gitBlob": "96563d50531a836adb6f16a20efc2ee260be18f0"
+    },
+    {
+      "path": "docs/hc-historical-replay-demo.md",
+      "change": "A",
+      "gitBlob": "0e1b2bdcf8a3950db1d47875be3987a2dcd7850a"
+    },
+    {
+      "path": "docs/member-todo-cards-research-and-plan-20260915.md",
+      "change": "A",
+      "gitBlob": "a28c5a0cc14d18f0531db275d968531b1ab6c47f"
+    },
+    {
+      "path": "docs/visualization-business-changes.md",
+      "change": "A",
+      "gitBlob": "70dc64ea0f6bd73c5a4b34f4469eed2a14eb297c"
+    },
+    {
+      "path": "docs/visualization-business-state-brief.md",
+      "change": "A",
+      "gitBlob": "0076d3d95ba503486344adc3332c031f9284c246"
+    },
+    {
+      "path": "docs/visualization-card-information-fix.md",
+      "change": "A",
+      "gitBlob": "c3ca641892c9b99448362d6f96a55638a4b285ee"
+    },
+    {
+      "path": "docs/visualization-evaluation.md",
+      "change": "A",
+      "gitBlob": "37f62fab478092c7eeea3e45fc0324e8cf73e18f"
+    },
+    {
+      "path": "docs/visualization-evidence-chronology.md",
+      "change": "A",
+      "gitBlob": "f2ba067f29d10e016d9f6b192c1f233204974d9c"
+    },
+    {
+      "path": "docs/visualization-reading-brief.md",
+      "change": "A",
+      "gitBlob": "85c52332e0ac58aa479bbf88b6fcc183354f9e79"
+    },
+    {
+      "path": "docs/visualization-reading-phase-two.md",
+      "change": "A",
+      "gitBlob": "3414bba7bc4fb6b0cbfc07181702ea01c5defdcc"
+    },
+    {
+      "path": "docs/visualization-reading-upgrade.md",
+      "change": "A",
+      "gitBlob": "b4d58dfb3fb3badde8a8acfc3f1511a7099aecc9"
+    },
+    {
+      "path": "docs/visualization-replay-and-performance.md",
+      "change": "A",
+      "gitBlob": "56266d4feb0fa952a5ce0723884a253e80751b8f"
+    },
+    {
+      "path": "docs/visualization-resizable-layout.md",
+      "change": "A",
+      "gitBlob": "1146236b5439d56ce614389035b11fe9dc3754fd"
+    },
+    {
+      "path": "docs/visualization-workstreams-v1.md",
+      "change": "A",
+      "gitBlob": "3ab38645e71695aa67cee340bd12828ae2a63ca2"
+    },
+    {
+      "path": "docs/visualization-workstreams-validation-20260906.md",
+      "change": "A",
+      "gitBlob": "8706a29fe01044c61461f29a1d3e83a81d6cbe9e"
+    },
+    {
+      "path": "gmagent/api.py",
+      "change": "M",
+      "gitBlob": "833175f835d35d9bc3b90e5e552c848001364013"
+    },
+    {
+      "path": "gmagent/business_state.py",
+      "change": "A",
+      "gitBlob": "436699bcc0d6ca58a03a659e8565847cf6b55673"
+    },
+    {
+      "path": "gmagent/canonical_projection.py",
+      "change": "M",
+      "gitBlob": "0914ee65ccfb2f9471270c10b57056fe6f26eef9"
+    },
+    {
+      "path": "gmagent/intent_shared/work_projection.py",
+      "change": "M",
+      "gitBlob": "ce7ef523b5348a4ace9e48c520b1d897ec47a5ea"
+    },
+    {
+      "path": "gmagent/intent_v6/prompt.py",
+      "change": "M",
+      "gitBlob": "c8f4e82dd5e87b3c010abecc5a7749555a44abd8"
+    },
+    {
+      "path": "gmagent/mutation_authorization.py",
+      "change": "M",
+      "gitBlob": "46effdce340cd2f45bc7dc10f1ef0e878d748e72"
+    },
+    {
+      "path": "gmagent/runtime/business_state_projector.py",
+      "change": "A",
+      "gitBlob": "250f0c162c85fa5847446af2c938c0d0400cb722"
+    },
+    {
+      "path": "gmagent/runtime/lifecycle_projector.py",
+      "change": "M",
+      "gitBlob": "eba0d9d3088df2b3f97a6a2a25939bd5f3529d82"
+    },
+    {
+      "path": "gmagent/schema.py",
+      "change": "M",
+      "gitBlob": "be88fb58e8c9787dbb28fe0d33eccdfade016d52"
+    },
+    {
+      "path": "gmagent/task_delta_contract.py",
+      "change": "M",
+      "gitBlob": "c958bdef608a5d67f2744d866cf84cf2f966b319"
+    },
+    {
+      "path": "gmagent/task_delta_reducer.py",
+      "change": "M",
+      "gitBlob": "b2be70212a594205e8a6ab93baf485cc1cacd7e9"
+    },
+    {
+      "path": "gmagent/visualization/business_history.py",
+      "change": "A",
+      "gitBlob": "4ce5e2e2e265abc4b31e399dc24b9d5e8cc2f416"
+    },
+    {
+      "path": "gmagent/visualization/business_state_readmodel.py",
+      "change": "A",
+      "gitBlob": "66c4c6e898d19dd1b0cce66f9e32043289d12356"
+    },
+    {
+      "path": "gmagent/visualization/contracts.py",
+      "change": "M",
+      "gitBlob": "bf10b2c8089406262f1783c4af4727df96d11545"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/__init__.py",
+      "change": "A",
+      "gitBlob": "929463714502c40edda1c7e46481d699acbccad2"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/dataset.py",
+      "change": "A",
+      "gitBlob": "3e5cf86bf0203417255bed7a9cac8827160d11dd"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/live_replay.py",
+      "change": "A",
+      "gitBlob": "a3d8dabd4a24322085ec1c3570433c12d6955713"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/metrics.py",
+      "change": "A",
+      "gitBlob": "bf566c96baed67212caa2aaaefd6741a84f77613"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/runner.py",
+      "change": "A",
+      "gitBlob": "ec1aa1ab2379bf0c4d6c3e829266a24529141d4d"
+    },
+    {
+      "path": "gmagent/visualization/evaluation/study.py",
+      "change": "A",
+      "gitBlob": "13da2078d2299185928e257181cc3f9db3802dd8"
+    },
+    {
+      "path": "gmagent/visualization/evidence_availability.py",
+      "change": "A",
+      "gitBlob": "d94da868ffc3f968cd168b9242415de2fae3ce18"
+    },
+    {
+      "path": "gmagent/visualization/evidence_selection.py",
+      "change": "A",
+      "gitBlob": "0905f86ada016a5126dab04584eb4ebdde33a6a3"
+    },
+    {
+      "path": "gmagent/visualization/history_api.py",
+      "change": "A",
+      "gitBlob": "875797f57b8530c8aa7cf03455db39b6dda11f2a"
+    },
+    {
+      "path": "gmagent/visualization/preview.py",
+      "change": "A",
+      "gitBlob": "5aa3005f71e63377828c5764964a3b0f84e91a8b"
+    },
+    {
+      "path": "gmagent/visualization/projector.py",
+      "change": "M",
+      "gitBlob": "05329a09ee90b88ad41bb37f1d0a8041c5829d8a"
+    },
+    {
+      "path": "gmagent/visualization/reading_context.py",
+      "change": "A",
+      "gitBlob": "d0e90d991d5bdd9a28b5c235f5183cbaa960914a"
+    },
+    {
+      "path": "gmagent/visualization/replay_graph.py",
+      "change": "A",
+      "gitBlob": "dbb02c32685691099748dd4dfbd20bd4eb0d1e80"
+    },
+    {
+      "path": "gmagent/visualization/replay_review.py",
+      "change": "A",
+      "gitBlob": "47c169bdf90210bee29588e28138c5729cc40952"
+    },
+    {
+      "path": "gmagent/visualization/runtime_info.py",
+      "change": "A",
+      "gitBlob": "a04e5fc612f851ce1e72a4bb985fcc0a86991ab2"
+    },
+    {
+      "path": "gmagent/visualization/service.py",
+      "change": "M",
+      "gitBlob": "de0c394c2bffb36ab23f32256421359aa1306728"
+    },
+    {
+      "path": "gmagent/visualization/snapshot_reader.py",
+      "change": "A",
+      "gitBlob": "9245a812b1d0d7332878d7ac0781edd48f0c0750"
+    },
+    {
+      "path": "gmagent/visualization/status_registry.py",
+      "change": "M",
+      "gitBlob": "55d2de582c6e2b74c1f593b1049b155dd10b6e8c"
+    },
+    {
+      "path": "gmagent/visualization/workstreams.py",
+      "change": "A",
+      "gitBlob": "7899ecd1e2079ab53502a3f4ea4c6860a9d24e7d"
+    },
+    {
+      "path": "presets/realistic_long_aurora_coffee_launch.json",
+      "change": "A",
+      "gitBlob": "ebb2b9a9513415b3ad0f560ccab352e9c5e7e646"
+    },
+    {
+      "path": "presets/realistic_long_hc_developer_day.json",
+      "change": "M",
+      "gitBlob": "bf942a8b0342aac63e298b2cac16ffeb5265ef38"
+    },
+    {
+      "path": "presets/realistic_long_lumen_home_beta.json",
+      "change": "A",
+      "gitBlob": "1b819c0c02bd9343f873ea63794a1c5345b36a61"
+    },
+    {
+      "path": "presets/realistic_long_orbit_crm_migration.json",
+      "change": "A",
+      "gitBlob": "251310b36ae93018dbb305084681b3de84e9c64b"
+    },
+    {
+      "path": "scripts/benchmark_visualization_history.py",
+      "change": "A",
+      "gitBlob": "f99feb9bf1475ac15a7c05d73d62f55bb36d98b9"
+    },
+    {
+      "path": "scripts/build_business_changes_demo.py",
+      "change": "A",
+      "gitBlob": "5e1250074b29dc4bf267a7f3a26b32fc2ffb3fdf"
+    },
+    {
+      "path": "scripts/check_visualization_readiness.py",
+      "change": "A",
+      "gitBlob": "ef855044b6940fa372e772036f1f09f254bc8d80"
+    },
+    {
+      "path": "scripts/check_visualization_reading.mjs",
+      "change": "A",
+      "gitBlob": "c4d6fd052164f816d018e781583b6eaa467e2866"
+    },
+    {
+      "path": "scripts/evaluate_visualization.py",
+      "change": "A",
+      "gitBlob": "371ffc8e473ab55fe8caf15542b1fe5ff77424c1"
+    },
+    {
+      "path": "scripts/observe_visualization.mjs",
+      "change": "A",
+      "gitBlob": "647c9dd89649fe2015d4ae5dfba2ff28708171bc"
+    },
+    {
+      "path": "scripts/prepare_historical_visualization_replay.py",
+      "change": "A",
+      "gitBlob": "e0b708011efe609d6081501b7e3074229e05366a"
+    },
+    {
+      "path": "scripts/replay_visualization.py",
+      "change": "A",
+      "gitBlob": "9b169a214e63635565a7529da00763eaec08f2d0"
+    },
+    {
+      "path": "scripts/rescore_visualization_replay.py",
+      "change": "A",
+      "gitBlob": "af640e5332b4557684109f1a7797f7492983fb62"
+    },
+    {
+      "path": "scripts/run_visualization.py",
+      "change": "A",
+      "gitBlob": "48f1fc5bd28ec9cbe280290dfd5b8abce6821fba"
+    },
+    {
+      "path": "scripts/seed_hc_developer_day_demo.py",
+      "change": "M",
+      "gitBlob": "e6df84019cf3c381f16e46bab82db8e41baa76ef"
+    },
+    {
+      "path": "scripts/start_visualization_profile.ps1",
+      "change": "A",
+      "gitBlob": "f253a001ec564c59899f97138ffc9825421d8497"
+    },
+    {
+      "path": "tests/business-changes-integration.test.mjs",
+      "change": "A",
+      "gitBlob": "4a79d82254c756259de542bed3f920d93174fac3"
+    },
+    {
+      "path": "tests/business-changes.test.mjs",
+      "change": "A",
+      "gitBlob": "ed4bffd142b3a86a867fa7e1227bee79b0220e06"
+    },
+    {
+      "path": "tests/business-history-loader.test.mjs",
+      "change": "A",
+      "gitBlob": "836b9181a6377e27694e2e01542dcb7840fc0a4f"
+    },
+    {
+      "path": "tests/evidence-time-renderer.test.mjs",
+      "change": "A",
+      "gitBlob": "f8f32957e84796c91bbd2203a7ba5a2a3a556801"
+    },
+    {
+      "path": "tests/group-reading.test.mjs",
+      "change": "A",
+      "gitBlob": "051ffc87f0825ccbb5d27c140e0e9ecf600b6310"
+    },
+    {
+      "path": "tests/map-split-pane.test.mjs",
+      "change": "A",
+      "gitBlob": "f1c7cbbadb125e59089abeb2da566accb74e3585"
+    },
+    {
+      "path": "tests/reading-perspective.test.mjs",
+      "change": "A",
+      "gitBlob": "edaf6a742610aabd88d4b83fd548f2c65559f36e"
+    },
+    {
+      "path": "tests/state-map-layout.test.mjs",
+      "change": "A",
+      "gitBlob": "7c7005ea36ae8dbbf6fd97c026a8e46d00116add"
+    },
+    {
+      "path": "tests/state-map-panel.test.mjs",
+      "change": "A",
+      "gitBlob": "05f5ed7bdf334bcde775944c8c0a531af5e9a305"
+    },
+    {
+      "path": "tests/state-map-renderer.test.mjs",
+      "change": "A",
+      "gitBlob": "98f2ecc8a58dcc0fada10b136b58e5d17b9a87b0"
+    },
+    {
+      "path": "tests/test_agent_task_center_page.py",
+      "change": "M",
+      "gitBlob": "cd1905030ed0fab74b003f38e66f37ecc49895ae"
+    },
+    {
+      "path": "tests/test_business_fact_lifecycle.py",
+      "change": "A",
+      "gitBlob": "8a8c5d57957a3f6a93f5183132599f305dc641e9"
+    },
+    {
+      "path": "tests/test_business_history_safety_review.py",
+      "change": "A",
+      "gitBlob": "0794dfb154f2df6b596f84ae60c41f45a482b420"
+    },
+    {
+      "path": "tests/test_business_state_pipeline.py",
+      "change": "A",
+      "gitBlob": "c6d63f4e46e23c7e877af6b35ba24b69d9c0cc1b"
+    },
+    {
+      "path": "tests/test_group_state_visualization.py",
+      "change": "M",
+      "gitBlob": "a155290984ae49d6304916dfadb61947b3dd8d24"
+    },
+    {
+      "path": "tests/test_task_center_state.mjs",
+      "change": "A",
+      "gitBlob": "a4502613ac1bfe7a7fd0d70acf60f312e3354b82"
+    },
+    {
+      "path": "tests/test_visualization_business_changes_demo.py",
+      "change": "A",
+      "gitBlob": "af09735f6c06b8b212f2e371cdc81e9c10f1d5a9"
+    },
+    {
+      "path": "tests/test_visualization_business_history.py",
+      "change": "A",
+      "gitBlob": "95a28b40d395f1e62869340d42f1d1c529c64d5e"
+    },
+    {
+      "path": "tests/test_visualization_business_state.py",
+      "change": "A",
+      "gitBlob": "4e19dcf921c6951727604b8187078b2dfbf3e242"
+    },
+    {
+      "path": "tests/test_visualization_eval_business_state.py",
+      "change": "A",
+      "gitBlob": "49567e515b373c348775af7502c37811c81a40b1"
+    },
+    {
+      "path": "tests/test_visualization_eval_card_content.py",
+      "change": "A",
+      "gitBlob": "0d7655b783027fe6a62b1e63a75eef2241ebbd8f"
+    },
+    {
+      "path": "tests/test_visualization_eval_integrity.py",
+      "change": "A",
+      "gitBlob": "a35e1ae1ba8201627c91cc7fc1cbdb1a10a1798d"
+    },
+    {
+      "path": "tests/test_visualization_eval_metrics.py",
+      "change": "A",
+      "gitBlob": "b1ec1f3ddfde9f9a2945c8a1cf77640b7e60a2a1"
+    },
+    {
+      "path": "tests/test_visualization_eval_questions.py",
+      "change": "A",
+      "gitBlob": "b8fde265728887493b92661bdf70f678eef78ec9"
+    },
+    {
+      "path": "tests/test_visualization_eval_runner.py",
+      "change": "A",
+      "gitBlob": "282aac7d6a617aea7ab7a4a634f17e3f6c4c4fe0"
+    },
+    {
+      "path": "tests/test_visualization_evidence_availability.py",
+      "change": "A",
+      "gitBlob": "bb265319804a8386544e5b3aae5dc87322084862"
+    },
+    {
+      "path": "tests/test_visualization_evidence_selection.py",
+      "change": "A",
+      "gitBlob": "ace499a97be868ba68d827856ba3d801fe7322e7"
+    },
+    {
+      "path": "tests/test_visualization_historical_replay.py",
+      "change": "A",
+      "gitBlob": "1203e4215c5af19c0fc32e7325395955ea67e755"
+    },
+    {
+      "path": "tests/test_visualization_history_paging.py",
+      "change": "A",
+      "gitBlob": "e0bb9faad0e2707871ccd70308c4a148bbc87de2"
+    },
+    {
+      "path": "tests/test_visualization_live_replay.py",
+      "change": "A",
+      "gitBlob": "624331c353e6e746cc99eb9b7766ca0a4af37406"
+    },
+    {
+      "path": "tests/test_visualization_preview.py",
+      "change": "A",
+      "gitBlob": "eb6725cbd8b85f938a53d6193f45476f75be8ccb"
+    },
+    {
+      "path": "tests/test_visualization_reading_context.py",
+      "change": "A",
+      "gitBlob": "086d8c5651b85a106c8ff427d15e7dd97363d8f7"
+    },
+    {
+      "path": "tests/test_visualization_replay_graph.py",
+      "change": "A",
+      "gitBlob": "f3fec1f35a76429ff8db9141e482d7e01a923850"
+    },
+    {
+      "path": "tests/test_visualization_replay_review.py",
+      "change": "A",
+      "gitBlob": "79a3195bbbd2939e6d3a6bf11abecf0b865737b8"
+    },
+    {
+      "path": "tests/test_visualization_runtime.py",
+      "change": "A",
+      "gitBlob": "c451b30da5a308046ab6d75fa5024812e22ec2e3"
+    },
+    {
+      "path": "tests/test_visualization_study.py",
+      "change": "A",
+      "gitBlob": "a038f98b09692be8881255951c8766640c86c0d0"
+    },
+    {
+      "path": "tests/test_workstream_graph_api.py",
+      "change": "A",
+      "gitBlob": "c16a5a9f9e2a66105571d538c7d38f51d404f969"
+    },
+    {
+      "path": "tests/test_workstream_visualization.py",
+      "change": "A",
+      "gitBlob": "a61b44639976a38b8954ae8f56cdca2b6f981d0f"
+    },
+    {
+      "path": "tests/visualization-observer.test.mjs",
+      "change": "A",
+      "gitBlob": "11b213e93bdef91c5c2c454c6e3c8e822b6e9b3e"
+    },
+    {
+      "path": "tests/visualization-replay.test.mjs",
+      "change": "A",
+      "gitBlob": "5a36f73241693435661e750ee64519f993db9404"
+    },
+    {
+      "path": "tests/workstream-brief.test.mjs",
+      "change": "A",
+      "gitBlob": "7e8deb18408283e1e932f23e528b542cc99bd55d"
+    },
+    {
+      "path": "tests/workstream-card.test.mjs",
+      "change": "A",
+      "gitBlob": "dd19c3d054407ca5fab22e211954cae951f2c2b1"
+    },
+    {
+      "path": "visualization_eval/README.md",
+      "change": "A",
+      "gitBlob": "62320e9388b57889f3906f525efaf1aa85584c3a"
+    },
+    {
+      "path": "visualization_eval/business_state_cases.json",
+      "change": "A",
+      "gitBlob": "cbd07df17d4e525e2d7d814f4bb9b435bd6543bd"
+    },
+    {
+      "path": "visualization_eval/business_state_cases.md",
+      "change": "A",
+      "gitBlob": "d56b713a92a4e2b54ba0503bf0cf23caf20f8c33"
+    },
+    {
+      "path": "visualization_eval/card_content_cases.json",
+      "change": "A",
+      "gitBlob": "11c32d0e91d8496793375e0e8c53029772eded1e"
+    },
+    {
+      "path": "visualization_eval/card_content_cases.md",
+      "change": "A",
+      "gitBlob": "ec017a1c680fa79ac04ba8c466e6a543960e959c"
+    },
+    {
+      "path": "visualization_eval/cases.json",
+      "change": "A",
+      "gitBlob": "01d478eca9f151923d7a352bc64f0964979fcb7e"
+    },
+    {
+      "path": "visualization_eval/historical_replay_collection_v1.json",
+      "change": "A",
+      "gitBlob": "28580b24ae83e3c30f4dfa87a9e90f7eacb18354"
+    },
+    {
+      "path": "visualization_eval/performance_observations.template.json",
+      "change": "A",
+      "gitBlob": "fe51488c7066f6687ef680d6bfaa4f7768ef205c"
+    },
+    {
+      "path": "visualization_eval/reading_questions.json",
+      "change": "A",
+      "gitBlob": "b389c0bfe7cea8bda8fc085a1e8b831d0ae8307a"
+    },
+    {
+      "path": "visualization_eval/replay_cases_v1.json",
+      "change": "A",
+      "gitBlob": "66d683ec8c46d4a278b90ff01df53a06668eac69"
+    },
+    {
+      "path": "visualization_eval/study_observations.template.json",
+      "change": "A",
+      "gitBlob": "fe51488c7066f6687ef680d6bfaa4f7768ef205c"
+    },
+    {
+      "path": "visualization_eval/thresholds.json",
+      "change": "A",
+      "gitBlob": "fd607b0781a458e0d6c230f72ce99465e6e99068"
+    },
+    {
+      "path": "web-src/g6-global.js",
+      "change": "M",
+      "gitBlob": "516678a4aa8c8bea5d3cd440d157495fc97da522"
+    },
+    {
+      "path": "web-src/workstream-card.js",
+      "change": "A",
+      "gitBlob": "3b4af4f3d8fd4701cccbedfd8e637f34e88a6e99"
+    },
+    {
+      "path": "web/agent-tasks.css",
+      "change": "M",
+      "gitBlob": "305e8b4d3308260d7e18320994d81a9f8a97cddb"
+    },
+    {
+      "path": "web/agent-tasks.html",
+      "change": "M",
+      "gitBlob": "dfa8dcbf4d10ede76daa03e6efc96229615e35fd"
+    },
+    {
+      "path": "web/agent-tasks.js",
+      "change": "M",
+      "gitBlob": "72350bc56821bdcc467169a0cc39815c896aceef"
+    },
+    {
+      "path": "web/business-changes.js",
+      "change": "A",
+      "gitBlob": "9c41da3ccf6e83decf7da7ba75bb8a254664b2fc"
+    },
+    {
+      "path": "web/business-history-loader.js",
+      "change": "A",
+      "gitBlob": "2e3a1056a2f1910d239aecb5b67d5936163bb1e3"
+    },
+    {
+      "path": "web/group-reading.js",
+      "change": "A",
+      "gitBlob": "04b64df9dcefad1dc8b32dffd3a3a0d055685e21"
+    },
+    {
+      "path": "web/map-split-pane.js",
+      "change": "A",
+      "gitBlob": "36fd92baeea7d2cfe92cff9ebfd8cfdd7b87d7d8"
+    },
+    {
+      "path": "web/reading-perspective.js",
+      "change": "A",
+      "gitBlob": "fada66e08fe8d461d796889fc0c7857ca5bf147e"
+    },
+    {
+      "path": "web/replay-navigation.js",
+      "change": "A",
+      "gitBlob": "e0fc483f035cd345397efeee1fd445c53edca4af"
+    },
+    {
+      "path": "web/state-map-panel.js",
+      "change": "M",
+      "gitBlob": "be3e2767977603de55865f2f47ea678f37cc5b9f"
+    },
+    {
+      "path": "web/task-center-state.js",
+      "change": "A",
+      "gitBlob": "a467a2a04fe489a39619ae7390fa29a7086782a5"
+    },
+    {
+      "path": "web/vendor/g6.bundle.js",
+      "change": "M",
+      "gitBlob": "ece18127cdb195a1a75b1ced35b6eaa8888e36bf"
+    },
+    {
+      "path": "web/visualization-replay.css",
+      "change": "A",
+      "gitBlob": "1477f24dd98a29a05375164a04ebc6880655fb6e"
+    },
+    {
+      "path": "web/visualization-replay.html",
+      "change": "A",
+      "gitBlob": "db36243a470fc25a2c564858be6c8dd02d07d115"
+    },
+    {
+      "path": "web/visualization-replay.js",
+      "change": "A",
+      "gitBlob": "978df93baa47bbaad40ad8a77bfd693f7a8a806b"
+    },
+    {
+      "path": "web/workstream-brief.js",
+      "change": "A",
+      "gitBlob": "754826be62ac3d06c17267e127b07999f75cf605"
+    },
+    {
+      "path": "web/workstream-layout.js",
+      "change": "A",
+      "gitBlob": "174874fb6ef8759ef781474eae7014f42f5877fc"
+    }
+  ]
+}

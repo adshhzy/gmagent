@@ -14,6 +14,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .business_state import business_state_snapshot, merge_business_observation
+
 from .mutation_authorization import AuthorizedTaskCommand
 from .task_delta_contract import TaskDelta, TaskFieldOperation
 
@@ -57,6 +59,7 @@ class CanonicalTaskProjection(BaseModel):
         default_factory=list
     )
     user_execution_plan: dict[str, Any] | None = None
+    business_state: dict[str, Any] | None = None
     lifecycle: str = "open"
     revision: int = Field(default=0, ge=0)
     unresolved_conflict_keys: list[str] = Field(default_factory=list)
@@ -408,6 +411,33 @@ def reduce_authorized_task_commands(
                 )
                 changed = True
 
+        if command.business_state is not None:
+            reason = None
+            before_business = deepcopy(projection.business_state)
+            if command.business_state_verdict == "accepted":
+                projection.business_state, reason = merge_business_observation(
+                    projection.business_state,
+                    command.business_state,
+                    {
+                        "command_id": command.command_id,
+                        "source_message_id": command.source_message_id,
+                        "observed_at": command.source_observed_at,
+                        "revision": projection.revision + 1,
+                        "actor": deepcopy(command.source_actor),
+                    },
+                )
+                changed = changed or before_business != projection.business_state
+            projection.audit_log.append({
+                "kind": "accepted_business_state" if command.business_state_verdict == "accepted" and reason is None else "rejected_business_state",
+                "field": "business_state",
+                "command_id": command.command_id,
+                "before": business_state_snapshot(before_business),
+                "after": business_state_snapshot(projection.business_state),
+                "observation": command.business_state.model_dump(mode="json"),
+                "reason_codes": [reason] if reason else list(command.business_state_reason_codes),
+                "evidence_message_ids": sorted(command.business_state.evidence_ids()),
+            })
+
         projection.processed_command_ids.append(command.command_id)
         if changed:
             projection.revision += 1
@@ -458,6 +488,7 @@ def projection_from_runtime_record(
             record.get("user_execution_plan")
             or (record.get("event") or {}).get("user_execution_plan")
         ),
+        business_state=deepcopy(record.get("business_state")),
     )
     if record_type == "goal":
         for index, fact in enumerate(record.get("task_facts") or []):
@@ -537,6 +568,7 @@ def clone_projection_for_formation(
         collection_facts=deepcopy(original.collection_facts),
         competing_operations=deepcopy(original.competing_operations),
         user_execution_plan=deepcopy(original.user_execution_plan),
+        business_state=deepcopy(original.business_state),
         lifecycle=original.lifecycle,
         revision=0,
         unresolved_conflict_keys=list(original.unresolved_conflict_keys),
@@ -887,6 +919,7 @@ def _materialized_projection(state: CanonicalTaskProjection) -> dict[str, Any]:
             for field, facts in sorted(state.collection_facts.items())
         },
         "user_execution_plan": deepcopy(state.user_execution_plan),
+        "business_state": deepcopy(state.business_state),
         "lifecycle": state.lifecycle,
         "revision": state.revision,
         "competing_operations": [

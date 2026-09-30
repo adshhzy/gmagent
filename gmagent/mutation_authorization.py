@@ -14,6 +14,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .business_state import BusinessStateObservation
+
 from .group_member_policy import (
     is_human_member,
     member_name,
@@ -151,6 +153,11 @@ class AuthorizedTaskCommand(BaseModel):
     operation_verdicts: list[AuthorizedOperation] = Field(default_factory=list)
     user_execution_plan: dict[str, Any] | None = None
     user_execution_plan_verdict: LifecycleVerdict = "none"
+    business_state: BusinessStateObservation | None = None
+    business_state_verdict: LifecycleVerdict = "none"
+    business_state_reason_codes: list[str] = Field(default_factory=list)
+    source_observed_at: str | None = None
+    source_actor: dict[str, str | None] = Field(default_factory=dict)
     authority_verified: bool = False
     authority_evidence: dict[str, Any] = Field(default_factory=dict)
     eligible_for_reducer: bool = True
@@ -164,6 +171,7 @@ class AuthorizedTaskCommand(BaseModel):
             or self.competing_ops
             or self.lifecycle_verdict in {"accepted", "competing"}
             or self.user_execution_plan_verdict in {"accepted", "competing"}
+            or self.business_state_verdict == "accepted"
         )
 
 
@@ -195,6 +203,7 @@ def compile_mutation_authorization(
     group_members: list[dict[str, Any]],
     identity_resolutions: list[dict[str, Any]] | None = None,
     verified_confirmation_delta_indexes: set[int] | None = None,
+    available_evidence_message_ids: set[str] | None = None,
 ) -> MutationAuthorizationBatch:
     """Compile ordered observations into revisioned reducer commands.
 
@@ -380,6 +389,31 @@ def compile_mutation_authorization(
             if delta.user_execution_plan is not None
             else None
         )
+        business_verdict: LifecycleVerdict = "none"
+        business_reasons: list[str] = []
+        if delta.business_state is not None:
+            available = set({message.id} if available_evidence_message_ids is None else available_evidence_message_ids)
+            if not identity_eligible:
+                business_reasons.append("work_identity_not_proven")
+            if not is_human_member(member) or not (
+                authority_verified
+                or candidate_originator_field_authority
+                or identity_verdict == "new_identity"
+            ):
+                business_reasons.append("business_observation_requires_work_authority")
+            if not delta.business_state.evidence_ids().issubset(available):
+                business_reasons.append("business_evidence_unavailable")
+            # Every changed scalar and gate status needs current-message
+            # evidence. Supporting reason/condition may cite accepted history.
+            changed_items = [
+                item for item in (
+                    delta.business_state.summary, delta.business_state.progress,
+                    delta.business_state.next_step, *delta.business_state.gates, *delta.business_state.changes,
+                ) if item is not None
+            ]
+            if any(message.id not in item.evidence_message_ids for item in changed_items):
+                business_reasons.append("business_update_requires_current_message_evidence")
+            business_verdict = "rejected" if business_reasons else "accepted"
         command_payload = {
             "source_message_id": message.id,
             "source_delta_index": delta_index,
@@ -391,6 +425,7 @@ def compile_mutation_authorization(
             "operation_verdicts": [item.model_dump(mode="json") for item in operation_audit],
             "lifecycle_verdict": lifecycle_verdict,
             "plan_verdict": plan_verdict,
+            "business_state_verdict": business_verdict,
         }
         command_id = _stable_id("command", command_payload)
         command = AuthorizedTaskCommand(
@@ -417,6 +452,12 @@ def compile_mutation_authorization(
             operation_verdicts=operation_audit,
             user_execution_plan=accepted_plan,
             user_execution_plan_verdict=plan_verdict,
+            business_state=deepcopy(delta.business_state),
+            business_state_verdict=business_verdict,
+            business_state_reason_codes=business_reasons,
+            source_observed_at=message.timestamp,
+            source_actor={"id": str((member or {}).get("id") or message.author_id or "") or None,
+                          "name": str((member or {}).get("name") or message.author or "") or None},
             authority_verified=authority_verified,
             authority_evidence={
                 **authority_evidence,

@@ -1,4 +1,7 @@
-import { createStateMapPanel } from "./state-map-panel.js?v=20260820-8";
+import { createStateMapPanel } from "./state-map-panel.js?v=20260911-4";
+import { resolveRequestedGroup, runtimeProblem, RefreshGate, installReplayFrameBridge, configureReplayEmbedding } from "./task-center-state.js?v=20260911-4";
+
+configureReplayEmbedding(window, document.body);
 
 const state = {
   groups: [],
@@ -11,7 +14,11 @@ const state = {
   taskSearch: "",
   filter: "all",
   refreshing: false,
+  runtime: null,
+  runtimeError: "",
+  pinnedSourceId: new URLSearchParams(window.location.search).get("sourceId") || "",
 };
+const refreshGate = new RefreshGate();
 
 const elements = {
   groupCount: document.querySelector("#groupCount"),
@@ -36,27 +43,61 @@ const elements = {
 const stateMapPanel = createStateMapPanel({
   getGroupKey: () => state.groupKey,
   showToast,
+  getSourceId: () => state.pinnedSourceId,
+  canRefresh: () => Boolean(state.runtime && !state.runtimeError),
+  onViewChange: () => queueMicrotask(() => refreshSelectedGroup()),
+  onGraphStatus: renderGraphStatus,
 });
 
 bindEvents();
 await initialize();
+if (new URLSearchParams(window.location.search).get("replayFrame") === "true" && window.parent !== window && state.runtime && !state.runtimeError) {
+  installReplayFrameBridge({ host: window, initialRequestId: new URLSearchParams(window.location.search).get("replayRequestId"),
+    getSourceId: () => state.pinnedSourceId, applyFrame: async frame => {
+    if (!state.groups.some(group => group.groupKey === frame.groupKey)) throw new Error("未知回放群组");
+    if (state.runtimeError) await refreshRuntimeInfo();
+    state.groupKey = frame.groupKey;
+    state.selectedId = "";
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries({ groupKey: frame.groupKey, replayTurn: frame.turn,
+      replayMessageId: frame.messageId, replayRequestId: frame.requestId })) url.searchParams.set(key, String(value));
+    window.history.replaceState({}, "", url);
+    renderGroups();
+    renderHeader();
+    await stateMapPanel.setReplayFrame(frame);
+  } });
+}
 window.setInterval(() => {
   if (elements.autoRefresh.checked) refreshSelectedGroup({ quiet: true });
 }, 5000);
 
 async function initialize() {
   try {
+    await refreshRuntimeInfo();
     const response = await fetchJson("/api/v1/groups");
     state.groups = response.groups || [];
     renderGroups();
     const requested = new URLSearchParams(window.location.search).get("groupKey")?.trim();
-    state.groupKey = state.groups.some((group) => group.groupKey === requested)
-      ? requested
-      : (state.groups[0]?.groupKey || "");
-    if (state.groupKey) await refreshSelectedGroup();
+    const selection = resolveRequestedGroup(state.groups, requested);
+    state.groupKey = selection.groupKey;
+    if (selection.missing) {
+      renderEmptyWorkspace("指定群组不在当前数据源中");
+      elements.groupMeta.textContent = `未找到 ${selection.missing}。没有自动切换到其他群，请核对数据源或从左侧明确选择。`;
+      elements.sourceBanner.className = "source-banner warning";
+      elements.sourceTitle.textContent = "群组未找到 · 未自动切群";
+      elements.sourceDetail.textContent = runtimeLabel();
+      stateMapPanel.reset();
+      stateMapPanel.markStale("指定群组不存在于当前数据源。请核对数据源，或从左侧明确选择一个群组。");
+      return;
+    }
+    if (state.groupKey) await refreshSelectedGroup({ runtimeVerified: true });
     else renderEmptyWorkspace("还没有持久化群组");
   } catch (error) {
-    renderEmptyWorkspace("群组 API 连接失败");
+    renderEmptyWorkspace(state.runtimeError ? "数据源或版本校验未通过" : "群组 API 连接失败");
+    elements.sourceBanner.className = "source-banner warning";
+    elements.sourceTitle.textContent = "已暂停读取";
+    elements.sourceDetail.textContent = error.message;
+    stateMapPanel.markStale(error.message);
     showToast(error.message, "error");
   }
 }
@@ -71,6 +112,10 @@ function bindEvents() {
     if (!button || button.dataset.groupKey === state.groupKey) return;
     state.groupKey = button.dataset.groupKey;
     state.selectedId = "";
+    state.snapshot = null;
+    state.activities = [];
+    state.dispatcher = { available: false, items: [] };
+    refreshGate.reset();
     stateMapPanel.reset();
     setGroupQuery(state.groupKey);
     renderGroups();
@@ -97,18 +142,33 @@ function bindEvents() {
   });
 }
 
-async function refreshSelectedGroup({ quiet = false } = {}) {
-  if (!state.groupKey || state.refreshing) return;
+async function refreshSelectedGroup({ quiet = false, runtimeVerified = false } = {}) {
+  if (!state.groupKey) return;
+  const groupKey = state.groupKey;
+  const view = document.body.classList.contains("map-active") ? "map" : "list";
+  const ticket = refreshGate.begin(`${groupKey}:${view}`);
+  if (!ticket) return;
   state.refreshing = true;
   elements.refreshBtn.disabled = true;
   elements.refreshBtn.textContent = "刷新中…";
   if (!quiet) setSourceLoading();
   try {
-    const encoded = encodeURIComponent(state.groupKey);
+    if (!runtimeVerified) await refreshRuntimeInfo();
+    if (!refreshGate.current(ticket, `${state.groupKey}:${document.body.classList.contains("map-active") ? "map" : "list"}`)) return;
+    if (view === "map") {
+      // Maps consume the committed read-only projection. Hydrating the legacy
+      // /state endpoint may migrate a runtime; dispatcher reads are unnecessary.
+      renderGroups();
+      renderHeader();
+      await stateMapPanel.refresh({ quiet });
+      return;
+    }
+    const encoded = encodeURIComponent(groupKey);
     const [snapshotResult, dispatchResult] = await Promise.allSettled([
       fetchJson(`/api/v1/groups/${encoded}/state`),
       fetchJson(`/api/task-dispatches?groupKey=${encoded}&limit=500`),
     ]);
+    if (!refreshGate.current(ticket, `${state.groupKey}:${document.body.classList.contains("map-active") ? "map" : "list"}`)) return;
     if (snapshotResult.status === "rejected") throw snapshotResult.reason;
     state.snapshot = snapshotResult.value;
     state.dispatcher = dispatchResult.status === "fulfilled"
@@ -121,15 +181,63 @@ async function refreshSelectedGroup({ quiet = false } = {}) {
     renderAll();
     await stateMapPanel.refresh({ quiet });
   } catch (error) {
+    if (!refreshGate.current(ticket, `${state.groupKey}:${document.body.classList.contains("map-active") ? "map" : "list"}`)) return;
     if (!quiet) showToast(`刷新失败：${error.message}`, "error");
     elements.sourceBanner.className = "source-banner warning";
     elements.sourceTitle.textContent = "真实群状态读取失败";
     elements.sourceDetail.textContent = error.message;
+    stateMapPanel.markStale(error.message);
   } finally {
-    state.refreshing = false;
-    elements.refreshBtn.disabled = false;
-    elements.refreshBtn.textContent = "立即刷新";
+    if (ticket.revision === refreshGate.revision) {
+      refreshGate.finish(ticket);
+      state.refreshing = false;
+      elements.refreshBtn.disabled = false;
+      elements.refreshBtn.textContent = "立即刷新";
+    }
   }
+}
+
+async function refreshRuntimeInfo() {
+  let info;
+  try {
+    info = await fetchJson("/api/v1/visualization/info");
+  } catch (error) {
+    state.runtimeError = `无法确认可视化数据源：${error.message}`;
+    throw new Error(state.runtimeError);
+  }
+  const problem = runtimeProblem(info, state.pinnedSourceId);
+  state.runtimeError = problem;
+  if (problem) throw new Error(problem);
+  state.runtime = info;
+  state.pinnedSourceId ||= info.sourceId;
+  const url = new URL(window.location.href);
+  url.searchParams.set("sourceId", state.pinnedSourceId);
+  url.searchParams.set("projection", "1.4");
+  window.history.replaceState({}, "", url);
+  if (info.readOnlyPreview) {
+    // This deployment intentionally exposes visualization only, without agent
+    // runtime restoration, writes, dispatchers or model calls.
+    const listTab = document.querySelector('[data-view="list"]');
+    if (listTab) { listTab.disabled = true; listTab.title = "当前为只读脑图预览，协作流请使用完整服务"; }
+    if (!document.body.classList.contains("map-active")) document.querySelector('[data-view="map"]')?.click();
+    document.querySelectorAll('.sidebar-footer a, #openChatLink').forEach((link) => link.classList.add("hidden"));
+  }
+}
+
+function runtimeLabel() {
+  const info = state.runtime;
+  return info ? `${info.readOnlyPreview ? "原库只读预览" : "已提交状态"} · ${info.storageKind} ${info.sourceId} · 前端 ${info.frontendVersion} · 投影 ${info.projectionVersion} · 构建 ${info.buildId}` : "数据源尚未验证";
+}
+
+function renderGraphStatus({ payload, error, stale, checkedAt } = {}) {
+  if (payload?.groupKey && payload.groupKey !== state.groupKey) return;
+  const problem = payload?.runtime ? runtimeProblem(payload.runtime, state.pinnedSourceId) : "";
+  if (problem) state.runtimeError = problem;
+  elements.sourceBanner.className = `source-banner${error || stale || problem ? " warning" : ""}`;
+  elements.sourceTitle.textContent = error || stale || problem
+    ? (payload ? "同步未完成 · 仅保留上次成功快照" : "同步未完成 · 暂无可用快照")
+    : "工作轨迹已同步 · 只读投影";
+  elements.sourceDetail.textContent = [problem || error?.message || error, runtimeLabel(), checkedAt ? `检查 ${formatTime(checkedAt)}` : ""].filter(Boolean).join(" · ");
 }
 
 function renderAll() {
@@ -177,13 +285,14 @@ function renderHeader() {
   const group = state.snapshot?.group || selectedGroup() || {};
   elements.groupTitle.textContent = group.displayName || group.groupId || group.groupKey || "未命名群组";
   elements.groupMeta.textContent = [
+    group.platform === "gm-chat-simulator" ? "模拟群聊 · 存量识别结果" : "",
     group.platform,
     group.memberCount != null ? `${group.memberCount} 位成员` : "",
     group.model,
     group.groupKey,
   ].filter(Boolean).join(" · ");
   const isSimulator = group.platform === "gm-chat-simulator";
-  elements.openChatLink.classList.toggle("hidden", !isSimulator);
+  elements.openChatLink.classList.toggle("hidden", !isSimulator || Boolean(state.runtime?.readOnlyPreview));
   if (isSimulator) {
     elements.openChatLink.href = `/chat-simulator?groupKey=${encodeURIComponent(group.groupKey)}`;
   }
@@ -194,18 +303,19 @@ function renderSourceBanner() {
   if (state.dispatcher.available) {
     elements.sourceBanner.className = "source-banner";
     elements.sourceTitle.textContent = "真实数据源已连接";
-    elements.sourceDetail.textContent = `${endpoint} · Dispatcher ${state.dispatcher.service} · ${state.dispatcher.items.length} 条本群派发记录`;
+    elements.sourceDetail.textContent = `${runtimeLabel()} · ${endpoint} · Dispatcher ${state.dispatcher.service} · ${state.dispatcher.items.length} 条本群派发记录`;
   } else {
     elements.sourceBanner.className = "source-banner warning";
     elements.sourceTitle.textContent = "群状态已连接，Dispatcher 暂不可用";
-    elements.sourceDetail.textContent = `${endpoint} 可用；派发库：${state.dispatcher.error || "服务未启动"}`;
+    elements.sourceDetail.textContent = `${runtimeLabel()} · ${endpoint} 可用；派发库：${state.dispatcher.error || "服务未启动"}`;
   }
 }
 
 function setSourceLoading() {
   elements.sourceBanner.className = "source-banner loading";
-  elements.sourceTitle.textContent = "正在刷新真实数据";
-  elements.sourceDetail.textContent = "读取群状态 API 与 Dispatcher 持久化记录";
+  const isMap = document.body.classList.contains("map-active");
+  elements.sourceTitle.textContent = isMap ? "正在核对工作轨迹" : "正在刷新真实数据";
+  elements.sourceDetail.textContent = isMap ? "校验数据源与版本，读取已提交的只读投影" : "读取群状态 API 与 Dispatcher 持久化记录";
 }
 
 function renderSummary() {

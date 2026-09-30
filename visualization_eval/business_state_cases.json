@@ -1,0 +1,310 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "business-state-reading-eval-v1",
+  "provenance": {
+    "kind": "synthetic",
+    "annotationStatus": "draft_requires_human_review",
+    "description": "五个构造场景、八个时间检查点。AI独立编写消息、预期业务事实和呈现要求，再人工构造持久化输入；金标不从投影、brief或评测输出反向生成。验证已接受业务简报、阶段放行、阻塞解除、口语确认、撤回和未开始状态；不是实时意图识别准确率或用户研究。"
+  },
+  "cases": [
+    {
+      "id": "preparation_with_stage_gate",
+      "title": "切换准备照常做，最终上线等验收放行",
+      "tags": ["stage_gate", "preparation_continues", "field_evidence"],
+      "checkpoints": [{
+        "id": "ready_but_release_waiting", "asOfMessageId": "stage_m3",
+        "snapshot": {
+          "group": {"groupKey": "eval_business_stage", "displayName": "CRM切换筹备（构造）"},
+          "messages": [
+            {"id": "stage_m1", "text": "演练跑完是96分钟，容量和回滚也都过了，我们这边继续把切换清单对齐。", "author": "冯凯", "timestamp": "2026-09-01T14:00:00+08:00"},
+            {"id": "stage_m2", "text": "先别拍上线，税率回写那个P0还等外贸区验收组复验，过了才能放行。", "author": "宋然", "timestamp": "2026-09-01T14:05:00+08:00"},
+            {"id": "stage_m3", "text": "明白，准备照常，我等验收通过再约最终上线评审。", "author": "冯凯", "timestamp": "2026-09-01T14:08:00+08:00"}
+          ],
+          "tasks": [{
+            "id": "cutover", "title": "CRM切换", "status": "active", "objective": "完成CRM上线切换", "owner": "冯凯",
+            "evidence_message_ids": ["stage_m1", "stage_m2", "stage_m3"], "updated_from_message_id": "stage_m3",
+            "business_state": {
+              "summary": {"value": "切换演练96分钟，容量和回滚通过，准备工作继续。", "evidence_message_ids": ["stage_m1", "stage_m3"], "provenance": {"source_message_id": "stage_m3"}},
+              "progress": {"value": "in_progress", "evidence_message_ids": ["stage_m3"], "provenance": {"source_message_id": "stage_m3"}},
+              "next_step": {"value": "验收通过后安排最终上线评审。", "evidence_message_ids": ["stage_m3"], "provenance": {"source_message_id": "stage_m3"}},
+              "gates": [{"id": "uat-release", "status": "active", "scope": "stage", "stage": "最终上线",
+                "reason": {"value": "税率回写P0尚未复验通过。", "evidence_message_ids": ["stage_m2"]},
+                "release_condition": {"value": "税率回写P0复验通过。", "evidence_message_ids": ["stage_m2"]},
+                "waiting_for": {"value": "外贸区验收组", "evidence_message_ids": ["stage_m2"]},
+                "evidence_message_ids": ["stage_m2"], "provenance": {"source_message_id": "stage_m2"}}],
+              "commit": {"command_id": "accepted-stage-3", "source_message_id": "stage_m3", "observed_at": "2026-09-01T14:08:00+08:00"}
+            }
+          }]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "cutover", "recordRefs": [{"type": "task", "id": "cutover"}], "evidenceIds": ["stage_m1", "stage_m2", "stage_m3"],
+          "progress": "running", "execution": "not_requested", "owner": "冯凯", "deadline": null,
+          "blocker": {"active": false, "reasonValues": [], "evidenceIds": []},
+          "attention": {"allowedKinds": ["gate"], "requiredAny": ["税率回写P0尚未复验通过。"]},
+          "facts": [
+            {"id": "goal", "field": "objective", "values": ["完成CRM上线切换"], "critical": true, "evidenceIds": []},
+            {"id": "summary", "field": "current_summary", "values": ["切换演练96分钟，容量和回滚通过，准备工作继续。"], "critical": true, "evidenceIds": ["stage_m1", "stage_m3"]},
+            {"id": "progress", "field": "progress", "values": ["running"], "critical": true, "evidenceIds": ["stage_m3"]},
+            {"id": "next", "field": "next_step", "values": ["验收通过后安排最终上线评审。"], "critical": true, "evidenceIds": ["stage_m3"]},
+            {"id": "reason", "field": "gate_reason", "values": ["税率回写P0尚未复验通过。"], "critical": true, "evidenceIds": ["stage_m2"]},
+            {"id": "release", "field": "gate_release_condition", "values": ["税率回写P0复验通过。"], "critical": true, "evidenceIds": ["stage_m2"]},
+            {"id": "waiting", "field": "gate_waiting_for", "values": ["外贸区验收组"], "critical": true, "evidenceIds": ["stage_m2"]}
+          ],
+          "cardFacts": [
+            {"id": "summary", "surface": "summary", "values": ["切换演练96分钟，容量和回滚通过，准备工作继续。"], "summaryLabels": ["当前结论 · 已接受简报"]},
+            {"id": "stage_only", "surface": "attention", "values": ["阶段待放行｜税率回写P0尚未复验通过。"], "attentionLabels": ["阶段待放行"]}
+          ]
+        }]}
+      }]
+    },
+    {
+      "id": "whole_work_blocked_then_resolved",
+      "title": "现场布线因断电暂停，物业复检后恢复",
+      "tags": ["whole_work_blocker", "resolution", "stale_blocker"],
+      "checkpoints": [
+        {
+          "id": "power_unavailable", "asOfMessageId": "power_m1",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_power", "displayName": "会场布线（构造）"},
+            "messages": [{"id": "power_m1", "text": "配电间临时封了，电源接不进来，现场布线只能先停。我下午找物业值班复检，确认能通电再恢复。", "author": "张洁", "timestamp": "2026-09-02T10:00:00+08:00"}],
+            "tasks": [{
+              "id": "wiring", "title": "现场布线", "status": "active", "objective": "完成会场现场布线", "owner": "张洁",
+              "evidence_message_ids": ["power_m1"], "updated_from_message_id": "power_m1",
+              "business_state": {
+                "summary": {"value": "现场布线因配电间封闭暂停。", "evidence_message_ids": ["power_m1"], "provenance": {"source_message_id": "power_m1"}},
+                "progress": {"value": "blocked", "evidence_message_ids": ["power_m1"], "provenance": {"source_message_id": "power_m1"}},
+                "next_step": {"value": "张洁下午联系物业复检。", "evidence_message_ids": ["power_m1"], "provenance": {"source_message_id": "power_m1"}},
+                "gates": [{"id": "power-gate", "status": "active", "scope": "workstream",
+                  "reason": {"value": "配电间封闭，无法接入电源。", "evidence_message_ids": ["power_m1"]},
+                  "release_condition": {"value": "物业复检确认可以通电。", "evidence_message_ids": ["power_m1"]},
+                  "waiting_for": {"value": "物业值班", "evidence_message_ids": ["power_m1"]},
+                  "evidence_message_ids": ["power_m1"], "provenance": {"source_message_id": "power_m1"}}],
+                "commit": {"command_id": "accepted-power-1", "source_message_id": "power_m1", "observed_at": "2026-09-02T10:00:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "wiring", "recordRefs": [{"type": "task", "id": "wiring"}], "evidenceIds": ["power_m1"],
+            "progress": "blocked", "execution": "not_requested", "owner": "张洁", "deadline": null,
+            "blocker": {"active": true, "reasonValues": ["配电间封闭，无法接入电源。"], "evidenceIds": ["power_m1"]},
+            "attention": {"allowedKinds": ["gate"], "requiredAny": ["配电间封闭，无法接入电源。"]},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["完成会场现场布线"], "critical": true, "evidenceIds": []},
+              {"id": "summary", "field": "current_summary", "values": ["现场布线因配电间封闭暂停。"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "progress", "field": "progress", "values": ["blocked"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "next", "field": "next_step", "values": ["张洁下午联系物业复检。"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "blocker", "field": "blocking_reason", "values": ["配电间封闭，无法接入电源。"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "gate", "field": "gate_reason", "values": ["配电间封闭，无法接入电源。"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "release", "field": "gate_release_condition", "values": ["物业复检确认可以通电。"], "critical": true, "evidenceIds": ["power_m1"]},
+              {"id": "waiting", "field": "gate_waiting_for", "values": ["物业值班"], "critical": true, "evidenceIds": ["power_m1"]}
+            ],
+            "cardFacts": [
+              {"id": "summary", "surface": "summary", "values": ["现场布线因配电间封闭暂停。"], "summaryLabels": ["当前结论 · 已接受简报"]},
+              {"id": "blocker", "surface": "attention", "values": ["推进条件｜配电间封闭，无法接入电源。"], "attentionLabels": ["推进条件"]}
+            ]
+          }]}
+        },
+        {
+          "id": "power_restored", "asOfMessageId": "power_m2",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_power", "displayName": "会场布线（构造）"},
+            "messages": [
+              {"id": "power_m1", "text": "配电间临时封了，电源接不进来，现场布线只能先停。我下午找物业值班复检，确认能通电再恢复。", "author": "张洁", "timestamp": "2026-09-02T10:00:00+08:00"},
+              {"id": "power_m2", "text": "物业刚复检完，通电正常了，我们已经重新开工，接下来把舞台这段走线补完。", "author": "张洁", "timestamp": "2026-09-02T15:20:00+08:00"}
+            ],
+            "tasks": [{
+              "id": "wiring", "title": "现场布线", "status": "active", "objective": "完成会场现场布线", "owner": "张洁",
+              "evidence_message_ids": ["power_m1", "power_m2"], "updated_from_message_id": "power_m2",
+              "business_state": {
+                "summary": {"value": "物业复检通过，通电恢复，现场布线已重新开工。", "evidence_message_ids": ["power_m2"], "provenance": {"source_message_id": "power_m2"}},
+                "progress": {"value": "in_progress", "evidence_message_ids": ["power_m2"], "provenance": {"source_message_id": "power_m2"}},
+                "next_step": {"value": "补完舞台区域走线。", "evidence_message_ids": ["power_m2"], "provenance": {"source_message_id": "power_m2"}},
+                "gates": [{"id": "power-gate", "status": "resolved", "scope": "workstream",
+                  "reason": {"value": "物业复检确认通电恢复。", "evidence_message_ids": ["power_m2"]},
+                  "evidence_message_ids": ["power_m2"], "provenance": {"source_message_id": "power_m2"}}],
+                "commit": {"command_id": "accepted-power-2", "source_message_id": "power_m2", "observed_at": "2026-09-02T15:20:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "wiring", "recordRefs": [{"type": "task", "id": "wiring"}], "evidenceIds": ["power_m1", "power_m2"],
+            "progress": "running", "execution": "not_requested", "owner": "张洁", "deadline": null,
+            "blocker": {"active": false, "reasonValues": [], "evidenceIds": []},
+            "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["完成会场现场布线"], "critical": true, "evidenceIds": []},
+              {"id": "summary", "field": "current_summary", "values": ["物业复检通过，通电恢复，现场布线已重新开工。"], "critical": true, "evidenceIds": ["power_m2"]},
+              {"id": "progress", "field": "progress", "values": ["running"], "critical": true, "evidenceIds": ["power_m2"]},
+              {"id": "next", "field": "next_step", "values": ["补完舞台区域走线。"], "critical": true, "evidenceIds": ["power_m2"]}
+            ],
+            "cardFacts": [{"id": "summary", "surface": "summary", "values": ["物业复检通过，通电恢复，现场布线已重新开工。"], "summaryLabels": ["当前结论 · 已接受简报"]}]
+          }]}
+        }
+      ]
+    },
+    {
+      "id": "acknowledgement_does_not_replace_summary",
+      "title": "最后一句收到，不应盖掉已经确认的讨论结论",
+      "tags": ["acknowledgement", "summary_stability", "provenance"],
+      "checkpoints": [
+        {
+          "id": "substantive_update", "asOfMessageId": "ack_m1",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_ack", "displayName": "圆桌嘉宾筹备（构造）"},
+            "messages": [{"id": "ack_m1", "text": "三个嘉宾都确认能来，主持提纲还在改，我明天把开场和追问问题补给大家。", "author": "苏晴", "timestamp": "2026-09-03T16:00:00+08:00"}],
+            "tasks": [{"id": "roundtable", "title": "圆桌准备", "status": "active", "objective": "完成圆桌嘉宾与主持安排", "owner": "苏晴",
+              "evidence_message_ids": ["ack_m1"], "updated_from_message_id": "ack_m1",
+              "business_state": {
+                "summary": {"value": "三位嘉宾已确认，主持提纲仍在修改。", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "progress": {"value": "in_progress", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "next_step": {"value": "苏晴明天补充开场与追问问题。", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "gates": [], "commit": {"command_id": "accepted-ack-1", "source_message_id": "ack_m1", "observed_at": "2026-09-03T16:00:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "roundtable", "recordRefs": [{"type": "task", "id": "roundtable"}], "evidenceIds": ["ack_m1"],
+            "progress": "running", "execution": "not_requested", "owner": "苏晴", "deadline": null,
+            "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["完成圆桌嘉宾与主持安排"], "critical": true, "evidenceIds": []},
+              {"id": "summary", "field": "current_summary", "values": ["三位嘉宾已确认，主持提纲仍在修改。"], "critical": true, "evidenceIds": ["ack_m1"]},
+              {"id": "next", "field": "next_step", "values": ["苏晴明天补充开场与追问问题。"], "critical": true, "evidenceIds": ["ack_m1"]}
+            ],
+            "cardFacts": [{"id": "summary", "surface": "summary", "values": ["三位嘉宾已确认，主持提纲仍在修改。"], "summaryLabels": ["当前结论 · 已接受简报"]}]
+          }]}
+        },
+        {
+          "id": "after_acknowledgement", "asOfMessageId": "ack_m2",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_ack", "displayName": "圆桌嘉宾筹备（构造）"},
+            "messages": [
+              {"id": "ack_m1", "text": "三个嘉宾都确认能来，主持提纲还在改，我明天把开场和追问问题补给大家。", "author": "苏晴", "timestamp": "2026-09-03T16:00:00+08:00"},
+              {"id": "ack_m2", "text": "收到。", "author": "林晨", "timestamp": "2026-09-03T16:02:00+08:00"}
+            ],
+            "tasks": [{"id": "roundtable", "title": "圆桌准备", "status": "active", "objective": "完成圆桌嘉宾与主持安排", "owner": "苏晴",
+              "evidence_message_ids": ["ack_m1", "ack_m2"], "updated_from_message_id": "ack_m2",
+              "business_state": {
+                "summary": {"value": "三位嘉宾已确认，主持提纲仍在修改。", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "progress": {"value": "in_progress", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "next_step": {"value": "苏晴明天补充开场与追问问题。", "evidence_message_ids": ["ack_m1"], "provenance": {"source_message_id": "ack_m1"}},
+                "gates": [], "commit": {"command_id": "accepted-ack-1", "source_message_id": "ack_m1", "observed_at": "2026-09-03T16:00:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "roundtable", "recordRefs": [{"type": "task", "id": "roundtable"}], "evidenceIds": ["ack_m1", "ack_m2"],
+            "progress": "running", "execution": "not_requested", "owner": "苏晴", "deadline": null,
+            "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["完成圆桌嘉宾与主持安排"], "critical": true, "evidenceIds": []},
+              {"id": "summary", "field": "current_summary", "values": ["三位嘉宾已确认，主持提纲仍在修改。"], "critical": true, "evidenceIds": ["ack_m1"]},
+              {"id": "next", "field": "next_step", "values": ["苏晴明天补充开场与追问问题。"], "critical": true, "evidenceIds": ["ack_m1"]}
+            ],
+            "cardFacts": [{"id": "summary", "surface": "summary", "values": ["三位嘉宾已确认，主持提纲仍在修改。"], "summaryLabels": ["当前结论 · 已接受简报"]}]
+          }]}
+        }
+      ]
+    },
+    {
+      "id": "withdrawn_evidence_is_not_trusted",
+      "title": "供应商交期消息撤回后，旧结论不能继续当作事实",
+      "tags": ["withdrawal", "unsupported_state", "evidence_availability"],
+      "checkpoints": [
+        {
+          "id": "delivery_recorded", "asOfMessageId": "delivery_m1",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_withdrawal", "displayName": "测试机交付（构造）"},
+            "messages": [
+              {"id": "delivery_m0", "text": "这批测试机的到货麻烦你盯一下。", "author": "陆川", "timestamp": "2026-09-04T09:00:00+08:00"},
+              {"id": "delivery_m1", "text": "刚电话确认了，10台周四送到，我到时候收货核一下序列号。", "author": "阿青", "timestamp": "2026-09-04T09:10:00+08:00"}
+            ],
+            "tasks": [{"id": "delivery", "title": "测试机到货", "status": "active", "objective": "落实测试机到货",
+              "evidence_message_ids": ["delivery_m0", "delivery_m1"], "updated_from_message_id": "delivery_m1",
+              "business_state": {
+                "summary": {"value": "供应商确认10台测试机周四送到。", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "progress": {"value": "in_progress", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "next_step": {"value": "周四收货后核对序列号。", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "gates": [], "commit": {"command_id": "accepted-delivery-1", "source_message_id": "delivery_m1", "observed_at": "2026-09-04T09:10:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "delivery", "recordRefs": [{"type": "task", "id": "delivery"}], "evidenceIds": ["delivery_m0", "delivery_m1"],
+            "progress": "running", "execution": "not_requested", "owner": null, "deadline": null,
+            "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["落实测试机到货"], "critical": true, "evidenceIds": ["delivery_m0"]},
+              {"id": "summary", "field": "current_summary", "values": ["供应商确认10台测试机周四送到。"], "critical": true, "evidenceIds": ["delivery_m1"]},
+              {"id": "next", "field": "next_step", "values": ["周四收货后核对序列号。"], "critical": true, "evidenceIds": ["delivery_m1"]}
+            ],
+            "cardFacts": [{"id": "summary", "surface": "summary", "values": ["供应商确认10台测试机周四送到。"], "summaryLabels": ["当前结论 · 已接受简报"]}]
+          }]}
+        },
+        {
+          "id": "delivery_evidence_withdrawn", "asOfMessageId": "delivery_m2",
+          "snapshot": {
+            "group": {"groupKey": "eval_business_withdrawal", "displayName": "测试机交付（构造）"},
+            "messages": [
+              {"id": "delivery_m0", "text": "这批测试机的到货麻烦你盯一下。", "author": "陆川", "timestamp": "2026-09-04T09:00:00+08:00"},
+              {"id": "delivery_m1", "text": "刚电话确认了，10台周四送到，我到时候收货核一下序列号。", "author": "阿青", "timestamp": "2026-09-04T09:10:00+08:00", "metadata": {"lifecycleStatus": "withdrawn"}},
+              {"id": "delivery_m2", "text": "刚才发的是上一批，时间弄错了，等我重新确认。", "author": "阿青", "timestamp": "2026-09-04T09:15:00+08:00"}
+            ],
+            "tasks": [{"id": "delivery", "title": "测试机到货", "status": "active", "objective": "落实测试机到货",
+              "evidence_message_ids": ["delivery_m0", "delivery_m1", "delivery_m2"], "updated_from_message_id": "delivery_m2",
+              "business_state": {
+                "summary": {"value": "供应商确认10台测试机周四送到。", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "progress": {"value": "in_progress", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "next_step": {"value": "周四收货后核对序列号。", "evidence_message_ids": ["delivery_m1"], "provenance": {"source_message_id": "delivery_m1"}},
+                "gates": [], "commit": {"command_id": "accepted-delivery-1", "source_message_id": "delivery_m1", "observed_at": "2026-09-04T09:10:00+08:00"}
+              }
+            }]
+          },
+          "gold": {"claimCoverage": "closed_world", "workstreams": [{
+            "id": "delivery", "recordRefs": [{"type": "task", "id": "delivery"}], "evidenceIds": ["delivery_m0", "delivery_m2"],
+            "progress": "unknown", "execution": "not_requested", "owner": null, "deadline": null,
+            "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["unknown"], "requiredAny": []},
+            "facts": [
+              {"id": "goal", "field": "objective", "values": ["落实测试机到货"], "critical": true, "evidenceIds": ["delivery_m0"]},
+              {"id": "progress", "field": "progress", "values": ["unknown"], "critical": true, "evidenceIds": ["delivery_m2"]}
+            ],
+            "cardFacts": [{"id": "correction", "surface": "summary", "values": ["刚才发的是上一批，时间弄错了，等我重新确认。"], "summaryLabels": ["最近关联原话"]}]
+          }]}
+        }
+      ]
+    },
+    {
+      "id": "explicit_not_started",
+      "title": "明确还没开始做，与系统不知道进展不是一回事",
+      "tags": ["not_started", "progress_fidelity"],
+      "checkpoints": [{
+        "id": "before_first_draft", "asOfMessageId": "training_m1",
+        "snapshot": {
+          "group": {"groupKey": "eval_business_not_started", "displayName": "培训准备（构造）"},
+          "messages": [{"id": "training_m1", "text": "培训课件我还没开始做，周五上午先整理大纲。", "author": "刘敏", "timestamp": "2026-09-03T10:00:00+08:00"}],
+          "tasks": [{"id": "training", "title": "培训课件", "status": "active", "objective": "制作培训课件", "owner": "刘敏",
+            "evidence_message_ids": ["training_m1"], "updated_from_message_id": "training_m1",
+            "business_state": {
+              "summary": {"value": "培训课件尚未开始制作。", "evidence_message_ids": ["training_m1"], "provenance": {"source_message_id": "training_m1"}},
+              "progress": {"value": "not_started", "evidence_message_ids": ["training_m1"], "provenance": {"source_message_id": "training_m1"}},
+              "next_step": {"value": "周五上午整理课件大纲。", "evidence_message_ids": ["training_m1"], "provenance": {"source_message_id": "training_m1"}},
+              "gates": [], "commit": {"command_id": "accepted-training-1", "source_message_id": "training_m1", "observed_at": "2026-09-03T10:00:00+08:00"}
+            }
+          }]
+        },
+        "gold": {"claimCoverage": "closed_world", "workstreams": [{
+          "id": "training", "recordRefs": [{"type": "task", "id": "training"}], "evidenceIds": ["training_m1"],
+          "progress": "not_started", "execution": "not_requested", "owner": "刘敏", "deadline": null,
+          "blocker": {"active": false, "reasonValues": [], "evidenceIds": []}, "attention": {"allowedKinds": ["progress"], "requiredAny": []},
+          "facts": [
+            {"id": "goal", "field": "objective", "values": ["制作培训课件"], "critical": true, "evidenceIds": []},
+            {"id": "summary", "field": "current_summary", "values": ["培训课件尚未开始制作。"], "critical": true, "evidenceIds": ["training_m1"]},
+            {"id": "progress", "field": "progress", "values": ["not_started"], "critical": true, "evidenceIds": ["training_m1"]},
+            {"id": "next", "field": "next_step", "values": ["周五上午整理课件大纲。"], "critical": true, "evidenceIds": ["training_m1"]}
+          ],
+          "cardFacts": [{"id": "summary", "surface": "summary", "values": ["培训课件尚未开始制作。"], "summaryLabels": ["当前结论 · 已接受简报"]}]
+        }]}
+      }]
+    }
+  ]
+}
