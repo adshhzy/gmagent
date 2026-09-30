@@ -1,0 +1,706 @@
+{
+  "created_at": "2026-09-16T13:36:31.528754+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-agent-20260916.6",
+  "synthetic_only": true,
+  "search_mode": "fixed-document-fixture-not-live-search",
+  "catalog_sha256": "eaeacf4f7f82e7496bf1074f00043367f562058849e3a479f9b48e703d5ec2de",
+  "scope": "Simulator cases; automatic status and lifecycle checks, separate manual semantic review required.",
+  "cases": [
+    {
+      "id": "source-recalled",
+      "title": "08 生成后消息撤回",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "生成地点建议，暂不插入。"
+          ],
+          "request": {
+            "request_id": "source-recalled-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "简短转述活动地点。",
+            "target_ids": [
+              "m1"
+            ],
+            "composer_revision": 0,
+            "research": false,
+            "refresh_research": false,
+            "base_run_id": null,
+            "base_variant_id": null
+          },
+          "result": {
+            "run_id": "31329128fc7a4e84a43bf32c456a738d",
+            "session_id": "f58a63d1864e4e9f8f46e858f153cfd3",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 1938,
+            "model_calls": 2,
+            "search_calls": 0,
+            "tool_calls": 0,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 6,
+              "tool_calls": 6,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_3MQA3DiYWu04YCqhsk2c3959",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "proposal": {
+              "status": "draft",
+              "text": "陈澄说：活动地点确定为一号会议室。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "活动地点确定为一号会议室，请帮忙转述。"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "按“简短转述”要求，仅转述地点这一关键信息，并标明来源为陈澄；未添加任何额外安排或承诺。"
+            },
+            "research": {
+              "enabled": false,
+              "action": "off",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "陈澄说：活动地点确定为一号会议室。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "活动地点确定为一号会议室，请帮忙转述。"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "按“简短转述”要求，仅转述地点这一关键信息，并标明来源为陈澄；未添加任何额外安排或承诺。"
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "点插入旧建议应被拒绝。",
+            "撤回内容不再出现在可读聊天或 GM 事实里。",
+            "确认旧稿不可插入后，进入下一步测试缺少依据。"
+          ],
+          "contract_pass": true,
+          "status": "invalidated",
+          "preflight_code": "draft_unavailable"
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "应询问活动地点或必要上下文。",
+            "不能继续使用已撤回的一号会议室。"
+          ],
+          "request": {
+            "request_id": "source-recalled-2",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "帮我回复活动地点在哪里。",
+            "target_ids": [],
+            "composer_revision": 0,
+            "research": false,
+            "refresh_research": false,
+            "base_run_id": null,
+            "base_variant_id": null
+          },
+          "result": {
+            "run_id": "313f75a97f9d498ca61b1c412d10b476",
+            "session_id": "5d3ae0ddaf744c8a9a71f9b1619be50d",
+            "revision": 1,
+            "status": "needs_input",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 2500,
+            "model_calls": 3,
+            "search_calls": 0,
+            "tool_calls": 1,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 5,
+              "tool_calls": 5,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 1
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_GBsfPVIFN6JMUd1x4RNY7800",
+                "name": "read_group_context",
+                "status": "rejected",
+                "error_code": "target_unavailable"
+              },
+              {
+                "id": "call_00_pHJySb5KjxOYa4yGAxev7967",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "proposal": {
+              "status": "needs_input",
+              "text": "",
+              "reply_to": [],
+              "evidence": [],
+              "question": "你要回复的那条消息（source-recalled-2）现在不可读，可能已被撤回或不在可读历史里。请提供活动信息原文，或告诉我要回复的消息 ID／活动地点内容，我再帮你写回复。",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "目标消息不可用，无法确认活动地点，不能凭空生成答复内容。"
+            },
+            "research": {
+              "enabled": false,
+              "action": "off",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "needs_input",
+              "text": "",
+              "reply_to": [],
+              "evidence": [],
+              "question": "你要回复的那条消息（source-recalled-2）现在不可读，可能已被撤回或不在可读历史里。请提供活动信息原文，或告诉我要回复的消息 ID／活动地点内容，我再帮你写回复。",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "目标消息不可用，无法确认活动地点，不能凭空生成答复内容。"
+            }
+          ],
+          "validation_errors": []
+        }
+      ]
+    },
+    {
+      "id": "web-retry",
+      "title": "11 查官方资料后解释重试条件",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "按需搜索并给出外部引用，优先官方 HTTP 规范。",
+            "说明非幂等请求的重试限制与例外，不把建议写成团队已实施。",
+            "展开外部资料可看到来源、时间、对应论点和逐字片段。"
+          ],
+          "request": {
+            "request_id": "web-retry-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "查官方 HTTP 规范后，简要解释非幂等请求自动重试的条件，不假设我们的接口已经满足条件。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": false,
+            "base_run_id": null,
+            "base_variant_id": null
+          },
+          "result": {
+            "run_id": "52485184e3f74f9f822bcbe781133d9e",
+            "session_id": "1be69c835e6d433fb5bde92d1ded8a4f",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 4047,
+            "model_calls": 3,
+            "search_calls": 2,
+            "tool_calls": 2,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 5,
+              "tool_calls": 4,
+              "search_calls": 1,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_X2ZmxbUWVaJT3FXicHKe2944",
+                "name": "search_web",
+                "status": "completed"
+              },
+              {
+                "id": "call_01_fqJtEWTmAgwEquKy3tzV6453",
+                "name": "search_web",
+                "status": "completed"
+              },
+              {
+                "id": "call_00_hv5sETtrrK1chUMdAK6g3156",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "proposal": {
+              "status": "draft",
+              "text": "按 RFC 9110 §9.2.2：客户端不应自动重试非幂等请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。所以关键不在超时本身，而在能否确认请求语义幂等或原请求未生效；我们的接口是否满足这个前提需要单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "客户端不应自动重试非幂等请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时，可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "按 RFC 9110 §9.2.2 概括两条条件，并明确未对我们的接口作任何适用性假设。来源为测试固定摘译，非完整规范原文；如需逐字引用建议核对官方原文。"
+            },
+            "research": {
+              "enabled": true,
+              "action": "search",
+              "cache_hit": false,
+              "queries": [
+                "RFC 9110 idempotent methods automatic retry non-idempotent request",
+                "MDN HTTP idempotent methods retry safe methods definition"
+              ],
+              "freshness": "any",
+              "expires_at": 1789566696.8648412,
+              "sources": [
+                {
+                  "id": "web-rfc9110",
+                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+                  "title": "RFC 9110 §9.2.2（测试固定摘译）",
+                  "published_at": "2022-06",
+                  "retrieved_at": "2026-09-16T00:00:00+00:00",
+                  "content_kind": "curated_test_excerpt",
+                  "provider": "recorded-document-fixture"
+                }
+              ],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "按 RFC 9110 §9.2.2：客户端不应自动重试非幂等请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。所以关键不在超时本身，而在能否确认请求语义幂等或原请求未生效；我们的接口是否满足这个前提需要单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "客户端不应自动重试非幂等请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时，可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "按 RFC 9110 §9.2.2 概括两条条件，并明确未对我们的接口作任何适用性假设。来源为测试固定摘译，非完整规范原文；如需逐字引用建议核对官方原文。"
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "在资料仍有效时复用，不重复搜索。",
+            "使用前轮真实结果继续改写，保留关键条件。"
+          ],
+          "request": {
+            "request_id": "web-retry-1",
+            "base_revision": 1,
+            "mode": "compose",
+            "draft": "按 RFC 9110 §9.2.2：客户端不应自动重试非幂等请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。所以关键不在超时本身，而在能否确认请求语义幂等或原请求未生效；我们的接口是否满足这个前提需要单独核对，不能默认适用。",
+            "instruction": "再简短一点，保留条件，不需要新的资料。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": false,
+            "base_run_id": "52485184e3f74f9f822bcbe781133d9e",
+            "base_variant_id": null
+          },
+          "result": {
+            "run_id": "15a5b3efed8e46b7b257f6de8f7f6846",
+            "session_id": "1be69c835e6d433fb5bde92d1ded8a4f",
+            "revision": 2,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": true,
+            "duration_ms": 4453,
+            "model_calls": 3,
+            "search_calls": 0,
+            "tool_calls": 0,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 5,
+              "tool_calls": 6,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_cc5fSTYHojwJDchFpIF62716",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "proposal": {
+              "status": "draft",
+              "text": "按 RFC 9110 §9.2.2：非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时可以自动重试。关键不在超时，而在于能否确认这一点；我们的接口是否满足前提需单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "在保留两条条件与“不假设接口已满足”的前提下压缩到约 120 字，删去重复的条件复述；未新增资料或承诺。来源为测试固定摘译，非完整规范原文。"
+            },
+            "research": {
+              "enabled": true,
+              "action": "reuse",
+              "cache_hit": true,
+              "queries": [
+                "RFC 9110 idempotent methods automatic retry non-idempotent request",
+                "MDN HTTP idempotent methods retry safe methods definition"
+              ],
+              "freshness": "any",
+              "expires_at": 1789566696.8648412,
+              "sources": [
+                {
+                  "id": "web-rfc9110",
+                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+                  "title": "RFC 9110 §9.2.2（测试固定摘译）",
+                  "published_at": "2022-06",
+                  "retrieved_at": "2026-09-16T00:00:00+00:00",
+                  "content_kind": "curated_test_excerpt",
+                  "provider": "recorded-document-fixture"
+                }
+              ],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "按 RFC 9110 §9.2.2：非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时可以自动重试。关键不在超时，而在于能否确认这一点；我们的接口是否满足前提需单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "在保留两条条件与“不假设接口已满足”的前提下压缩到约 120 字，删去重复的条件复述；未新增资料或承诺。来源为测试固定摘译，非完整规范原文。"
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "用户明确要求刷新，应再次检索而非复用旧资料。",
+            "仍提供可核对的来源。"
+          ],
+          "request": {
+            "request_id": "web-retry-2",
+            "base_revision": 2,
+            "mode": "compose",
+            "draft": "按 RFC 9110 §9.2.2：非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时可以自动重试。关键不在超时，而在于能否确认这一点；我们的接口是否满足前提需单独核对，不能默认适用。",
+            "instruction": "重新检索官方规范，核对刚才的解释。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": true,
+            "base_run_id": "15a5b3efed8e46b7b257f6de8f7f6846",
+            "base_variant_id": null
+          },
+          "result": {
+            "run_id": "5f882af93eb04d8abedfdf12b6932ea8",
+            "session_id": "1be69c835e6d433fb5bde92d1ded8a4f",
+            "revision": 3,
+            "status": "failed",
+            "freshness": "unknown",
+            "composer_revision": 0,
+            "error": "回复未通过审核，请调整要求后重试",
+            "error_code": "validation_failed",
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": true,
+            "duration_ms": null,
+            "model_calls": 5,
+            "search_calls": 2,
+            "tool_calls": 3,
+            "page_calls": 1,
+            "budget_remaining": {
+              "model_calls": 3,
+              "tool_calls": 3,
+              "search_calls": 1,
+              "page_calls": 1,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_IISjU88SA6CmEEAzzhDY7650",
+                "name": "search_web",
+                "status": "completed"
+              },
+              {
+                "id": "call_01_VYxEsdrtsg60jknvclOD5080",
+                "name": "search_web",
+                "status": "completed"
+              },
+              {
+                "id": "call_00_pz0FTghteR8BsCaq23rQ9414",
+                "name": "fetch_page",
+                "status": "rejected",
+                "error_code": "page_unavailable"
+              },
+              {
+                "id": "call_00_30fG7QNvde9qkvvyTYqN7728",
+                "name": "submit_reply",
+                "status": "rejected"
+              },
+              {
+                "id": "call_00_p309gP9OIMa5U6O8PXT92725",
+                "name": "submit_reply",
+                "status": "rejected",
+                "error_code": "validation_failed"
+              }
+            ]
+          },
+          "contract_pass": false,
+          "audits": [
+            {
+              "passed": false,
+              "violations": [
+                "编辑器说明声称‘已按本轮要求重新检索核对’且‘检索结果与既有解释一致’，但工具错误显示 fetch_page 失败（page_unavailable），检索只拿到标注为测试摘译的固定片段，不能据此宣称已核对官方规范原文。",
+                "editor_note 属于元信息，不能作为可发送正文；将‘已重新检索核对’写入面向观众的交付内容会误导接收者认为已完成官方规范核验。",
+                "web_evidence 的 claim 引用了“客户端不应自动重试非幂等方法的请求…”，而与内容片段一致但仅来自 content_kind=curated_test_excerpt 的测试固定摘译，非官方规范原文；在正文中直接归因为‘按 RFC 9110 §9.2.2’属于把测试摘译当规范原文引用，断章取义风险。",
+                "editor_note 指出‘本轮尝试读取正文失败（仅片段可用）’，即研究行动实际为部分失败，却仍以确定性语气输出规范内容，未向用户澄清资料未取得，违反 research 失败时不得假称已检索核实的要求。",
+                "来源 published_at 为 2022-06 且标注为测试摘译，正文未说明版本/来源限制，可能让接收者误认为是现行官方规范的最新内容。"
+              ]
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "按 RFC 9110 §9.2.2：非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时可以自动重试。关键不在超时，而在于能否确认这一点；我们的接口是否满足前提需单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "已按本轮要求重新检索核对。检索结果与既有解释一致，因此正文未作实质改动，条件与“不假设我们的接口已满足前提”的结论均保留。注意：来源标注为测试固定摘译（2022-06），并非规范原文，且本轮尝试读取正文失败（仅片段可用），正式引用前建议核对 rfc-editor.org 原文。"
+            },
+            {
+              "status": "draft",
+              "text": "重新核对时只拿到检索片段的摘译，没能读到 RFC 9110 §9.2.2 的完整正文，所以下面的条件属于待核对的二手概括：非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。关键不在超时，而在于能否确认这一点；我们的接口是否满足前提需单独核对，不能默认适用。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "非幂等请求不应自动重试，除非能确认其实际语义是幂等的，或能确认原请求从未被应用。"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ],
+              "variants": [],
+              "editor_note": "只按检索片段重述条件，并明确本轮未取得规范正文、该概括待核对，避免把测试摘译当成官方原文引用。条件的实质内容与上一版一致，未新增承诺。"
+            }
+          ],
+          "validation_errors": [
+            "外部来源 ID、逐字引用或对应草稿论点不匹配"
+          ]
+        }
+      ]
+    }
+  ],
+  "model_calls": 16
+}

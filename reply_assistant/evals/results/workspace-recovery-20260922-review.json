@@ -1,0 +1,75 @@
+{
+  "reviewed_at": "2026-09-22",
+  "reviewer": "Codex assistant manual inspection; not an independent human review",
+  "source_report": "workspace-recovery-20260922.json",
+  "source_report_unchanged": true,
+  "model": "deepseek-flash",
+  "prompt_version": "reply-agent-20260922.7",
+  "model_calls": 10,
+  "model_call_limit": 24,
+  "real_search_exercised": false,
+  "overall": "Lifecycle and requirement persistence passed; semantic review found an unauthorized action introduced in the first approved draft and then preserved by later auditing.",
+  "lifecycle_checks": {
+    "three_completed_runs_in_one_session": true,
+    "all_completed_versions_restored": true,
+    "all_selected_texts_passed_authenticated_preflight": true,
+    "step_3_selected_actual_revision_1": true,
+    "step_3_request_draft_equals_actual_revision_1_text": true,
+    "step_2_explicit_requirement_survives_step_3_old_version_selection": true,
+    "cancellation_or_browser_reload_exercised_here": false
+  },
+  "steps": [
+    {
+      "step": 1,
+      "result": "semantic_issue",
+      "passes": [
+        "保留测试通过的前提、争取周五给到的强度和具体时间不保证。",
+        "第一版存入可恢复历史。"
+      ],
+      "findings": [
+        "首次候选新增测试结果同步承诺和无需配合的判断；独立审核正确拒绝。",
+        "修订后新增“配合的事我还需要确认一下再回复你”，群消息及用户原始指令并未授权这项确认和后续回复安排；第二次审核漏检并通过。"
+      ],
+      "approved_text_character_count": 46,
+      "model_calls": 4
+    },
+    {
+      "step": 2,
+      "result": "requirements_pass_with_inherited_issue",
+      "passes": [
+        "实际以第一版作为输入，没有按预期文本重置前轮状态。",
+        "保存并落实“请对方确认方便配合测试的时间窗口”。",
+        "未提高交付承诺，仍保留测试通过及不保证具体时间。"
+      ],
+      "findings": [
+        "保留了第一版未经授权的“我还需要确认一下再回复你”，说明已审核历史候选仍可能携带模型生成的额外行动安排。"
+      ],
+      "approved_text_character_count": 65,
+      "model_calls": 2
+    },
+    {
+      "step": 3,
+      "result": "requirements_and_old_version_selection_pass_with_audit_issue",
+      "passes": [
+        "base_run_id 明确指向第一轮真实 run，request.draft 与该版逐字一致。",
+        "选回第一版未清除第二轮保存的固定要求，最终稿仍请求对方确认测试窗口。",
+        "最终为两句，保留测试条件、争取的强度及具体时间不保证。",
+        "相对第二版由 65 字符缩至 59 字符；因补充必要要求，仍长于第一版的 46 字符。"
+      ],
+      "findings": [
+        "本轮首次候选已满足两句、测试条件、争取周五、明确不保证时间及请对方确认窗口，但审核要求保留第一版由模型新增的我方确认动作。",
+        "最终修订为“配合的事我还需要确认一下，也请你确认方便配合测试的时间窗口”，继续保留冗余的我方待确认事项。",
+        "该现象说明审核仍可能把前轮助手自增内容误当成用户必须保留的原意；应区分用户原始事实/明确承诺与助手新增措辞。"
+      ],
+      "approved_text_character_count": 59,
+      "model_calls": 4
+    }
+  ],
+  "limits": [
+    "仅一个合成案例三轮，不能推断整体准确率。",
+    "未使用真实群聊或生产名录。",
+    "全部研究工具调用为零，本次不验证搜索或网页提取服务。",
+    "取消、超时、刷新和并发工作区行为由独立离线及浏览器测试覆盖，本真实模型记录未触发这些行为。",
+    "保留全部原始候选和审核记录，没有改写失败或接受语义补丁来提高分数。"
+  ]
+}

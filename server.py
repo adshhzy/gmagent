@@ -13,6 +13,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from reply_assistant.integration import mount_reply_assistant
 
 from gmagent.api import create_integration_router
 from gmagent.async_processing import AsyncIMProcessingService
@@ -55,7 +56,7 @@ WEB_ROOT = ROOT / "web"
 
 
 def _load_dotenv() -> None:
-    env_path = ROOT / ".env"
+    env_path = Path(os.getenv("GM_AGENT_ENV_FILE") or ROOT / ".env").resolve()
     if not env_path.exists():
         return
     for raw_line in env_path.read_text(encoding="utf-8-sig").splitlines():
@@ -128,6 +129,9 @@ async def app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        reply_service = getattr(_app.state, "reply_assistant", None)
+        if reply_service is not None:
+            await reply_service.stop()
         if async_processing is not None:
             await async_processing.stop()
 
@@ -228,6 +232,7 @@ task_graph_batch_evaluations = TaskGraphBatchEvaluationManager(
 )
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
+mount_reply_assistant(app, core)
 _gm_orchestration_enabled = os.getenv(
     "GM_AGENT_ORCHESTRATION_ENABLED", "true"
 ).lower() not in {"0", "false", "no"}

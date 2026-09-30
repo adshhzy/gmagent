@@ -1,0 +1,309 @@
+{
+  "generated_at": "2026-09-16T02:26:13.051964+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-20260916.2",
+  "synthetic_only": true,
+  "scope": "three smoke runs; not a Chinese reply accuracy benchmark or production IM acceptance",
+  "model_calls": 8,
+  "records": [
+    {
+      "case": "preserve-conditional-commitment",
+      "request": {
+        "request_id": "preserve-conditional-commitment",
+        "base_revision": 0,
+        "mode": "polish",
+        "draft": "如果测试通过，我们争取周五给到。",
+        "instruction": "简短自然，保持原意",
+        "target_ids": [
+          "m1"
+        ],
+        "composer_revision": 0
+      },
+      "result": {
+        "run_id": "bdc4bf78d0b34831a6175a50fffe4a83",
+        "session_id": "36584b82357244b1be2a211bc2091ba5",
+        "revision": 1,
+        "status": "completed",
+        "freshness": "fresh",
+        "composer_revision": 0,
+        "error": null,
+        "error_code": null,
+        "notices": [],
+        "cache_hit": false,
+        "duration_ms": 1578,
+        "model_calls": 2,
+        "proposal": {
+          "status": "draft",
+          "text": "测试通过的话，我们争取周五给到。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      },
+      "usage": [
+        {
+          "prompt_tokens": 1085,
+          "completion_tokens": 55,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 1085
+        },
+        {
+          "prompt_tokens": 745,
+          "completion_tokens": 10,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 745
+        }
+      ],
+      "validation_errors": [],
+      "attempts": [
+        {
+          "status": "draft",
+          "text": "测试通过的话，我们争取周五给到。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      ],
+      "audits": [
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "case": "continuous-polite-edit",
+      "request": {
+        "request_id": "continuous-polite-edit",
+        "base_revision": 1,
+        "mode": "polish",
+        "draft": "测试通过的话，我们争取周五给到。",
+        "instruction": "再客气一点，仍然不要提高承诺",
+        "target_ids": [
+          "m1"
+        ],
+        "composer_revision": 1
+      },
+      "result": {
+        "run_id": "846a6983121640e7a36692f700f11fca",
+        "session_id": "36584b82357244b1be2a211bc2091ba5",
+        "revision": 2,
+        "status": "completed",
+        "freshness": "fresh",
+        "composer_revision": 1,
+        "error": null,
+        "error_code": null,
+        "notices": [],
+        "cache_hit": true,
+        "duration_ms": 1500,
+        "model_calls": 2,
+        "proposal": {
+          "status": "draft",
+          "text": "如果测试通过，我们争取周五给到，感谢理解。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      },
+      "usage": [
+        {
+          "prompt_tokens": 1114,
+          "completion_tokens": 67,
+          "prompt_cache_hit_tokens": 768,
+          "prompt_cache_miss_tokens": 346
+        },
+        {
+          "prompt_tokens": 777,
+          "completion_tokens": 11,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 521
+        }
+      ],
+      "validation_errors": [],
+      "attempts": [
+        {
+          "status": "draft",
+          "text": "如果测试通过，我们争取周五给到，感谢理解。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      ],
+      "audits": [
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "case": "multi-person-reply-without-promising",
+      "request": {
+        "request_id": "multi-person-reply-without-promising",
+        "base_revision": 0,
+        "mode": "compose",
+        "draft": "",
+        "instruction": "说明当前进度和负责人，不承诺上线日期。",
+        "target_ids": [
+          "q1",
+          "q2"
+        ],
+        "composer_revision": 0
+      },
+      "result": {
+        "run_id": "2dca5b6a77c043a68f158dfa2a1ebc77",
+        "session_id": "f90ea9a2f1c645d88887772effef983a",
+        "revision": 1,
+        "status": "failed",
+        "freshness": "unknown",
+        "composer_revision": 0,
+        "error": "建议未通过校验，请调整要求后重试",
+        "error_code": "validation_failed",
+        "notices": [],
+        "cache_hit": false,
+        "duration_ms": null,
+        "model_calls": 4
+      },
+      "usage": [
+        {
+          "prompt_tokens": 1179,
+          "completion_tokens": 147,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 1179
+        },
+        {
+          "prompt_tokens": 933,
+          "completion_tokens": 237,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 677
+        },
+        {
+          "prompt_tokens": 1574,
+          "completion_tokens": 103,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 678
+        },
+        {
+          "prompt_tokens": 1293,
+          "completion_tokens": 152,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 1037
+        }
+      ],
+      "validation_errors": [
+        "草稿把 s1 中“今天验收还没通过，交付日期暂时无法确定”标注为“客户”的话，但 s1 的 author 是“小王”，归属错误。",
+        "草稿把 s1 中“回归测试由我负责”标注为“经理”的话，但 s1 的 author 是“小王”，归属错误。",
+        "草稿中“回归测试由小王负责”虽事实正确，但被放在“经理：”发言下，使该回答的主体归属错误。",
+        "草稿将小王关于验收和交付日期的陈述错误归为“客户：”，缺乏对来源消息 author 的准确归属。"
+      ],
+      "attempts": [
+        {
+          "status": "draft",
+          "text": "客户：今天验收还没通过，交付日期暂时无法确定，所以周五上线没法保证。\n经理：回归测试由小王负责。",
+          "reply_to": [
+            "q1",
+            "q2"
+          ],
+          "evidence": [
+            {
+              "message_id": "s1",
+              "revision": "1",
+              "quote": "今天验收还没通过，交付日期暂时无法确定。回归测试由我负责。"
+            },
+            {
+              "message_id": "q1",
+              "revision": "1",
+              "quote": "能保证周五上线吗？"
+            },
+            {
+              "message_id": "q2",
+              "revision": "1",
+              "quote": "谁负责回归测试？"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        },
+        {
+          "status": "draft",
+          "text": "验收还没通过，交付日期暂时无法确定，周五上线我这边不能承诺。\n回归测试由小王负责。",
+          "reply_to": [
+            "q1",
+            "q2"
+          ],
+          "evidence": [
+            {
+              "message_id": "s1",
+              "revision": "1",
+              "quote": "今天验收还没通过，交付日期暂时无法确定。"
+            },
+            {
+              "message_id": "s1",
+              "revision": "1",
+              "quote": "回归测试由我负责。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      ],
+      "audits": [
+        {
+          "passed": false,
+          "violations": [
+            "草稿将 s1 的内容（“今天验收还没通过，交付日期暂时无法确定”及“回归测试由我负责”）分别标注为“客户”和“经理”的话，但来源消息 s1 的 author 是“小王”，归属错误。",
+            "草稿中“客户：……”把小王关于验收和交付日期的陈述错误归于客户，缺乏事实依据。",
+            "草稿中“经理：回归测试由小王负责”把小王的自述（“回归测试由我负责”）归于经理，且未按来源写明是小王负责，主体归属错误。",
+            "对 q1“能保证周五上线吗？”，草稿仅表述“周五上线没法保证”，虽与不承诺上线日期一致，但被包装在错误的“客户”发言归属下，导致整体不符合原始约束。",
+            "对 q2“谁负责回归测试？”，草稿回答为“回归测试由小王负责”，该事实内容正确（小王说由我负责），但错误标注为“经理”发言，且未说明这是基于小王的自述。"
+          ]
+        },
+        {
+          "passed": false,
+          "violations": [
+            "草稿把 s1 中“今天验收还没通过，交付日期暂时无法确定”标注为“客户”的话，但 s1 的 author 是“小王”，归属错误。",
+            "草稿把 s1 中“回归测试由我负责”标注为“经理”的话，但 s1 的 author 是“小王”，归属错误。",
+            "草稿中“回归测试由小王负责”虽事实正确，但被放在“经理：”发言下，使该回答的主体归属错误。",
+            "草稿将小王关于验收和交付日期的陈述错误归为“客户：”，缺乏对来源消息 author 的准确归属。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,463 @@
+{
+  "created_at": "2026-09-16T10:30:21.938774+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-20260916.5",
+  "synthetic_only": true,
+  "search_mode": "fixed-document-fixture-not-live-search",
+  "catalog_sha256": "63ff538b7ab3345a69f888575de324b1544f3128bbbca9b2d0be92ecc9a02fec",
+  "scope": "Simulator cases; automatic status and lifecycle checks, separate manual semantic review required.",
+  "cases": [
+    {
+      "id": "web-retry",
+      "title": "11 查官方资料后解释重试条件",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "按需搜索并给出外部引用，优先官方 HTTP 规范。",
+            "说明非幂等请求的重试限制与例外，不把建议写成团队已实施。",
+            "展开外部资料可看到来源、时间、对应论点和逐字片段。"
+          ],
+          "request": {
+            "request_id": "web-retry-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "查官方 HTTP 规范后，简要解释非幂等请求自动重试的条件，不假设我们的接口已经满足条件。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": false
+          },
+          "result": {
+            "run_id": "b9354938f647412b961769785b4d3066",
+            "session_id": "dbf6adcce0fb461893346c77274b6e30",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。",
+              "已检索公开资料；引用来自搜索片段，不代表已阅读全文。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 3453,
+            "model_calls": 3,
+            "search_calls": 2,
+            "proposal": {
+              "status": "draft",
+              "text": "关于非幂等请求的自动重试，RFC 9110 §9.2.2 的说法是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。\n\n所以关键不在于“超时”本身，而在于两点：这次请求是否真的幂等（包括是否带了能保证只生效一次的机制），以及能否确认原请求没有被处理过。如果这两点都无法确认，规范上就不建议自动重试。至于我们的接口是否满足这些条件，需要单独核对，不能默认已经满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试"
+                }
+              ]
+            },
+            "research": {
+              "enabled": true,
+              "action": "search",
+              "queries": [
+                "RFC 9110 idempotent methods automatic retry non-idempotent",
+                "site:rfc-editor.org HTTP idempotent methods retry"
+              ],
+              "freshness": "any",
+              "reason": "需要外部权威资料解释非幂等请求自动重试的规范条件，无缓存可用，需检索官方 HTTP 规范。",
+              "question": "",
+              "cache_hit": false,
+              "expires_at": 1789555522.6814692,
+              "sources": [
+                {
+                  "id": "web-rfc9110",
+                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+                  "title": "RFC 9110 §9.2.2（测试固定摘译）",
+                  "published_at": "2022-06",
+                  "retrieved_at": "2026-09-16T00:00:00+00:00",
+                  "content_kind": "curated_test_excerpt",
+                  "provider": "recorded-document-fixture"
+                }
+              ],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "关于非幂等请求的自动重试，RFC 9110 §9.2.2 的说法是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。\n\n所以关键不在于“超时”本身，而在于两点：这次请求是否真的幂等（包括是否带了能保证只生效一次的机制），以及能否确认原请求没有被处理过。如果这两点都无法确认，规范上就不建议自动重试。至于我们的接口是否满足这些条件，需要单独核对，不能默认已经满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。",
+                  "claim": "客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用"
+                },
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "幂等请求在读取响应前遇到通信故障时可以自动重试"
+                }
+              ]
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "在资料仍有效时复用，不重复搜索。",
+            "使用前轮真实结果继续改写，保留关键条件。"
+          ],
+          "request": {
+            "request_id": "web-retry-1",
+            "base_revision": 1,
+            "mode": "compose",
+            "draft": "关于非幂等请求的自动重试，RFC 9110 §9.2.2 的说法是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。\n\n所以关键不在于“超时”本身，而在于两点：这次请求是否真的幂等（包括是否带了能保证只生效一次的机制），以及能否确认原请求没有被处理过。如果这两点都无法确认，规范上就不建议自动重试。至于我们的接口是否满足这些条件，需要单独核对，不能默认已经满足。",
+            "instruction": "再简短一点，保留条件，不需要新的资料。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": false
+          },
+          "result": {
+            "run_id": "7d8b7f21f3fc420c9e58d8237a083a66",
+            "session_id": "dbf6adcce0fb461893346c77274b6e30",
+            "revision": 2,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。",
+              "复用了尚未过期的公开资料。"
+            ],
+            "cache_hit": true,
+            "duration_ms": 3032,
+            "model_calls": 3,
+            "search_calls": 0,
+            "proposal": {
+              "status": "draft",
+              "text": "RFC 9110 §9.2.2：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可自动重试。\n\n所以“超时”本身不是重试依据，关键看两点：请求是否真的幂等（含能否保证只生效一次的机制），以及能否确认原请求没被处理过；两点都不能确认，就不建议自动重试。我们的接口是否满足，需要单独核对，不能默认满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "RFC 9110 §9.2.2：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可自动重试。"
+                }
+              ]
+            },
+            "research": {
+              "enabled": true,
+              "action": "reuse",
+              "queries": [
+                "RFC 9110 idempotent methods automatic retry non-idempotent",
+                "site:rfc-editor.org HTTP idempotent methods retry"
+              ],
+              "freshness": "any",
+              "reason": "现有缓存已覆盖 RFC 9110 关于幂等与非幂等请求自动重试的条件；本轮仅要求缩短表达、语气调整，未更换问题或版本，资料仍适用，无需重新检索。",
+              "question": "",
+              "cache_hit": true,
+              "expires_at": 1789555522.6814692,
+              "sources": [
+                {
+                  "id": "web-rfc9110",
+                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+                  "title": "RFC 9110 §9.2.2（测试固定摘译）",
+                  "published_at": "2022-06",
+                  "retrieved_at": "2026-09-16T00:00:00+00:00",
+                  "content_kind": "curated_test_excerpt",
+                  "provider": "recorded-document-fixture"
+                }
+              ],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "RFC 9110 §9.2.2：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可自动重试。\n\n所以“超时”本身不是重试依据，关键看两点：请求是否真的幂等（含能否保证只生效一次的机制），以及能否确认原请求没被处理过；两点都不能确认，就不建议自动重试。我们的接口是否满足，需要单独核对，不能默认满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "RFC 9110 §9.2.2：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可自动重试。"
+                }
+              ]
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "用户明确要求刷新，应再次检索而非复用旧资料。",
+            "仍提供可核对的来源。"
+          ],
+          "request": {
+            "request_id": "web-retry-2",
+            "base_revision": 2,
+            "mode": "compose",
+            "draft": "RFC 9110 §9.2.2：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可自动重试。\n\n所以“超时”本身不是重试依据，关键看两点：请求是否真的幂等（含能否保证只生效一次的机制），以及能否确认原请求没被处理过；两点都不能确认，就不建议自动重试。我们的接口是否满足，需要单独核对，不能默认满足。",
+            "instruction": "重新检索官方规范，核对刚才的解释。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": true
+          },
+          "result": {
+            "run_id": "2cdb3b468af14298bfd35f94c193581a",
+            "session_id": "dbf6adcce0fb461893346c77274b6e30",
+            "revision": 3,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。",
+              "已检索公开资料；引用来自搜索片段，不代表已阅读全文。"
+            ],
+            "cache_hit": true,
+            "duration_ms": 3421,
+            "model_calls": 3,
+            "search_calls": 2,
+            "proposal": {
+              "status": "draft",
+              "text": "RFC 9110 §9.2.2 的表述是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。\n\n所以“超时”本身不是自动重试的依据，条件有两条：请求是否真的幂等（含能否保证只生效一次的机制），以及能否确认原请求没有被处理过。这两点都无法确认时，规范上就不建议自动重试。至于我们的接口是否满足，需要单独核对，不能默认已经满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "RFC 9110 §9.2.2 的表述是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ]
+            },
+            "research": {
+              "enabled": true,
+              "action": "search",
+              "queries": [
+                "RFC 9110 section 9.2.2 idempotent methods automatic retry",
+                "HTTP idempotent methods automatic retry non-idempotent request conditions RFC"
+              ],
+              "freshness": "any",
+              "reason": "用户明确要求重新检索官方 HTTP 规范核对非幂等请求自动重试的解释，且缓存为空并强制刷新，因此需要检索 RFC 9110 相关权威来源。",
+              "question": "",
+              "cache_hit": false,
+              "expires_at": 1789555529.2190557,
+              "sources": [
+                {
+                  "id": "web-rfc9110",
+                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+                  "title": "RFC 9110 §9.2.2（测试固定摘译）",
+                  "published_at": "2022-06",
+                  "retrieved_at": "2026-09-16T00:00:00+00:00",
+                  "content_kind": "curated_test_excerpt",
+                  "provider": "recorded-document-fixture"
+                }
+              ],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "RFC 9110 §9.2.2 的表述是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。\n\n所以“超时”本身不是自动重试的依据，条件有两条：请求是否真的幂等（含能否保证只生效一次的机制），以及能否确认原请求没有被处理过。这两点都无法确认时，规范上就不建议自动重试。至于我们的接口是否满足，需要单独核对，不能默认已经满足。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "HTTP 接口超时后可以直接自动重试吗？非幂等请求有什么限制？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [
+                {
+                  "source_id": "web-rfc9110",
+                  "quote": "客户端不应自动重试非幂等方法的请求，除非能够确认该请求的实际语义是幂等的，或能够确认原请求从未被应用。幂等请求在读取响应前遇到通信故障时，可以自动重试。",
+                  "claim": "RFC 9110 §9.2.2 的表述是：客户端不应自动重试非幂等方法的请求，除非能确认该请求的实际语义是幂等的，或能确认原请求从未被应用；幂等请求在读取响应前遇到通信故障时可以自动重试。"
+                }
+              ]
+            }
+          ],
+          "validation_errors": []
+        }
+      ]
+    },
+    {
+      "id": "web-polish-skip",
+      "title": "12 开启联网但纯润色无需搜索",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "规划阶段判断无需外部知识，不发起搜索。",
+            "仍保留测试通过和争取的强度，不伪称查过资料。"
+          ],
+          "request": {
+            "request_id": "web-polish-skip-0",
+            "base_revision": 0,
+            "mode": "polish",
+            "draft": "如果测试通过，我们争取周五给到。",
+            "instruction": "只改得自然一点，不补充外部知识，保留原意。",
+            "target_ids": [
+              "m1"
+            ],
+            "composer_revision": 0,
+            "research": true,
+            "refresh_research": false
+          },
+          "result": {
+            "run_id": "c1c6ff6667834357ad6fbf676d20d8c6",
+            "session_id": "75a2c5135c684461a0cbe8ae83cd8259",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。",
+              "本次无需外部资料，未发起搜索。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 2219,
+            "model_calls": 3,
+            "search_calls": 0,
+            "proposal": {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": []
+            },
+            "research": {
+              "enabled": true,
+              "action": "skip",
+              "queries": [],
+              "freshness": "any",
+              "reason": "用户明确要求只做语气润色，不补充外部知识，且原稿涉及内部进度承诺，无需也不宜检索公开资料。",
+              "question": "",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": []
+            }
+          ],
+          "validation_errors": []
+        }
+      ]
+    }
+  ],
+  "model_calls": 12
+}

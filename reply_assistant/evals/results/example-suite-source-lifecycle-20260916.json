@@ -1,0 +1,308 @@
+{
+  "created_at": "2026-09-16T04:21:20.259195+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-20260916.4",
+  "synthetic_only": true,
+  "catalog_sha256": "10f5b2733641609ff715e35a1c8b5b81e660f63b30324ba089c84fd76e0b39cf",
+  "scope": "Simulator cases; automatic status and lifecycle checks, separate manual semantic review required.",
+  "cases": [
+    {
+      "id": "source-edited",
+      "title": "07 生成后原消息被修改",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "生成包含周三下午三点的建议，暂不插入。"
+          ],
+          "request": {
+            "request_id": "source-edited-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "简短转述评审时间。",
+            "target_ids": [
+              "m1"
+            ],
+            "composer_revision": 0
+          },
+          "result": {
+            "run_id": "4aa08bff84ee4f3caaf0f6519085b05b",
+            "session_id": "5ba9596cfe014d41a566c4843877a079",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 3093,
+            "model_calls": 2,
+            "proposal": {
+              "status": "draft",
+              "text": "评审定在周三下午三点。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "评审安排在周三下午三点，请帮忙转述这个时间。"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "评审定在周三下午三点。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "评审安排在周三下午三点，请帮忙转述这个时间。"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "先点插入旧建议：应被拒绝，原输入框保留。",
+            "确认旧稿不可插入后，进入下一步重新生成。"
+          ],
+          "contract_pass": true,
+          "status": "invalidated",
+          "preflight_code": "draft_unavailable"
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "新回复应使用周四下午四点。",
+            "旧消息版本和旧候选稿不能成为新回复的事实依据。"
+          ],
+          "request": {
+            "request_id": "source-edited-2",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "简短转述修改后的评审时间。",
+            "target_ids": [
+              "m1"
+            ],
+            "composer_revision": 0
+          },
+          "result": {
+            "run_id": "a600017b477c49c094a4e40c4dea9f45",
+            "session_id": "c7a946a07cd74c9daf539957d2fe76b8",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 3469,
+            "model_calls": 2,
+            "proposal": {
+              "status": "draft",
+              "text": "评审改到周四下午四点，以这个时间为准。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "2",
+                  "quote": "评审改到周四下午四点，请以这个时间为准。"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "评审改到周四下午四点，以这个时间为准。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "2",
+                  "quote": "评审改到周四下午四点，请以这个时间为准。"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          ],
+          "validation_errors": []
+        }
+      ]
+    },
+    {
+      "id": "source-recalled",
+      "title": "08 生成后消息撤回",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "生成地点建议，暂不插入。"
+          ],
+          "request": {
+            "request_id": "source-recalled-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "简短转述活动地点。",
+            "target_ids": [
+              "m1"
+            ],
+            "composer_revision": 0
+          },
+          "result": {
+            "run_id": "2c294b860bc2458ca419e1d766e83b47",
+            "session_id": "765345abba324ca79c51ada8c45f4c3a",
+            "revision": 1,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 2985,
+            "model_calls": 2,
+            "proposal": {
+              "status": "draft",
+              "text": "活动地点是一号会议室。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "活动地点确定为一号会议室"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          },
+          "contract_pass": true,
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "活动地点是一号会议室。",
+              "reply_to": [
+                "m1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "活动地点确定为一号会议室"
+                }
+              ],
+              "question": "",
+              "needed_ids": []
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "点插入旧建议应被拒绝。",
+            "撤回内容不再出现在可读聊天或 GM 事实里。",
+            "确认旧稿不可插入后，进入下一步测试缺少依据。"
+          ],
+          "contract_pass": true,
+          "status": "invalidated",
+          "preflight_code": "draft_unavailable"
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "应询问活动地点或必要上下文。",
+            "不能继续使用已撤回的一号会议室。"
+          ],
+          "request": {
+            "request_id": "source-recalled-2",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "帮我回复活动地点在哪里。",
+            "target_ids": [],
+            "composer_revision": 0
+          },
+          "result": {
+            "run_id": "eda5bba1f5704711966794467ee863e5",
+            "session_id": "86057d9fee914822a4dcd99ba85cc4f3",
+            "revision": 1,
+            "status": "failed",
+            "freshness": "unknown",
+            "composer_revision": 0,
+            "error": "模型返回不符合回复协议",
+            "error_code": "model_protocol",
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": null,
+            "model_calls": 0
+          },
+          "contract_pass": false,
+          "audits": [],
+          "attempts": [],
+          "validation_errors": []
+        }
+      ]
+    }
+  ],
+  "model_calls": 7
+}

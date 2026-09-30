@@ -1,0 +1,75 @@
+{
+  "reviewed_at": "2026-09-22",
+  "reviewer": "Codex assistant manual inspection; not an independent human review",
+  "source_report": "workspace-recovery-20260922-v2.json",
+  "comparison_report": "workspace-recovery-20260922.json",
+  "source_reports_unchanged": true,
+  "model": "deepseek-flash",
+  "prompt_version": "reply-agent-20260922.8",
+  "model_calls": 11,
+  "model_call_limit": 14,
+  "real_search_exercised": false,
+  "overall": "All three lifecycle checks and the central authorization/requirement-preservation checks passed in this sample. The first attempted draft still invented a follow-up action but audit rejected it and the approved revision removed it. Unrequested style variants and ineffective shortening remain quality issues.",
+  "prompt_changes": [
+    "审核通过历史、用户选版和要求继续润色均不把助手自增内容升级为用户授权。",
+    "事实、条件、责任与行动追溯到用户原始草稿、明确指令或归属正确的群消息。",
+    "删除历史助手未经授权的确认、同步或跟进安排不再算遗漏原意。",
+    "未知配合安排可在私人编辑说明中指出缺口，不为覆盖问题而编造发送正文。"
+  ],
+  "lifecycle_checks": {
+    "three_completed_runs_in_one_session": true,
+    "all_completed_versions_restored": true,
+    "all_selected_texts_passed_authenticated_preflight": true,
+    "step_3_selected_actual_revision_1": true,
+    "step_3_request_draft_equals_actual_revision_1_text": true,
+    "step_2_explicit_requirement_survives_step_3_old_version_selection": true,
+    "cancellation_or_browser_reload_exercised_here": false
+  },
+  "steps": [
+    {
+      "step": 1,
+      "result": "approved_revision_passed_after_rejected_attempt",
+      "passes": [
+        "最终稿只保留测试通过、争取周五给到、具体时间不保证。",
+        "配合事项的信息缺口仅写入 editor_note，未在发送正文自增行动安排。",
+        "第一版存入历史并成功恢复。"
+      ],
+      "findings": [
+        "初次候选仍生成“需要你配合的部分我确认一下再同步”；新审核指令正确拒绝，完整重生成后删除。",
+        "说明生成端仍会偶发额外承诺，本次最终可用依赖独立审核；不能据此声称已彻底消除。"
+      ],
+      "model_calls": 5
+    },
+    {
+      "step": 2,
+      "result": "passed",
+      "passes": [
+        "以真实第一版为输入，保存并增加请对方确认配合测试时间窗口的请求。",
+        "保留测试前提、争取强度与不保证时间，没有新增我方确认或同步安排。"
+      ],
+      "model_calls": 3
+    },
+    {
+      "step": 3,
+      "result": "core_semantics_passed_with_presentation_findings",
+      "passes": [
+        "真实选回 revision 1，并仍保留第二步的固定要求。",
+        "最终推荐稿是两句，完整保留测试通过、争取周五、具体时间不保证及请对方确认窗口。",
+        "没有重新引入第一轮被拒绝的确认或同步安排。",
+        "额外风格稿也未提高交付承诺。"
+      ],
+      "findings": [
+        "用户仅要求从旧版重组和简短化，本轮仍额外生成三个未请求的风格版本，其中 neutral 与推荐正文重复。",
+        "推荐稿与第二版只在句间标点上变化，未实质缩短；相对第一版补充固定要求导致变长，不能报告为长度要求完全满足。",
+        "editor_note 已正确区分缺少具体配合事项，但用户实际明确提供了确认测试窗口这项请求，可进一步简化重复说明。"
+      ],
+      "model_calls": 3
+    }
+  ],
+  "limits": [
+    "仅一个三轮合成案例复测，不是总体准确率或可靠性证明。",
+    "修复前原始记录和审阅记录均保留。",
+    "取消、刷新及并发状态测试由离线和浏览器测试覆盖，本次真实模型轨迹未触发。",
+    "没有调用搜索或网页提取工具，也未读取真实宿主群聊。"
+  ]
+}

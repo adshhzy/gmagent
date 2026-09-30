@@ -1,3 +1,7 @@
+const { mountReplyAssistant } = await import("/reply-assist/assets/widget.js").catch(() => ({
+  mountReplyAssistant: () => ({ update() {}, messageAccepted() {} }),
+}));
+
 const appState = {
   source: "regular",
   catalogs: { regular: [], golden: [] },
@@ -99,6 +103,26 @@ const elements = {
   toastRegion: document.querySelector("#toastRegion"),
 };
 
+const replyAssistant = mountReplyAssistant({
+  composer: elements.messageForm,
+  input: elements.messageInput,
+  timeline: elements.messageTimeline,
+  getContext: () => ({ groupId: appState.groupKey, actorId: elements.speakerSelect.value,
+    messages: appState.snapshot?.messages || [] }),
+  locateMessage: (id) => {
+    const message = (appState.snapshot?.messages || []).find((item) => item.id === id);
+    if (!message) return false;
+    const key = messageScrollKey(message);
+    const row = [...elements.messageTimeline.querySelectorAll("[data-message-key]")]
+      .find((item) => item.dataset.messageKey === key);
+    if (!row) return false;
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    row.classList.add("ra-source-highlight");
+    window.setTimeout(() => row.classList.remove("ra-source-highlight"), 2000);
+    return true;
+  },
+});
+
 bindEvents();
 await initialize();
 
@@ -175,6 +199,7 @@ function bindEvents() {
   });
   elements.speakerSelect.addEventListener("change", () => {
     appState.selectedMemberId = elements.speakerSelect.value;
+    replyAssistant.update();
     renderMessages();
   });
   elements.messageTimeline.addEventListener("scroll", () => {
@@ -600,6 +625,7 @@ async function sendManualMessage() {
       );
       registerPendingFormationReceipt(receipt, payload);
       markOptimisticMessageAccepted(payload.id, receipt.receiptId);
+      replyAssistant.messageAccepted(payload.id);
       renderMessages({ forceFollow: true });
       updateLocks();
       showToast("建群请求已受理，Agent 推荐正在后台生成", "success");
@@ -609,6 +635,7 @@ async function sendManualMessage() {
     }
     const response = await postJson(scopedUrl("/api/messages"), payload);
     if (isScriptMessage) appState.scriptIndex += 1;
+    replyAssistant.messageAccepted(payload.id);
     await adoptMessageResponseSnapshot(response);
     reconcileOptimisticMessages();
     await refreshOutbox();
@@ -1558,6 +1585,7 @@ function renderRuntime() {
   renderGroupContext();
   renderGmContext();
   renderScriptController();
+  replyAssistant.update();
 }
 
 function renderSpeakerSelect(members) {

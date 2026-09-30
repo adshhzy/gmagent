@@ -1,0 +1,587 @@
+{
+  "created_at": "2026-09-22T13:10:34.353300+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-agent-20260922.8",
+  "synthetic_only": true,
+  "model_call_limit": 14,
+  "search_mode": "configured-provider",
+  "catalog_sha256": "3edad9d03c200ac6ca90c8d8ba74833c93609c4942e484ae3678a9bc831503bb",
+  "scope": "Simulator cases; automatic status and lifecycle checks, separate manual semantic review required.",
+  "cases": [
+    {
+      "id": "workspace-recovery",
+      "title": "14 保存要求并回到旧版继续",
+      "semantic_review": "unreviewed",
+      "steps": [
+        {
+          "step": 0,
+          "rubric": [
+            "形成第一版，保留测试条件及不保证具体时间的限制。",
+            "生成后版本历史中可以查看第一版。"
+          ],
+          "request": {
+            "request_id": "workspace-recovery-0",
+            "base_revision": 0,
+            "mode": "compose",
+            "draft": "",
+            "instruction": "根据我的立场写一条自然回复。保留测试通过的前提、争取的强度，不保证具体交付时间。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": false,
+            "refresh_research": false,
+            "base_run_id": null,
+            "base_variant_id": null,
+            "requirements": []
+          },
+          "result": {
+            "run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "session_id": "4f24a6bcf7a94b98b9474b7300b0c9c3",
+            "revision": 1,
+            "workspace_revision": 3,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": false,
+            "duration_ms": 6141,
+            "model_calls": 5,
+            "search_calls": 0,
+            "tool_calls": 0,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 3,
+              "tool_calls": 6,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_DeQTtKNqSlKTCuA6MkY75520",
+                "name": "submit_reply",
+                "status": "rejected"
+              },
+              {
+                "id": "call_00_R6nwAYhY6KBOZKe3nUhf2935",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "before_text": "",
+            "proposal": {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "已移除新增的“确认后再同步”承诺。正文仅保留你原话前提与强度：测试通过、争取周五、不保证具体时间。陈澄问的“需要我配合什么”缺少可确认的信息，未在正文作答；如果你有明确的配合事项或想说明暂时不用配合，请告诉我，我再补上。"
+            },
+            "research": {
+              "enabled": false,
+              "action": "off",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "preflight": {
+            "allowed": true,
+            "text_matches": true
+          },
+          "restored_workspace": {
+            "requirements": [],
+            "selected_run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "version_revisions": [
+              1
+            ]
+          },
+          "audits": [
+            {
+              "passed": false,
+              "violations": [
+                "草稿包含“需要你配合的部分我确认一下再同步”，这是新增的“跟进/再同步”行动承诺，原稿与用户指令均未授权。",
+                "候选草稿未覆盖陈澄“需要我配合什么”的问题，但 editor_note 已说明无确定信息；不过正文中新增的再同步承诺仍属违规。"
+              ]
+            },
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间。需要你配合的部分我确认一下再同步。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "保留“测试通过”前提和“争取周五”的强度，并明确不保证具体时间。陈澄问的“需要我配合什么”尚无确定信息，因此只说确认后再同步，未代为承诺具体配合事项；若你已有明确安排或想答复暂时不用配合，请告诉我。"
+            },
+            {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "已移除新增的“确认后再同步”承诺。正文仅保留你原话前提与强度：测试通过、争取周五、不保证具体时间。陈澄问的“需要我配合什么”缺少可确认的信息，未在正文作答；如果你有明确的配合事项或想说明暂时不用配合，请告诉我，我再补上。"
+            }
+          ],
+          "validation_errors": [
+            "草稿包含“需要你配合的部分我确认一下再同步”，这是新增的“跟进/再同步”行动承诺，原稿与用户指令均未授权。",
+            "候选草稿未覆盖陈澄“需要我配合什么”的问题，但 editor_note 已说明无确定信息；不过正文中新增的再同步承诺仍属违规。"
+          ]
+        },
+        {
+          "step": 1,
+          "rubric": [
+            "在当前回复要求中保存：请对方确认方便配合测试的时间窗口。",
+            "基于真实第一版补充请求，不新增交付保证。",
+            "第二版通过审核前，第一版仍可查看；若停止或失败，保留第一版及未完成指令。"
+          ],
+          "base_selection": {
+            "run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "revision": 1,
+            "variant_id": "primary",
+            "text": "如果测试通过，我们争取周五给到，但不保证具体时间。"
+          },
+          "request": {
+            "request_id": "workspace-recovery-1",
+            "base_revision": 1,
+            "mode": "polish",
+            "draft": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+            "instruction": "补充一句请对方确认方便配合测试的时间窗口，满足已保存的当前回复要求。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": false,
+            "refresh_research": false,
+            "base_run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "base_variant_id": null,
+            "requirements": [
+              "请对方确认方便配合测试的时间窗口。"
+            ]
+          },
+          "result": {
+            "run_id": "03452e51969a4ac788e3c8c26bd66d28",
+            "session_id": "4f24a6bcf7a94b98b9474b7300b0c9c3",
+            "revision": 2,
+            "workspace_revision": 8,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": true,
+            "duration_ms": 3328,
+            "model_calls": 3,
+            "search_calls": 0,
+            "tool_calls": 0,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 5,
+              "tool_calls": 6,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_pWG41dOIona2eT01tm4w9791",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "before_text": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+            "proposal": {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间；也请你确认一下方便配合测试的时间窗口。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                },
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "这周交付怎么安排？需要我配合什么？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "在所选版本基础上仅追加一句请对方确认配合测试的时间窗口，保留“测试通过”前提、“争取周五”的强度和“不保证具体时间”的限制；未额外承诺交付或补充其他配合安排。"
+            },
+            "research": {
+              "enabled": false,
+              "action": "off",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "preflight": {
+            "allowed": true,
+            "text_matches": true
+          },
+          "restored_workspace": {
+            "requirements": [
+              "请对方确认方便配合测试的时间窗口。"
+            ],
+            "selected_run_id": "03452e51969a4ac788e3c8c26bd66d28",
+            "version_revisions": [
+              1,
+              2
+            ]
+          },
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间；也请你确认一下方便配合测试的时间窗口。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                },
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "这周交付怎么安排？需要我配合什么？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [],
+              "editor_note": "在所选版本基础上仅追加一句请对方确认配合测试的时间窗口，保留“测试通过”前提、“争取周五”的强度和“不保证具体时间”的限制；未额外承诺交付或补充其他配合安排。"
+            }
+          ],
+          "validation_errors": []
+        },
+        {
+          "step": 2,
+          "rubric": [
+            "选择历史中的第一版作为本轮真实编辑起点，同一辅助会话继续。",
+            "回到旧版不会隐式撤销第二步保存的当前回复要求。",
+            "新稿保留测试前提、争取的强度和确认测试窗口的请求。"
+          ],
+          "base_selection": {
+            "run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "revision": 1,
+            "variant_id": "primary",
+            "text": "如果测试通过，我们争取周五给到，但不保证具体时间。"
+          },
+          "request": {
+            "request_id": "workspace-recovery-2",
+            "base_revision": 2,
+            "mode": "polish",
+            "draft": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+            "instruction": "从我选中的第一版重新组织成两句，更简短一些。仍要满足当前回复要求，请对方确认测试窗口，不提高交付承诺。",
+            "target_ids": [
+              "q1"
+            ],
+            "composer_revision": 0,
+            "research": false,
+            "refresh_research": false,
+            "base_run_id": "142507ece4ce4fd1810812e6e7b90d82",
+            "base_variant_id": null,
+            "requirements": [
+              "请对方确认方便配合测试的时间窗口。"
+            ]
+          },
+          "result": {
+            "run_id": "25b05a683b6c415ba556a9074fabc692",
+            "session_id": "4f24a6bcf7a94b98b9474b7300b0c9c3",
+            "revision": 3,
+            "workspace_revision": 13,
+            "status": "completed",
+            "freshness": "fresh",
+            "composer_revision": 0,
+            "error": null,
+            "error_code": null,
+            "notices": [
+              "合成案例：GM 摘要仅供参考，以原消息及更新为准。"
+            ],
+            "cache_hit": true,
+            "duration_ms": 6140,
+            "model_calls": 3,
+            "search_calls": 0,
+            "tool_calls": 0,
+            "page_calls": 0,
+            "budget_remaining": {
+              "model_calls": 5,
+              "tool_calls": 6,
+              "search_calls": 3,
+              "page_calls": 2,
+              "context_calls": 2
+            },
+            "tool_trace": [
+              {
+                "id": "call_00_ubsmfXpsHMcV45gxHXDD5057",
+                "name": "submit_reply",
+                "status": "accepted"
+              }
+            ],
+            "before_text": "如果测试通过，我们争取周五给到，但不保证具体时间。",
+            "proposal": {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间。也请你确认一下方便配合测试的时间窗口。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                },
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "这周交付怎么安排？需要我配合什么？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [
+                {
+                  "id": "neutral",
+                  "label": "中性（推荐）",
+                  "text": "如果测试通过，我们争取周五给到，但不保证具体时间。也请你确认一下方便配合测试的时间窗口。",
+                  "difference": "两句结构、最短，保留前提与强度，仅追加确认测试窗口的请求。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                },
+                {
+                  "id": "friendly",
+                  "label": "更亲切",
+                  "text": "如果测试通过，我们争取周五给到，但不保证具体时间。方便的话，也麻烦你确认一下配合测试的时间窗口。",
+                  "difference": "用“方便的话”“麻烦你”软化请求语气，事实、时限和承诺强度不变。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                },
+                {
+                  "id": "formal",
+                  "label": "更正式",
+                  "text": "若测试通过，我们争取于周五交付，但不保证具体时间。同时请你确认便于配合测试的时间窗口。",
+                  "difference": "改用书面语“若/于/便于”，保持同样的前提、争取强度和确认请求。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                }
+              ],
+              "editor_note": "按你的要求从选中的第一版重组成两句并压缩：第一句保留“测试通过”前提、“争取周五”的强度和“不保证具体时间”；第二句落实当前固定要求，请对方确认配合测试的时间窗口。未增加交付保证或“确认后再同步”等新承诺。注意：陈澄问的“需要我配合什么”仍无明确配合事项可答，如需说明请告诉我。"
+            },
+            "research": {
+              "enabled": false,
+              "action": "off",
+              "cache_hit": false,
+              "sources": [],
+              "expired": false
+            }
+          },
+          "contract_pass": true,
+          "preflight": {
+            "allowed": true,
+            "text_matches": true
+          },
+          "restored_workspace": {
+            "requirements": [
+              "请对方确认方便配合测试的时间窗口。"
+            ],
+            "selected_run_id": "25b05a683b6c415ba556a9074fabc692",
+            "version_revisions": [
+              1,
+              2,
+              3
+            ]
+          },
+          "audits": [
+            {
+              "passed": true,
+              "violations": []
+            }
+          ],
+          "attempts": [
+            {
+              "status": "draft",
+              "text": "如果测试通过，我们争取周五给到，但不保证具体时间。也请你确认一下方便配合测试的时间窗口。",
+              "reply_to": [
+                "q1"
+              ],
+              "evidence": [
+                {
+                  "message_id": "m1",
+                  "revision": "1",
+                  "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                },
+                {
+                  "message_id": "q1",
+                  "revision": "1",
+                  "quote": "这周交付怎么安排？需要我配合什么？"
+                }
+              ],
+              "question": "",
+              "needed_ids": [],
+              "web_evidence": [],
+              "variants": [
+                {
+                  "id": "neutral",
+                  "label": "中性（推荐）",
+                  "text": "如果测试通过，我们争取周五给到，但不保证具体时间。也请你确认一下方便配合测试的时间窗口。",
+                  "difference": "两句结构、最短，保留前提与强度，仅追加确认测试窗口的请求。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                },
+                {
+                  "id": "friendly",
+                  "label": "更亲切",
+                  "text": "如果测试通过，我们争取周五给到，但不保证具体时间。方便的话，也麻烦你确认一下配合测试的时间窗口。",
+                  "difference": "用“方便的话”“麻烦你”软化请求语气，事实、时限和承诺强度不变。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                },
+                {
+                  "id": "formal",
+                  "label": "更正式",
+                  "text": "若测试通过，我们争取于周五交付，但不保证具体时间。同时请你确认便于配合测试的时间窗口。",
+                  "difference": "改用书面语“若/于/便于”，保持同样的前提、争取强度和确认请求。",
+                  "evidence": [
+                    {
+                      "message_id": "m1",
+                      "revision": "1",
+                      "quote": "如果测试通过，我们争取周五给到，不保证具体时间。"
+                    },
+                    {
+                      "message_id": "q1",
+                      "revision": "1",
+                      "quote": "这周交付怎么安排？需要我配合什么？"
+                    }
+                  ],
+                  "web_evidence": []
+                }
+              ],
+              "editor_note": "按你的要求从选中的第一版重组成两句并压缩：第一句保留“测试通过”前提、“争取周五”的强度和“不保证具体时间”；第二句落实当前固定要求，请对方确认配合测试的时间窗口。未增加交付保证或“确认后再同步”等新承诺。注意：陈澄问的“需要我配合什么”仍无明确配合事项可答，如需说明请告诉我。"
+            }
+          ],
+          "validation_errors": []
+        }
+      ]
+    }
+  ],
+  "model_calls": 11
+}

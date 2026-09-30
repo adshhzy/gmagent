@@ -1,0 +1,2 @@
+# Preserve original evaluation evidence byte-for-byte, including its line endings.
+evals/results/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

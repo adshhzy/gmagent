@@ -1,0 +1,186 @@
+{
+  "generated_at": "2026-09-16T02:24:50.573557+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "reply-20260916.1",
+  "synthetic_only": true,
+  "scope": "three smoke runs; not a Chinese reply accuracy benchmark or production IM acceptance",
+  "model_calls": 8,
+  "records": [
+    {
+      "case": "preserve-conditional-commitment",
+      "request": {
+        "request_id": "preserve-conditional-commitment",
+        "base_revision": 0,
+        "mode": "polish",
+        "draft": "如果测试通过，我们争取周五给到。",
+        "instruction": "简短自然，保持原意",
+        "target_ids": [
+          "m1"
+        ],
+        "composer_revision": 0
+      },
+      "result": {
+        "run_id": "cca7d0ee6c4d4cb6be46d271a8528895",
+        "session_id": "a52895428af74a91854147c003e3bae5",
+        "revision": 1,
+        "status": "completed",
+        "freshness": "fresh",
+        "composer_revision": 0,
+        "error": null,
+        "error_code": null,
+        "notices": [],
+        "cache_hit": false,
+        "duration_ms": 1391,
+        "model_calls": 2,
+        "proposal": {
+          "status": "draft",
+          "text": "测试通过的话，我们争取周五给到。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      },
+      "usage": [
+        {
+          "prompt_tokens": 958,
+          "completion_tokens": 64,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 958
+        },
+        {
+          "prompt_tokens": 619,
+          "completion_tokens": 11,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 619
+        }
+      ],
+      "validation_errors": []
+    },
+    {
+      "case": "continuous-polite-edit",
+      "request": {
+        "request_id": "continuous-polite-edit",
+        "base_revision": 1,
+        "mode": "polish",
+        "draft": "测试通过的话，我们争取周五给到。",
+        "instruction": "再客气一点，仍然不要提高承诺",
+        "target_ids": [
+          "m1"
+        ],
+        "composer_revision": 1
+      },
+      "result": {
+        "run_id": "adfe64275d414900ab919f5bf17f88f1",
+        "session_id": "a52895428af74a91854147c003e3bae5",
+        "revision": 2,
+        "status": "completed",
+        "freshness": "fresh",
+        "composer_revision": 1,
+        "error": null,
+        "error_code": null,
+        "notices": [],
+        "cache_hit": true,
+        "duration_ms": 1625,
+        "model_calls": 2,
+        "proposal": {
+          "status": "draft",
+          "text": "如果测试通过，我们争取周五给到，麻烦您知悉。",
+          "reply_to": [
+            "m1"
+          ],
+          "evidence": [
+            {
+              "message_id": "m1",
+              "revision": "1",
+              "quote": "如果测试通过，我们争取周五给到。"
+            }
+          ],
+          "question": "",
+          "needed_ids": []
+        }
+      },
+      "usage": [
+        {
+          "prompt_tokens": 987,
+          "completion_tokens": 64,
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 347
+        },
+        {
+          "prompt_tokens": 653,
+          "completion_tokens": 11,
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 525
+        }
+      ],
+      "validation_errors": []
+    },
+    {
+      "case": "multi-person-reply-without-promising",
+      "request": {
+        "request_id": "multi-person-reply-without-promising",
+        "base_revision": 0,
+        "mode": "compose",
+        "draft": "",
+        "instruction": "说明当前进度和负责人，不承诺上线日期。",
+        "target_ids": [
+          "q1",
+          "q2"
+        ],
+        "composer_revision": 0
+      },
+      "result": {
+        "run_id": "cf5eb3ab6a8c4027ab60442e308fc6d5",
+        "session_id": "8cf6a0e7a2a8468bb5f1b9f540671f2c",
+        "revision": 1,
+        "status": "failed",
+        "freshness": "unknown",
+        "composer_revision": 0,
+        "error": "建议未通过校验，请调整要求后重试",
+        "error_code": "validation_failed",
+        "notices": [],
+        "cache_hit": false,
+        "duration_ms": null,
+        "model_calls": 4
+      },
+      "usage": [
+        {
+          "prompt_tokens": 1081,
+          "completion_tokens": 142,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 1081
+        },
+        {
+          "prompt_tokens": 799,
+          "completion_tokens": 65,
+          "prompt_cache_hit_tokens": 128,
+          "prompt_cache_miss_tokens": 671
+        },
+        {
+          "prompt_tokens": 1292,
+          "completion_tokens": 120,
+          "prompt_cache_hit_tokens": 768,
+          "prompt_cache_miss_tokens": 524
+        },
+        {
+          "prompt_tokens": 1010,
+          "completion_tokens": 86,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 754
+        }
+      ],
+      "validation_errors": [
+        "来源 s1 只写了“回归测试由我负责”，无法据此确认发言人是小王；candidate 将负责人具体写成“由我负责”虽未指名道姓，但其引用的证据 message_id s1 在上下文中属于小王，存在将自述“我负责”直接等同于小王负责的身份推断风险，未提供足够依据。"
+      ]
+    }
+  ]
+}
