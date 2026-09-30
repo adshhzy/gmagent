@@ -26,3 +26,6 @@ evaluation_runs_cli/
 *.db
 *.db-shm
 *.db-wal
+
+# Private preservation copy; publish only the reviewed hash inventory.
+/local-backups/group-formation-20260930/

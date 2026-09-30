@@ -37,3 +37,7 @@ reports/20260920_gf38_*.xml -text -whitespace
 group_formation_eval/conversations_initial_topic_gf40_20260922_v*.json -text
 reports/20260922_gf40_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 reports/20260922_gf40_*.xml -text -whitespace
+
+# Preservation checkpoint: retain original archive inventory and offline checks.
+reports/20260930_group_formation_archive_*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+reports/20260930_group_formation_archive_*.xml -text -whitespace
